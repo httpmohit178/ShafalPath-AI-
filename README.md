@@ -30,6 +30,7 @@
 - 🧠 **Practice DSA:** select topics and company-style practice patterns, then launch a fresh LeetCode-style exercise in the Arena.
 - 💻 **Use the Arena compiler:** edit JavaScript, Python, C++, or Java function starters, run sample code through the Piston-compatible runner, and inspect the output.
 - 🏅 **Track progress:** earn XP, maintain streaks, complete daily/weekly challenges, unlock badges, customize your avatar, and view the leaderboard.
+- 🐅 **Play Skill Up Arena:** watch Mahashesh capture the queen, then guide the king across Indian-inspired forests, caves, waterfalls, and ocean islands. Solve role- and degree-matched questions, defeat guardians, and rescue the queen in a full-screen Vijay Utsav. Compare scores on overall and role/degree Arena leaderboards.
 - 📝 **Keep notes:** browse concise subject revision notes across computing, business, science, quantitative subjects, and research; search, download, or save a starter note to your personal library alongside custom notes and snippets.
 - 🎓 **Prepare for semester exams:** plan exam dates and syllabus topics per subject, track a four-step revision checklist, and open matching study notes. Add subjects before grades or credits are available; optionally track weighted semester/cumulative GPA on 4-point or 10-point scales and export a CSV record.
 - ✂️ **Save quick references:** keep compact snippets, code examples, formulas, and flashcards, then download them for offline study.

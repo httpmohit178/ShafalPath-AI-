@@ -346,6 +346,44 @@ router.post('/rewards/spin', auth, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+const arenaTrackKey = (user) => `${String(user.targetRole || 'Open learning').trim().toLowerCase()}|${String(user.degree || 'Other').trim().toLowerCase()}`;
+const getArenaLeaderboard = async (scope, user) => {
+  const filter = { 'skillArena.bestScore': { $gt: 0 } };
+  if (scope === 'track') filter['skillArena.trackKey'] = arenaTrackKey(user);
+  const users = await User.find(filter).sort({ 'skillArena.bestScore': -1, 'skillArena.wins': -1, name: 1 }).limit(15).select('name targetRole degree avatar skillArena').lean();
+  return users.map((entry) => ({ id: String(entry._id), name: entry.name, targetRole: entry.targetRole, degree: entry.degree, avatar: entry.avatar, bestScore: entry.skillArena?.bestScore || 0, wins: entry.skillArena?.wins || 0, attempts: entry.skillArena?.attempts || 0 }));
+};
+
+router.post('/skill-arena/record', auth, async (req, res) => {
+  try {
+    const score = Number(req.body.score);
+    const modes = ['classic', 'blitz', 'boss', 'daily'];
+    const categories = ['technology', 'business', 'science', 'humanities', 'design', 'engineering'];
+    if (!Number.isInteger(score) || score < 0 || score > 100000 || typeof req.body.won !== 'boolean' || !modes.includes(req.body.mode) || !categories.includes(req.body.category)) return res.status(400).json({ error: 'Skill Up Arena result is invalid.' });
+    const user = req.user;
+    const stats = user.skillArena?.toObject ? user.skillArena.toObject() : { ...(user.skillArena || {}) };
+    stats.bestScore = Math.max(Number(stats.bestScore) || 0, score);
+    stats.wins = (Number(stats.wins) || 0) + (req.body.won ? 1 : 0);
+    stats.attempts = (Number(stats.attempts) || 0) + 1;
+    stats.trackKey = arenaTrackKey(user);
+    stats.lastMode = req.body.mode;
+    stats.lastCategory = req.body.category;
+    stats.updatedAt = new Date();
+    user.skillArena = stats;
+    recordDailyActivity(user);
+    await user.save();
+    const scope = req.body.scope === 'track' ? 'track' : 'all';
+    res.json({ leaderboard: await getArenaLeaderboard(scope, user), scope });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.get('/skill-arena/leaderboard', auth, async (req, res) => {
+  try {
+    const scope = req.query.scope === 'track' ? 'track' : 'all';
+    res.json({ leaderboard: await getArenaLeaderboard(scope, req.user), scope });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 router.get('/leaderboard', auth, async (req, res) => {
   try {
     const topUsers = await User.find().sort({ xp: -1 }).limit(10).select('name xp streak avatar');

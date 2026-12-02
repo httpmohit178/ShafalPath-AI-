@@ -122,6 +122,26 @@ API.interceptors.response.use((r) => r, (error) => {
     return ok({ matchPercent, matchedSkills, missingKeywords, strengths: matchedSkills.length ? [`Your resume mentions ${matchedSkills.slice(0, 4).join(', ')}.`] : ['Add a resume to compare your experience with this role.'], recommendations: ['Add only skills you can support with a project or experience example.'], user: next, levelInfo: getDemoLevel(next.xp) });
   }
   if (localFallback && url.includes('/ai/dsa-recommend')) return ok(localDsaRecommendations(body.topics || ['Arrays', 'Graphs'], body.company || 'Daily mix'));
+  if (localFallback && url.includes('/user/skill-arena/')) {
+    const key = 'safalpath-skill-arena-leaderboard';
+    let board = [];
+    try { const stored = JSON.parse(localStorage.getItem(key) || '[]'); board = Array.isArray(stored) ? stored : []; } catch { board = []; }
+    const method = String(error.config?.method || 'get').toLowerCase();
+    const id = String(local?._id || 'demo-user');
+    const trackKey = `${String(local?.targetRole || 'Open learning').trim().toLowerCase()}|${String(local?.degree || 'Other').trim().toLowerCase()}`;
+    if (method === 'post') {
+      const previous = board.find((entry) => entry.id === id) || {};
+      const stats = { bestScore: Math.max(Number(previous.bestScore || local?.skillArena?.bestScore) || 0, Number(body.score) || 0), wins: (Number(previous.wins ?? local?.skillArena?.wins) || 0) + (body.won ? 1 : 0), attempts: (Number(previous.attempts ?? local?.skillArena?.attempts) || 0) + 1 };
+      const entry = { id, name: local?.name || 'You', targetRole: local?.targetRole || 'Open learning', degree: local?.degree || 'Other', avatar: local?.avatar || '🌱', ...stats, trackKey };
+      board = [entry, ...board.filter((item) => item.id !== id)];
+      board.sort((a, b) => b.bestScore - a.bestScore || b.wins - a.wins || a.name.localeCompare(b.name));
+      localStorage.setItem(key, JSON.stringify(board));
+      const next = saveDemoUser({ skillArena: stats });
+    }
+    const scope = url.includes('scope=track') || body.scope === 'track' ? 'track' : 'all';
+    const leaderboard = (scope === 'track' ? board.filter((entry) => entry.trackKey === trackKey) : board).slice(0, 15);
+    return ok({ leaderboard, scope });
+  }
   if (localFallback && url.includes('/user/leaderboard')) return ok([{ ...(local || { _id: 'demo-user', name: 'You', xp: 120, streak: { current: 4 } }) }]);
   if (localFallback && url.includes('/ai/coding-challenge')) return ok(makeLocalChallenge(body.previousTitles || [], body.difficulty || 'Easy', body.topic || 'Random topic'));
   if (localFallback && url.includes('/ai/run-code')) {

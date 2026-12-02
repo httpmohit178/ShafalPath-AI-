@@ -63,6 +63,15 @@ const userSchema = new mongoose.Schema({
     topic: String,
     difficulty: String
   }],
+  skillArena: {
+    bestScore: { type: Number, default: 0 },
+    wins: { type: Number, default: 0 },
+    attempts: { type: Number, default: 0 },
+    trackKey: { type: String, default: '' },
+    lastMode: { type: String, default: '' },
+    lastCategory: { type: String, default: '' },
+    updatedAt: { type: Date, default: null }
+  },
   interviewHistory: [{
     type: { type: String },
     score: Number,

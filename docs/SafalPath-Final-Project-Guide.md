@@ -17,7 +17,10 @@ SafalPath is an MVP learning and career preparation platform for students across
 - **Aria mock interview:** practice role-based questions with typed or microphone answers, spoken prompts, feedback, a timed response window, and browser focus/full-screen safeguards.
 - **Assessment:** take timed assessments with question navigation and integrity event tracking. Focus monitoring is a practice aid; it cannot guarantee exam security.
 - **Coding Arena:** generate coding challenges, edit language-specific starters, run sample code through the configured compatible runner, and track practice progress. Challenge creation may use a local fallback when AI is unavailable.
-- **Island quest and rewards:** follow a learning route through levels and monsters, practice daily challenges, use powerups, review missed questions, and earn XP/badges with a victory celebration.
+- **Skill Up Arena - Safal Yatra:** each quest opens with Mahashesh capturing the queen. The king then travels a seven-stop India-inspired route through Vindhya forest, echo caves, waterfalls, a sapphire ocean crossing, a sunken cave, and the queen's citadel. Animated peacocks, elephants, monkeys, parrots, turtles, and dolphins decorate the route. Defeat each guardian to unlock the next stop and collect a badge; the final victory triggers a full-screen Vijay Utsav with the king and queen reunion.
+- **Arena battle tools:** every role and degree can play. Quiz questions combine a broad subject bank with role-specific and degree-specific questions. Choose Classic, Blitz, Dragon Gauntlet, or Daily Trial; answer timed questions, use Safal Shakti hint/time/shield powerups, review missed questions, and unlock mode and guardian titles.
+- **Arena leaderboards:** Arena Masters ranks best Skill Up Arena scores separately from general SafalPath XP. My role + degree ranks learners on the same target-role and degree path. With no backend, the browser stores a local practice leaderboard; a connected MongoDB account enables shared rankings.
+- **Island quest and rewards:** follow a separate roadmap journey through levels and monsters, practice daily challenges, use powerups, review missed questions, and earn XP/badges with a victory celebration.
 - **Readiness Center:** collect readiness signals into a summary and suggested next steps.
 - **Saarthi assistant:** get study, career, placement, and supportive wellbeing guidance, using a configured AI provider or supported local responses.
 - **Authentication:** register and sign in with email or username and password. Password reset email requires backend mail configuration. The current UI does not provide Google sign-in.
@@ -67,7 +70,11 @@ The browser owns interface state, print layout, browser speech features, and pra
 2. A generated or fallback challenge populates the prompt, sample, and language starter.
 3. Run code to inspect visible sample output through the configured external runner or a supported local path.
 4. Passing the sample updates practice progress. The current implementation is not a hidden-test judge; sample matching does not prove a solution is fully correct.
-5. Use the quest map, daily mode, powerups, review/rematch, achievements, and final dragon celebration to make repeated practice engaging.
+5. Every new quest opens with a cinematic in which Mahashesh captures the queen. The king rides out toward the current route stop; press **Ride out with the king** to begin.
+6. Follow **Safal Yatra** through seven stops: Vindhya Aranya (Banraksh), Garjan Gufa (Shilak Raksh), Jal-Dhara Falls (Megh-Kapi), Neel Sagar Setu (Makara), Shankha Gufa (Jal-Sarp), Surya Dweep (Agninaag), and Rajkumari Durg (Mahashesh).
+7. Select a mode and answer questions drawn from the learner's target role, degree, and broad subject track. Use one hint, time extension, and shield per run. A win advances and saves the route; a loss leaves the active guardian available to retry.
+8. Review missed answers or replay them. Guardian titles and route progress are stored in browser local storage. Defeating Mahashesh after the final question triggers the full-screen **Vijay Utsav** animation and queen rescue.
+9. Submit completed runs to **Arena Masters** or switch to **My role + degree**. Backend records are account-based; offline practice uses a browser-local board.
 
 ### Assessment and mock interview
 
@@ -151,15 +158,16 @@ Stage only reviewed changes. Use your configured Git credential manager or SSH k
 2. Deploy `backend` as a Node service with `npm install` and `npm start`. Set backend environment variables in the host dashboard, including production `MONGO_URI`, unique `JWT_SECRET`, and the final frontend origin in `FRONTEND_URL`.
 3. Deploy `frontend` as a static Vite site from `frontend`, using `npm install && npm run build`, output folder `dist`, and build variable `VITE_API_URL=https://YOUR-API-HOST/api`.
 4. Configure SPA rewrites to `index.html` if needed. Use HTTPS on both services.
-5. Redeploy after changing environment variables. Confirm `/api/health`, then exercise sign-up, login, password reset, notes, semester subjects, AI fallback/live responses, code run, assessment, and interview using a non-sensitive test account.
+5. Redeploy after changing environment variables. Confirm `/api/health`, then exercise sign-up, login, password reset, notes, semester subjects, AI fallback/live responses, code run, assessment, mock interview, every Skill Up mode, per-track leaderboard, route advancement, and final queen-rescue sequence using a non-sensitive test account.
 
 ## 6. Verification report
 
 ### Checks completed on 3 December 2026
 
-- Frontend production build: **passed** with Vite; the build reports a large main JavaScript chunk warning (approximately 959 KB), which is a performance optimization opportunity.
-- Backend JavaScript syntax checks: **passed** for the inspected route/server files.
-- `git diff --check`: **passed**; Git emitted line-ending conversion warnings for edited files.
+- Frontend production build: **passed** with Vite after restoring the Skill Up Arena lobby and battle UI and adding the seven-stop Safal Yatra. The build reports a large main JavaScript chunk warning (approximately 978 KB), which is a performance optimization opportunity.
+- Arena source review: quest opening capture scene, king route position, role/degree question banks, challenge lobby, mode buttons, timer, hearts, hint/time/shield powerups, missed-question review, saved guardian progression, final full-screen rescue, and separate all-Arena/role-degree leaderboard flows are wired in the page flow.
+- Backend JavaScript syntax checks: **passed** for the inspected route/server files, including the new saved Arena score and leaderboard handlers.
+- `git diff --check` on source and documentation: **passed**; Git emitted line-ending conversion warnings for edited files.
 - Authentication source review: register/login responses use a public user DTO that strips password and password-reset fields.
 - Documentation consistency: setup references were updated to match the email/username authentication UI; Google sign-in is not offered.
 
@@ -175,6 +183,7 @@ Stage only reviewed changes. Use your configured Git credential manager or SSH k
 ## 7. Known MVP limits and next steps
 
 - Coding evaluation checks visible sample output, not hidden tests or complete constraints.
+- Skill Up leaderboard results are client-submitted practice scores; use them to motivate learning, not for high-stakes competition or prizes.
 - Assessment and interview focus/full-screen monitoring is deterrence and practice feedback, not tamper-proof proctoring.
 - AI-generated resume, career, study, and wellbeing responses are guidance and need human review.
 - Production hardening should add CORS origin allowlisting, API rate limits, robust request validation, error telemetry, backup/restore procedures, and a privacy review for resumes and audio.
@@ -183,4 +192,4 @@ Stage only reviewed changes. Use your configured Git credential manager or SSH k
 
 ## 8. Judge presentation summary
 
-SafalPath addresses the gap between semester performance and career readiness by connecting study planning, reusable subject notes, resume improvement, interview practice, coding practice, and motivating progression in one student workspace. Its distinctive island quest turns a skill roadmap into a level-based learning journey, while Readiness Center surfaces next actions across academic and placement goals. The project demonstrates a full-stack architecture and honest provider fallbacks; the audit also identifies the environment setup required for complete live-service validation.
+SafalPath addresses the gap between semester performance and career readiness by connecting study planning, reusable subject notes, resume improvement, interview practice, coding practice, and motivating progression in one student workspace. Its distinctive Safal Yatra turns a skill roadmap into a level-based India-inspired expedition through forests, caves, waterfalls, and ocean islands, ending with a dragon battle and queen rescue. Readiness Center surfaces next actions across academic and placement goals. The project demonstrates a full-stack architecture and honest provider fallbacks; the audit also identifies the environment setup required for complete live-service validation.
