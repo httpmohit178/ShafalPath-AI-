@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { localInterviewReply } from '../lib/localInterview';
+import { localMentorReply } from '../lib/localMentor';
 import { localDsaRecommendations } from '../lib/localDsa';
 import { makeLocalChallenge } from '../lib/localChallenges';
 
@@ -57,14 +58,36 @@ API.interceptors.response.use((r) => r, (error) => {
   try { if (typeof error.config?.data === 'string') body = JSON.parse(error.config.data); } catch { body = {}; }
   const local = getDemoUser();
   const ok = (data) => Promise.resolve({ data, status: 200, config: error.config });
+  if (localFallback && url.includes('/user/notes')) {
+    const method = String(error.config?.method || 'get').toLowerCase();
+    let notes = [...(local?.notes || [])];
+    if (method === 'post') notes.unshift({ ...body, _id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, updatedAt: new Date().toISOString() });
+    if (method === 'put') { const id = url.split('/').pop(); notes = notes.map((note) => note._id === id ? { ...note, ...body, updatedAt: new Date().toISOString() } : note); }
+    if (method === 'delete') { const id = url.split('/').pop(); notes = notes.filter((note) => note._id !== id); }
+    if (method === 'get') return ok({ notes });
+    const next = saveDemoUser({ notes }); return ok({ notes: next.notes });
+  }
+  if (localFallback && url.includes('/user/profile/preferences')) {
+    const next = saveDemoUser({ targetRole: body.targetRole, degree: body.degree });
+    return ok({ user: next, levelInfo: getDemoLevel(next.xp) });
+  }
+  if (localFallback && url.includes('/user/semesters')) {
+    const semesters = Array.isArray(body.semesters) ? body.semesters : local?.semesters || [];
+    if (String(error.config?.method || '').toLowerCase() === 'get') return ok({ semesters });
+    const next = saveDemoUser({ semesters }); return ok({ user: next, levelInfo: getDemoLevel(next.xp), semesters: next.semesters });
+  }
   if (localFallback && url.includes('/ai/interview')) {
     if (body.timedOut && !String(body.userAnswer || '').trim()) return ok({ score: 1, feedback: 'The five-minute response window ended before an answer was submitted. Use the next question to practise a concise response.', nextQuestion: localInterviewReply({ ...body, userAnswer: null, resumeText: local?.resumeText || '' }).nextQuestion, mode: 'local' });
     return ok(localInterviewReply({ ...body, resumeText: local?.resumeText || '' }));
   }
-  if (localFallback && url.includes('/ai/chat')) return ok({ reply: 'I’m here to help you prepare. Start with one focused goal today: practice a DSA pattern, sharpen one resume bullet, or rehearse a project story. Which would you like to tackle?' });
+  if (localFallback && url.includes('/ai/chat')) return ok({ reply: localMentorReply(body.message || '', { role: local?.targetRole, degree: local?.degree }) });
   if (localFallback && url.includes('/ai/roadmap')) {
     const count = Math.min(12, Math.max(2, Number(body.weeks) || 6));
-    const plan = Array.from({ length: count }, (_, i) => ({ week: i + 1, title: ['Build your foundations', 'Practice core patterns', 'Strengthen problem solving', 'Create and refine projects'][i % 4], subtitle: `${body.hoursPerDay || 3} focused hours a day`, tasks: [{ title: ['Review JavaScript fundamentals', 'Solve two array problems', 'Practice a behavioral story'][i % 3], type: 'Practice', hours: '45 min', resource: 'Guided practice', completed: false }, { title: ['Study data structures', 'Review a project decision', 'Work through a tree problem'][i % 3], type: 'Study', hours: '60 min', resource: 'Your learning plan', completed: false }] }));
+    const degree = body.degree || local?.degree || 'your degree'; const focus = body.focus || 'balanced';
+    const studyTasks = ['Review one current course topic and write a one-page summary', 'Complete a short spaced-revision session for a difficult subject', `Set this week's assignment and CGPA priorities for ${degree}`];
+    const careerTasks = ['Add evidence for one skill used in your target role', 'Practise a role-specific interview answer and review it', 'Improve one resume bullet or project explanation'];
+    const tasksForFocus = focus === 'semester' ? studyTasks : focus === 'placement' ? careerTasks : [studyTasks[Math.floor(Math.random() * studyTasks.length)], careerTasks[Math.floor(Math.random() * careerTasks.length)], 'Review your workload and protect one rest block'];
+    const plan = Array.from({ length: count }, (_, i) => ({ week: i + 1, title: focus === 'semester' ? ['Strengthen course foundations', 'Build a steady revision rhythm', 'Prepare assignments and assessments'][i % 3] : focus === 'placement' ? ['Clarify role foundations', 'Build evidence and practise', 'Prepare applications and interviews'][i % 3] : ['Balance coursework and career foundations', 'Practise, revise, and build evidence', 'Review progress and adjust the balance'][i % 3], subtitle: `${body.hoursPerDay || 3} focused hours a day · ${degree}`, tasks: tasksForFocus.map((title, index) => ({ title, type: index === 0 ? 'Study' : 'Practice', hours: index === 0 ? '45 min' : '30 min', resource: focus === 'placement' ? body.targetRole || local?.targetRole || 'Career practice' : degree, completed: false })) }));
     const user = { ...(local || {}), roadmap: { weeks: count, hoursPerDay: body.hoursPerDay || 3, plan }, demoMode: true }; localStorage.setItem('safalpath_demo_user', JSON.stringify(user)); return ok({ user, levelInfo: getDemoLevel(user.xp) });
   }
   if (localFallback && url.includes('/ai/match-jd')) {
@@ -121,6 +144,8 @@ API.interceptors.response.use((r) => r, (error) => {
   }
   if (localFallback && url.includes('/user/resume-draft')) { const next = saveDemoUser({ resumeDraft: body }); return ok({ user: next, levelInfo: getDemoLevel(next.xp) }); }
   if (localFallback && url.includes('/user/assessment/complete')) {
+    const allowedCategories = ['JavaScript', 'React', 'Web fundamentals', 'Coding challenge', 'Business & finance', 'Science & research', 'Writing & society', 'Design & product', 'Teaching & learning', 'Engineering & quantitative', 'Study skills & communication'];
+    if (!allowedCategories.includes(body.category)) return Promise.reject(error);
     const today = new Date().toISOString().slice(0, 10); const current = local?.dailyQuests?.date === today ? local.dailyQuests : { date: today, dsaDone: false, interviewDone: false, codingDone: false, assessmentDone: false };
     const xpAwarded = current.assessmentDone ? 0 : 25;
     let next = saveDemoUser({ dailyQuests: { ...current, assessmentDone: true }, xp: (local?.xp || 40) + xpAwarded, assessmentHistory: [{ category: body.category, score: body.score, total: body.total, warnings: body.warnings || 0, date: today }, ...(local?.assessmentHistory || [])].slice(0, 30), badges: [...new Set([...(local?.badges || []), ...(body.score >= 4 ? ['Assessment Ace'] : []), ...((body.warnings || 0) === 0 ? ['Focused Mind'] : [])])], activityLog: xpAwarded ? [{ title: `Completed ${body.category} assessment · ${body.score}/${body.total}`, score: xpAwarded, date: today }, ...(local?.activityLog || [])] : local?.activityLog });

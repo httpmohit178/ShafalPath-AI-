@@ -1,22 +1,31 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Zap, ListChecks, Map, Trophy, CheckCircle2 } from 'lucide-react';
+import { Flame, Zap, ListChecks, Map, Trophy, CheckCircle2, GraduationCap } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { useAuth } from '../context/AuthContext';
+import { API, useAuth } from '../context/AuthContext';
 import { Sparkles } from 'lucide-react';
 import AriaAvatar from '../components/AriaAvatar';
 
 export default function Dashboard() {
-  const { user, levelInfo } = useAuth();
+  const { user, levelInfo, syncUser } = useAuth();
+  const [profile, setProfile] = useState({ targetRole: user?.targetRole || 'Software Engineer', degree: user?.degree || 'Other / not listed' });
+  const [savingProfile, setSavingProfile] = useState(false); const [profileMessage, setProfileMessage] = useState('');
   const totalTasks = user?.roadmap?.plan?.reduce((acc, w) => acc + w.tasks.length, 0) || 0;
   const doneTasks = user?.roadmap?.plan?.reduce((acc, w) => acc + w.tasks.filter((t) => t.completed).length, 0) || 0;
   const roadmapPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
   const interviewAverage = user?.interviewHistory?.length ? Math.round(user.interviewHistory.slice(0, 5).reduce((sum, item) => sum + (item.score || 0), 0) / Math.min(user.interviewHistory.length, 5)) : 0;
   const assessmentBest = user?.assessmentHistory?.length ? Math.max(...user.assessmentHistory.map((item) => Math.round((item.score / item.total) * 100))) : 0;
+  const role = user?.targetRole || 'your target role';
+  const degree = user?.degree || 'Education not added';
+  const semesterCourses = (user?.semesters || []).flatMap((term) => (term.courses || []).filter((course) => course.name?.trim() && course.gradePoint !== '' && course.gradePoint != null).map((course) => ({ credits: Number(course.credits) || 0, points: (Number(course.gradePoint) || 0) / (Number(term.scale) || 10) * 10 })));
+  const semesterCredits = semesterCourses.reduce((sum, course) => sum + course.credits, 0);
+  const normalizedCgpa = semesterCredits ? semesterCourses.reduce((sum, course) => sum + course.credits * course.points, 0) / semesterCredits : null;
+  const technicalTrack = /software|developer|computer|data scientist|data analyst|machine learning|qa|test engineer|devops|cyber|information technology/i.test(role);
   const readinessItems = [
     { label: 'Resume', score: user?.atsScore || 0, active: Boolean(user?.resumeText), to: '/resume', cta: 'Review resume' },
-    { label: 'Interview practice', score: interviewAverage, active: Boolean(user?.interviewHistory?.length), to: '/interview', cta: 'Practise with Aria' },
+    { label: `${role} interview`, score: interviewAverage, active: Boolean(user?.interviewHistory?.length), to: '/interview', cta: 'Practise with Aria' },
     { label: 'Skills assessment', score: assessmentBest, active: Boolean(user?.assessmentHistory?.length), to: '/assessment', cta: 'Take an assessment' },
-    { label: 'Problem solving', score: Math.min(100, (user?.dsaSolved?.length || 0) * 10), active: Boolean(user?.dsaSolved?.length), to: '/dsa', cta: 'Solve a problem' },
+    technicalTrack ? { label: 'Coding practice', score: Math.min(100, (user?.dsaSolved?.length || 0) * 10), active: Boolean(user?.dsaSolved?.length || user?.activityLog?.some((entry) => entry.title?.startsWith('Completed coding challenge'))), to: '/coding', cta: 'Solve a coding challenge' } : { label: 'Career roadmap', score: roadmapPct, active: totalTasks > 0, to: '/roadmap', cta: 'Build your career roadmap' },
   ];
   const measuredReadiness = readinessItems.filter((item) => item.active);
   const readinessScore = measuredReadiness.length ? Math.round(measuredReadiness.reduce((sum, item) => sum + item.score, 0) / measuredReadiness.length) : 0;
@@ -25,20 +34,25 @@ export default function Dashboard() {
   const trendData = user?.interviewHistory?.length
     ? user.interviewHistory.map((item, idx) => ({ name: `#${idx + 1}`, score: item.score }))
     : [{ name: '#1', score: 0 }];
+  const saveProfile = async (event) => { event.preventDefault(); setSavingProfile(true); setProfileMessage(''); try { const { data } = await API.put('/user/profile/preferences', profile); syncUser(data.user, data.levelInfo); setProfileMessage('Your dashboard recommendations are updated.'); } catch (err) { setProfileMessage(err.response?.data?.error || 'Could not update your career profile.'); } finally { setSavingProfile(false); } };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Progress Dashboard</h1>
-          <p className="text-sm text-gray-500">Start by analyzing your resume to personalize everything.</p>
+          <h1 className="text-2xl font-bold">Your study + career dashboard</h1>
+          <p className="text-sm text-gray-500">{degree} · {role} · Build academic progress and career readiness together.</p>
         </div>
         <Link to="/resume" className="bg-[#FF6B00] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-600">
           Analyze resume
         </Link>
       </div>
 
-      <section className="readiness-card theme-card"><div className="readiness-summary"><span className="eyebrow"><CheckCircle2 size={13}/> YOUR PLACEMENT PREP</span><h2>Readiness snapshot</h2><p>Use your recent practice to choose what to work on next.</p><div className="readiness-score" style={{'--readiness': `${readinessScore}%`}}><div><b>{readinessScore}</b><small>/100</small></div></div><Link to={nextReadinessStep.to} className="primary-button">{nextReadinessStep.cta}</Link><small className="readiness-note">A progress guide based on your SafalPath activity, not a hiring prediction.</small></div><div className="readiness-breakdown">{readinessItems.map((item) => <div className="readiness-metric" key={item.label}><div><b>{item.label}</b><span>{item.active ? `${item.score}%` : 'Not started'}</span></div><div className="readiness-track"><i style={{width:`${item.active ? item.score : 0}%`}}/></div><Link to={item.to}>{item.active ? 'Open' : 'Start'}</Link></div>)}</div></section>
+      <section className="readiness-card theme-card"><div className="readiness-summary"><span className="eyebrow"><CheckCircle2 size={13}/> YOUR CAREER PREP</span><h2>Readiness for {role}</h2><p>Use your recent practice to choose the next step for your {degree} path.</p><div className="readiness-score" style={{'--readiness': `${readinessScore}%`}}><div><b>{readinessScore}</b><small>/100</small></div></div><Link to={nextReadinessStep.to} className="primary-button">{nextReadinessStep.cta}</Link><small className="readiness-note">A progress guide based on your SafalPath activity, not a hiring prediction.</small></div><div className="readiness-breakdown">{readinessItems.map((item) => <div className="readiness-metric" key={item.label}><div><b>{item.label}</b><span>{item.active ? `${item.score}%` : 'Not started'}</span></div><div className="readiness-track"><i style={{width:`${item.active ? item.score : 0}%`}}/></div><Link to={item.to}>{item.active ? 'Open' : 'Start'}</Link></div>)}</div></section>
+
+      <details className="career-profile-settings theme-card"><summary>Personalize your career path <span>{role} · {degree}</span></summary><form onSubmit={saveProfile}><label>Target role<select value={profile.targetRole} onChange={(event) => setProfile({ ...profile, targetRole: event.target.value })}>{['Software Engineer','Frontend Developer','Backend Developer','Full Stack Developer','Data Analyst','Data Scientist','UI/UX Designer','Product Manager','Business Analyst','Digital Marketer','Mechanical Engineer','Civil Engineer','Electrical Engineer','Teacher / Educator','Researcher','Entrepreneur / Freelancer','Other'].map((item) => <option key={item}>{item}</option>)}</select></label><label>Degree / education<select value={profile.degree} onChange={(event) => setProfile({ ...profile, degree: event.target.value })}>{['Other / not listed','B.Tech / B.E.','B.Sc.','B.Com.','B.A.','BBA','BCA','M.Tech / M.E.','M.Sc.','M.Com.','M.A.','MBA','MCA','Diploma','Ph.D. / Doctorate','Bootcamp / Certificate','High school','Working professional'].map((item) => <option key={item}>{item}</option>)}</select></label><button className="secondary-button" disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Save career profile'}</button>{profileMessage && <small role="status">{profileMessage}</small>}</form></details>
+
+      <Link className="semester-dashboard-card theme-card" to="/semester"><span><GraduationCap size={17}/> SEMESTER EXAM PREP</span><div><strong>{normalizedCgpa === null ? 'Plan exams and track CGPA' : `Estimated CGPA ${normalizedCgpa.toFixed(2)} / 10`}</strong><small>Plan each subject's exam date, syllabus, and revision · {semesterCredits} credits tracked across {(user?.semesters || []).length} terms.</small></div><b>Open semester planner →</b></Link>
 
       <Link to="/interview" className="aria-dashboard-card"><AriaAvatar size={84}/><div><span className="aria-dashboard-kicker"><Sparkles size={13}/> PRACTICE WITH ARIA</span><h2>Ready for a quick interview round?</h2><p>Get five role-specific questions and actionable feedback. Local practice works even when AI is offline.</p></div><span className="aria-dashboard-cta">Start practice →</span></Link>
 
@@ -61,14 +75,14 @@ export default function Dashboard() {
           <Zap className="text-[#FF6B00]" size={20} />
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-orange-200 flex justify-between">
+        {technicalTrack && <div className="bg-white p-6 rounded-2xl border border-orange-200 flex justify-between">
           <div>
             <p className="text-xs text-gray-500">DSA solved</p>
             <h2 className="text-2xl font-bold mt-1">{user?.dsaSolved?.length || 0}</h2>
             <p className="text-xs text-gray-400 mt-1">recommended problems</p>
           </div>
           <ListChecks className="text-[#FF6B00]" size={20} />
-        </div>
+        </div>}
 
         <div className="bg-white p-6 rounded-2xl border border-gray-100 flex justify-between">
           <div>

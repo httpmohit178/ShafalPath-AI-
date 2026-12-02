@@ -5,6 +5,7 @@ import { API, useAuth } from '../context/AuthContext';
 export default function Roadmap() {
   const { user, syncUser } = useAuth();
   const [targetRole, setTargetRole] = useState(user?.targetRole || 'SDE');
+  const [focus, setFocus] = useState('balanced');
   const [weeks, setWeeks] = useState(user?.roadmap?.weeks || 6);
   const [hoursPerDay, setHoursPerDay] = useState(user?.roadmap?.hoursPerDay || 3);
   const [loading, setLoading] = useState(false);
@@ -14,7 +15,7 @@ export default function Roadmap() {
     setLoading(true);
     setError('');
     try {
-      const { data } = await API.post('/ai/roadmap', { targetRole, weeks, hoursPerDay });
+      const { data } = await API.post('/ai/roadmap', { targetRole, degree: user?.degree, focus, semesters: user?.semesters, weeks, hoursPerDay });
       syncUser(data.user, data.levelInfo);
     } catch (err) {
       setError(err.response?.data?.error || 'Could not generate your roadmap. Check the API and AI configuration.');
@@ -36,7 +37,7 @@ export default function Roadmap() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Learning Roadmap</h1>
-        <p className="text-sm text-gray-500">Your skill gaps converted into a week-wise study plan before interviews.</p>
+        <p className="text-sm text-gray-500">One week-wise plan for semester learning, CGPA goals, and career readiness.</p>
       </div>
 
       {error && <div className="inline-error">{error}</div>}
@@ -46,6 +47,7 @@ export default function Roadmap() {
           <label className="text-xs text-gray-500 block mb-1">Target role</label>
           <input value={targetRole} onChange={(e) => setTargetRole(e.target.value)} className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold w-40" />
         </div>
+        <div><label className="text-xs text-gray-500 block mb-1">Plan focus</label><select value={focus} onChange={(event) => setFocus(event.target.value)} className="px-4 py-2 rounded-xl border border-gray-200 text-sm font-semibold bg-[var(--bg-card)] text-[var(--text-main)]"><option value="balanced">Semester + placements</option><option value="semester">Semester / CGPA</option><option value="placement">Placement preparation</option></select></div>
         <div>
           <label className="text-xs font-semibold block mb-1">Weeks: {weeks}</label>
           <input type="range" min={2} max={12} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} className="accent-[#FF6B00]" />
@@ -61,7 +63,7 @@ export default function Roadmap() {
 
       {plan.length > 0 && (
         <div className="bg-white p-4 rounded-2xl border border-gray-100 flex justify-between items-center text-sm font-bold">
-          <span>{weeks}-Week {targetRole} Interview Preparation Roadmap ({hoursPerDay}hrs/day)</span>
+          <span>{weeks}-Week {focus === 'balanced' ? 'Semester + Placement' : focus === 'semester' ? 'Semester & CGPA' : `${targetRole} Placement`} Plan ({hoursPerDay}hrs/day)</span>
           <span className="text-gray-400">{doneTasks}/{totalTasks} tasks</span>
         </div>
       )}

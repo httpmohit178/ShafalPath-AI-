@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sun, Moon, Flame, LogOut } from 'lucide-react';
+import { Sun, Moon, Flame, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export function ThemeToggle() {
@@ -34,6 +34,7 @@ export function ThemeToggle() {
 
 const PAGE_TITLES = {
   '/dashboard': 'Dashboard Overview',
+  '/semester': 'Semester Exam Prep',
   '/resume': 'ATS Resume Analyzer',
   '/resume-builder': 'Job Ready Resume Builder',
   '/jobs': 'Job Boards & Applications',
@@ -46,15 +47,16 @@ const PAGE_TITLES = {
   '/rewards': 'XP & Badges',
 };
 
-export default function Topbar() {
+export default function Topbar({ navigationHidden = false, onToggleNavigation = () => {} }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const title = PAGE_TITLES[location.pathname] || 'SafalPath Workspace';
 
   return (
-    <header className="w-full px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between theme-card">
+    <header className="workspace-topbar w-full px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between theme-card">
       <div className="flex items-center gap-3">
+        <button type="button" className="nav-toggle-button" onClick={onToggleNavigation} aria-label={navigationHidden ? 'Show navigation' : 'Hide navigation'} aria-expanded={!navigationHidden} aria-controls="primary-navigation" title={navigationHidden ? 'Show navigation' : 'Hide navigation'}>{navigationHidden ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}<span>{navigationHidden ? 'Show menu' : 'Hide menu'}</span></button>
         <Link to="/dashboard" className="font-extrabold text-lg tracking-tight text-orange-500">
           SafalPath
         </Link>

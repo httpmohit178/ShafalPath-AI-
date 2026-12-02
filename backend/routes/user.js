@@ -106,7 +106,7 @@ router.post('/coding/complete', auth, async (req, res) => {
 
 router.post('/assessment/complete', auth, async (req, res) => {
   try {
-    const categories = ['JavaScript', 'React', 'Web fundamentals', 'Coding challenge'];
+    const categories = ['JavaScript', 'React', 'Web fundamentals', 'Coding challenge', 'Business & finance', 'Science & research', 'Writing & society', 'Design & product', 'Teaching & learning', 'Engineering & quantitative', 'Study skills & communication'];
     const category = categories.includes(req.body.category) ? req.body.category : null;
     const score = Number(req.body.score); const total = Number(req.body.total); const warnings = Number(req.body.warnings) || 0;
     if (!category || total !== 5 || !Number.isInteger(score) || score < 0 || score > total || !Number.isInteger(warnings) || warnings < 0 || warnings > 20) return res.status(400).json({ error: 'Assessment result is invalid.' });
@@ -119,6 +119,87 @@ router.post('/assessment/complete', auth, async (req, res) => {
     if (warnings === 0 && !user.badges.includes('Focused Mind')) user.badges.push('Focused Mind');
     const weeklyXpAwarded = completeWeeklyChallenge(user, 'assessment-week') ? 60 : 0;
     await user.save(); res.json({ user, levelInfo: user.getLevelInfo(), xpAwarded, weeklyXpAwarded });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.get('/notes', auth, async (req, res) => {
+  res.json({ notes: req.user.notes || [] });
+});
+
+router.get('/semesters', auth, async (req, res) => {
+  res.json({ semesters: req.user.semesters || [] });
+});
+
+router.put('/semesters', auth, async (req, res) => {
+  try {
+    if (!Array.isArray(req.body.semesters) || req.body.semesters.length > 20) return res.status(400).json({ error: 'Save up to 20 semester records at a time.' });
+    const semesters = req.body.semesters.map((semester) => {
+      const scale = Number(semester.scale);
+      if (![4, 10].includes(scale)) throw new Error('Choose a 4-point or 10-point grading scale.');
+      const term = String(semester.term || '').trim().slice(0, 80);
+      if (!term) throw new Error('Each semester needs a name.');
+      const courses = (Array.isArray(semester.courses) ? semester.courses : []).slice(0, 40).map((course) => {
+        const name = String(course.name || '').trim().slice(0, 100);
+        const credits = course.credits === '' || course.credits == null ? null : Number(course.credits);
+        const gradePoint = course.gradePoint === '' || course.gradePoint == null ? null : Number(course.gradePoint);
+        const examDate = typeof course.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(course.examDate) ? course.examDate : '';
+        const examTopics = String(course.examTopics || '').trim().slice(0, 2000);
+        const allowedPrep = ['syllabus-mapped', 'notes-reviewed', 'past-paper-practice', 'mock-revision'];
+        const prepCompleted = Array.isArray(course.prepCompleted) ? [...new Set(course.prepCompleted.filter((step) => allowedPrep.includes(step)))] : [];
+        if (!name || (credits !== null && (!Number.isFinite(credits) || credits <= 0 || credits > 60)) || (gradePoint !== null && (!Number.isFinite(gradePoint) || gradePoint < 0 || gradePoint > scale))) throw new Error(`Check the course name, credits, and grade points in ${term}.`);
+        return { name, credits, gradePoint, examDate, examTopics, prepCompleted };
+      });
+      return { term, scale, courses };
+    });
+    req.user.semesters = semesters; recordDailyActivity(req.user); await req.user.save();
+    res.json({ user: req.user, levelInfo: req.user.getLevelInfo(), semesters: req.user.semesters });
+  } catch (err) { res.status(400).json({ error: err.message || 'Could not save semesters.' }); }
+});
+
+router.put('/profile/preferences', auth, async (req, res) => {
+  try {
+    const targetRole = String(req.body.targetRole || '').trim().slice(0, 100);
+    const degree = String(req.body.degree || '').trim().slice(0, 100);
+    if (!targetRole || !degree) return res.status(400).json({ error: 'Choose a target role and education path.' });
+    req.user.targetRole = targetRole; req.user.degree = degree; recordDailyActivity(req.user); await req.user.save();
+    res.json({ user: req.user, levelInfo: req.user.getLevelInfo() });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/notes', auth, async (req, res) => {
+  try {
+    const title = String(req.body.title || '').trim().slice(0, 120);
+    const type = ['note', 'snippet', 'code', 'formula'].includes(req.body.type) ? req.body.type : 'note';
+    const content = String(req.body.content || '').trim().slice(0, type === 'note' ? 12000 : 1600);
+    if (!title || !content) return res.status(400).json({ error: 'Add a title and some note content.' });
+    const tags = Array.isArray(req.body.tags) ? req.body.tags.map((tag) => String(tag).trim().slice(0, 24)).filter(Boolean).slice(0, 8) : [];
+    req.user.notes.push({ title, content, type, tags, updatedAt: new Date() });
+    recordDailyActivity(req.user); await req.user.save();
+    res.status(201).json({ notes: req.user.notes });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.put('/notes/:noteId', auth, async (req, res) => {
+  try {
+    const note = req.user.notes.id(req.params.noteId);
+    if (!note) return res.status(404).json({ error: 'Note not found.' });
+    const title = String(req.body.title || '').trim().slice(0, 120);
+    const type = ['note', 'snippet', 'code', 'formula'].includes(req.body.type) ? req.body.type : 'note';
+    const content = String(req.body.content || '').trim().slice(0, type === 'note' ? 12000 : 1600);
+    if (!title || !content) return res.status(400).json({ error: 'Add a title and some note content.' });
+    note.title = title; note.content = content; note.type = type;
+    note.tags = Array.isArray(req.body.tags) ? req.body.tags.map((tag) => String(tag).trim().slice(0, 24)).filter(Boolean).slice(0, 8) : [];
+    note.updatedAt = new Date();
+    recordDailyActivity(req.user); await req.user.save();
+    res.json({ notes: req.user.notes });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.delete('/notes/:noteId', auth, async (req, res) => {
+  try {
+    const note = req.user.notes.id(req.params.noteId);
+    if (!note) return res.status(404).json({ error: 'Note not found.' });
+    note.deleteOne(); await req.user.save(); res.json({ notes: req.user.notes });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

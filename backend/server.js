@@ -24,6 +24,8 @@ app.get('/api/health', (_req, res) => res.json({
   database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
   aiConfigured: Boolean(process.env.GROQ_API_KEY),
   codeRunnerConfigured: Boolean(process.env.CODE_RUNNER_API_KEY),
+  googleSignInConfigured: Boolean(process.env.GOOGLE_CLIENT_ID),
+  passwordResetEmailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM && process.env.FRONTEND_URL),
   provider: 'groq',
   model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
   fallbackModel: process.env.GROQ_FALLBACK_MODEL || 'openai/gpt-oss-120b'

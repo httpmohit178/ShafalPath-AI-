@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
-import MargdarshakChat from './components/MargdarshakChat';
+import SaarthiChat from './components/SaarthiChat';
 import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import ResumeAnalyzer from './pages/ResumeAnalyzer';
@@ -17,25 +18,29 @@ import ResumeBuilder from './pages/ResumeBuilder';
 import JobBoards from './pages/JobBoards';
 import ForgotPassword from './pages/ForgotPassword';
 import Assessment from './pages/Assessment';
+import Notes from './pages/Notes';
+import SemesterTracker from './pages/SemesterTracker';
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
   const location = useLocation();
+  const [navHidden, setNavHidden] = useState(() => localStorage.getItem('safalpath-nav-hidden') === 'true');
+  const toggleNavigation = () => setNavHidden((hidden) => { const next = !hidden; localStorage.setItem('safalpath-nav-hidden', String(next)); return next; });
   if (loading) return <div className="p-10 text-center">Loading SafalPath...</div>;
   if (!user) return <Navigate to="/login" replace />;
   if (location.pathname === '/assessment') return <Outlet />;
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F5]">
-      <Sidebar />
-      <div className="flex-1 flex flex-col">
-        <Topbar />
-        <main className="p-8 max-w-5xl w-full mx-auto">
+    <div className={`workspace-shell flex min-h-screen bg-[#FAF8F5] ${navHidden ? 'navigation-hidden' : ''}`}>
+      <Sidebar hidden={navHidden} />
+      <div className="workspace-content flex-1 flex flex-col">
+        <Topbar navigationHidden={navHidden} onToggleNavigation={toggleNavigation} />
+        <main className="workspace-main p-8 max-w-5xl w-full mx-auto">
           {user?.demoMode && <div className="demo-mode-banner"><span>OFFLINE PRACTICE</span><p>You are signed in. Some tools are using local practice data while the backend is unavailable; reconnect to sync changes.</p></div>}
           <Outlet />
         </main>
       </div>
-      <MargdarshakChat />
+      <SaarthiChat />
     </div>
   );
 }
@@ -60,6 +65,8 @@ export default function App() {
             <Route path="/dsa" element={<DsaRecommender />} />
             <Route path="/coding" element={<LiveCoding />} />
             <Route path="/assessment" element={<Assessment />} />
+            <Route path="/notes" element={<Notes />} />
+            <Route path="/semester" element={<SemesterTracker />} />
             <Route path="/rewards" element={<Rewards />} />
           </Route>
         </Routes>

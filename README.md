@@ -1,6 +1,8 @@
 <h1 align="center">🌱 SafalPath</h1>
 <p align="center"><b>Your next role starts with your next step.</b></p>
 
+**Project handoff:** [Local setup, environment variables, Git push, and deployment](docs/SETUP-DEPLOYMENT.md) · [Full project interview guide PDF](output/pdf/SafalPath-Interview-Guide.pdf) · [Semester exam prep Q&A PDF](output/pdf/SafalPath-Semester-Exam-Prep-Interview-Guide.pdf) · [Guide sources](docs/)
+
 <p align="center">
   <img src="docs/safalpath-animated.gif" alt="Animated SafalPath feature banner with resume, Aria, coding, and career emojis" width="760" />
 </p>
@@ -13,7 +15,7 @@
   <img alt="Languages" src="https://img.shields.io/badge/Compiler-JS%20%7C%20Python%20%7C%20C%2B%2B%20%7C%20Java-315d45">
 </p>
 
-**SafalPath** is a full-stack career-preparation workspace for students and early-career applicants. It brings resume review, job-description matching, guided interview practice, coding/DSA practice, and progress tracking into one authenticated application.
+**SafalPath** is a combined semester-learning and career-preparation workspace for learners across degree programs. It brings course/CGPA tracking, reusable notes, resume review, role guidance, interview practice, and placement tools together.
 
 > 🚀 **MVP / academic project:** AI scores and suggestions are practice aids, not hiring decisions. The coding arena checks a visible sample, not hidden test cases. Review generated resume content before using it.
 
@@ -24,10 +26,14 @@
 - 🎯 **Match a job description:** compare your saved resume with a role and review matched skills, missing terms, and next steps.
 - 🗺️ **Create a study roadmap:** generate week-by-week activities based on target role, skill gaps, available weeks, and hours per day.
 - 🎤 **Practice with Aria:** complete a five-question role-focused interview with spoken prompts, typed or microphone answers, feedback, and scores.
-- 🤖 **Ask Margdarshak:** get placement guidance for resume, interview, DSA, role preparation, and study planning.
+- 💬 **Ask Saarthi:** get help with subject doubts, semester planning, career decisions, placements, or a stressful moment.
 - 🧠 **Practice DSA:** select topics and company-style practice patterns, then launch a fresh LeetCode-style exercise in the Arena.
 - 💻 **Use the Arena compiler:** edit JavaScript, Python, C++, or Java function starters, run sample code through the Piston-compatible runner, and inspect the output.
 - 🏅 **Track progress:** earn XP, maintain streaks, complete daily/weekly challenges, unlock badges, customize your avatar, and view the leaderboard.
+- 📝 **Keep notes:** browse concise subject revision notes across computing, business, science, quantitative subjects, and research; search, download, or save a starter note to your personal library alongside custom notes and snippets.
+- 🎓 **Prepare for semester exams:** plan exam dates and syllabus topics per subject, track a four-step revision checklist, and open matching study notes. Add subjects before grades or credits are available; optionally track weighted semester/cumulative GPA on 4-point or 10-point scales and export a CSV record.
+- ✂️ **Save quick references:** keep compact snippets, code examples, formulas, and flashcards, then download them for offline study.
+- 🔐 **Choose sign-in:** use email/password or Google Identity Services; set a target role and degree so the dashboard can recommend a relevant preparation path.
 - 🔎 **Find job boards:** open role/location searches on external job sites and company career pages.
 
 ## 🧰 Technology
@@ -105,7 +111,7 @@ Audio is sent to the backend and Groq for transcription; the app route keeps the
 
 - Node.js and npm versions compatible with the Vite version in `frontend/package.json`.
 - A MongoDB instance (local or hosted).
-- A Groq API key for live generation and audio transcription. Local Aria/Margdarshak/resume fallbacks still work for their supported cases without Groq.
+- A Groq API key for live generation and audio transcription. Local Saarthi/Aria/resume fallbacks still work for their supported cases without Groq.
 - A code-runner API key for remote Python, C++, and Java execution (JavaScript has a local fallback). The Arena backend is configured to use the Piston-compatible endpoint below.
 
 ### 1. Configure the backend
@@ -121,6 +127,10 @@ Copy `backend/.env.example` to `backend/.env` and set the values:
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/safalpath
 JWT_SECRET=replace-with-a-long-random-secret
+GOOGLE_CLIENT_ID=your-google-oauth-web-client-id
+RESEND_API_KEY=your-private-resend-api-key
+MAIL_FROM=SafalPath <onboarding@your-verified-domain.example>
+FRONTEND_URL=http://localhost:5173
 GROQ_API_KEY=your-private-groq-api-key
 GROQ_MODEL=openai/gpt-oss-120b
 GROQ_FALLBACK_MODEL=openai/gpt-oss-120b
@@ -132,6 +142,8 @@ CODE_RUNNER_API_KEY=your-private-code-runner-api-key
 Create a private API key from [OnlineCompiler.io](https://api.onlinecompiler.io/compilers/api-keys/) and keep it in the backend environment only. The configured endpoint is Piston-compatible, so the Arena can keep sending standard language/version/files/stdin requests. For deployment, set both `CODE_RUNNER_URL` and `CODE_RUNNER_API_KEY` in the **backend service** environment, then restart/redeploy the backend. Check `/api/health` for `codeRunnerConfigured: true`. The runner key is never sent to the React app.
 
 Keep `.env` private. Do not commit API keys or put them in frontend variables. Change the MongoDB connection string for a hosted database. Use a unique, long JWT secret in each environment.
+
+To enable Google sign-in, create a Google OAuth **Web application** client, add the local and deployed frontend origins to its authorized JavaScript origins, then set the same client ID as `GOOGLE_CLIENT_ID` in the backend and `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`. Restart both services after changing environment variables. The server verifies Google's ID token audience, expiry, and verified email before creating or linking an account. Password reset email requires a Resend key, a verified sender address in `MAIL_FROM`, and the browser app origin in `FRONTEND_URL`.
 
 For a deployed app, set `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GROQ_FALLBACK_MODEL=openai/gpt-oss-120b`, and `GROQ_TRANSCRIPTION_MODEL` in the **backend service's environment-variable settings** (not the frontend/static-host settings), then redeploy/restart the backend. The backend retries a deprecated or inaccessible configured chat model with `GROQ_FALLBACK_MODEL`. The public health route's `aiConfigured` field only confirms that a key value exists; it cannot confirm that the key is valid or has provider quota. Without a backend key, Aria continues with local role-specific interview questions and browser speech recognition where the browser supports it.
 
@@ -173,7 +185,7 @@ Open the local URL printed by Vite. Sign-up/sign-in require the backend and Mong
 - `GET /api/auth/me` validates the current JWT and returns the authenticated profile.
 - Protected API routes use auth middleware to verify the token and load the current user.
 - The React protected layout redirects unauthenticated workspace visits to `/login`; the top bar provides **Log out**.
-- The Mongoose `User` model stores profile, resume, roadmap, DSA, interview, XP, streak, challenge, and activity data.
+- The Mongoose `User` model stores profile, degree, courses/semester results, notes/snippets, resume, roadmap, DSA, interview, XP, streak, challenge, and activity data.
 
 ### Production security work
 
@@ -189,7 +201,7 @@ All routes use the `/api` prefix. Unless marked public, the endpoint requires a 
 | `POST` | `/auth/register` | Create an account (public) |
 | `POST` | `/auth/login` | Sign in (public) |
 | `GET` | `/auth/me` | Load the signed-in profile |
-| `POST` | `/ai/chat` | Margdarshak placement guidance |
+| `POST` | `/ai/chat` | Saarthi study, career, and wellbeing guidance |
 | `POST` | `/ai/interview` | Aria opening question or answer evaluation |
 | `POST` | `/ai/transcribe` | Transcribe a recorded interview answer |
 | `POST` | `/ai/analyze-resume` | Extract/review resume and save profile insights |
@@ -202,6 +214,9 @@ All routes use the `/api` prefix. Unless marked public, the endpoint requires a 
 | `POST` | `/user/dsa/solve` | Record a solved question and award eligible XP |
 | `POST` | `/user/interview/complete` | Save an interview score and completion progress |
 | `POST` | `/user/coding/complete` | Save a passing coding sample and completion progress |
+| `GET` / `PUT` | `/user/semesters` | Load or save courses, exam dates, syllabus topics, revision checklist, credits, grades, and GPA inputs |
+| `GET` / `POST` | `/user/notes` | List notes or create a note/snippet |
+| `PUT` / `DELETE` | `/user/notes/:noteId` | Edit or delete a saved item |
 | `PUT` | `/user/profile/avatar` | Save a selected avatar |
 | `PUT` | `/user/resume-draft` | Save resume-builder fields |
 | `POST` | `/user/rewards/spin` | Claim the once-per-day XP spin |
@@ -220,7 +235,7 @@ All routes use the `/api` prefix. Unless marked public, the endpoint requires a 
 ## 🧪 Fallbacks and known limits
 
 - Aria has local role-based question banks and heuristic answer feedback if live text generation is down.
-- Margdarshak uses local topic-based career guidance for common resume, interview, DSA, and planning questions.
+- Saarthi uses local course, CGPA, career, and stress-support guidance for common questions when AI is unavailable. It is supportive guidance, not clinical care.
 - Resume review has deterministic local checks and a structured placeholder draft when Groq generation is unavailable.
 - Some other AI-generated tools require Groq; errors should be surfaced when a local fallback is not available.
 - Browser dictation availability varies by browser and device. Groq transcription requires `GROQ_API_KEY` and a usable microphone recording.
@@ -257,7 +272,7 @@ SafalPath/
 │   ├── routes/user.js
 │   └── utils/                 # local AI, resume audit, weekly challenges
 ├── frontend/
-│   ├── src/components/        # navigation, brand, Margdarshak chat
+│   ├── src/components/        # navigation, brand, Saarthi study/career companion
 │   ├── src/context/           # auth, API client, shared profile state
 │   ├── src/lib/               # local interview and DSA helpers
 │   └── src/pages/             # resume, interview, DSA, coding, rewards...

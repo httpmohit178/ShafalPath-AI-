@@ -4,8 +4,9 @@ import { Link } from 'react-router-dom';
 import { API, useAuth } from '../context/AuthContext';
 import { isRepeatedInterviewQuestion, localInterviewReply } from '../lib/localInterview';
 import AriaAvatar from '../components/AriaAvatar';
+import Celebration from '../components/Celebration';
 
-const ROLES = ['Software Development Engineer (SDE)', 'Full Stack MERN Developer', 'Frontend React Developer', 'Backend Node.js Engineer', 'Data Analyst', 'Teacher / Educator', 'Sales Representative', 'Marketing Specialist', 'Human Resources Specialist', 'Customer Support Representative', 'Operations Coordinator', 'Accountant / Finance Associate', 'Healthcare Professional', 'Other / custom role'];
+const ROLES = ['Software Engineer', 'Software Development Engineer (SDE)', 'Frontend Developer', 'Frontend React Developer', 'Backend Developer', 'Backend Node.js Engineer', 'Full Stack Developer', 'Full Stack MERN Developer', 'Data Analyst', 'Data Scientist', 'UI/UX Designer', 'Product Manager', 'Business Analyst', 'Digital Marketer', 'Mechanical Engineer', 'Civil Engineer', 'Electrical Engineer', 'Teacher / Educator', 'Researcher', 'Entrepreneur / Freelancer', 'Sales Representative', 'Marketing Specialist', 'Human Resources Specialist', 'Customer Support Representative', 'Operations Coordinator', 'Accountant / Finance Associate', 'Healthcare Professional', 'Other / custom role'];
 const ROUNDS = ['Role skills & scenarios', 'Experience & projects', 'Behavioral & communication', 'Situational judgment', 'Technical DSA & problem solving', 'Core CS & system design'];
 const MAX_QUESTIONS = 5;
 
@@ -14,7 +15,7 @@ export default function MockInterview() {
   const initialRole = ROLES.includes(user?.targetRole) ? user.targetRole : 'Other / custom role';
   const [role, setRole] = useState(initialRole); const [round, setRound] = useState(ROUNDS[0]);
   const [customRole, setCustomRole] = useState(initialRole === 'Other / custom role' ? (user?.targetRole || '') : '');
-  const [started, setStarted] = useState(false); const [completed, setCompleted] = useState(false);
+  const [started, setStarted] = useState(false); const [completed, setCompleted] = useState(false); const [celebrating, setCelebrating] = useState(false);
   const [questionSeconds, setQuestionSeconds] = useState(300); const timeoutHandled = useRef(false); const timeoutSubmitRef = useRef(null);
   const [messages, setMessages] = useState([]); const [answer, setAnswer] = useState('');
   const [loading, setLoading] = useState(false); const [error, setError] = useState(''); const [scores, setScores] = useState([]);
@@ -111,7 +112,7 @@ export default function MockInterview() {
       }
       setMessages((prev) => [...prev, { sender: 'ai', score, feedback: data.feedback || 'Explain the outcome and trade-offs more specifically.', text: nextQuestion, questionNumber: done ? null : updatedScores.length + 1 }]);
       if (!done) { setQuestionSeconds(300); timeoutHandled.current = false; }
-      if (done) { setCompleted(true); API.post('/user/interview/complete', { score: Math.round(updatedScores.reduce((a, b) => a + b, 0) / updatedScores.length * 10), role: selectedRole, round }).then(({ data: progress }) => syncUser(progress.user, progress.levelInfo)).catch(() => {}); }
+      if (done) { setCompleted(true); setCelebrating(true); API.post('/user/interview/complete', { score: Math.round(updatedScores.reduce((a, b) => a + b, 0) / updatedScores.length * 10), role: selectedRole, round }).then(({ data: progress }) => syncUser(progress.user, progress.levelInfo)).catch(() => {}); }
       say(nextQuestion);
     } catch (err) { setError(err.response?.data?.error || 'Could not evaluate that answer. Try sending it again.'); }
     finally { setLoading(false); }
@@ -129,6 +130,7 @@ export default function MockInterview() {
   const average = scores.length ? (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1) : '0.0';
 
   return <div className="interview-page space-y-6">
+    {celebrating && <Celebration title="Interview round complete!" message={`${average}/10 average · your practice streak is growing`} onClose={() => setCelebrating(false)} />}
     <div className="interview-heading"><div><span className="eyebrow"><Sparkles size={14}/> ARIA · YOUR AI INTERVIEWER</span><h1>Practice out loud. Get better every round.</h1><p>Five adaptive questions, up to five minutes for each answer, spoken prompts and clear feedback.</p></div>{started && <div className="score-chip"><Award size={17}/> {average}<small>/10 avg</small></div>}</div>
     {error && <div className="interview-error">{error}<button onClick={() => setError('')}>Dismiss</button></div>}
     {!started ? <section className="interview-setup theme-card"><div className="aria-profile"><AriaAvatar size={84}/><div><b>Meet Aria</b><p>Your AI interviewer asks role-specific questions. Groq generates questions and feedback when configured; a role-based local question bank keeps practice available if it is offline.</p></div></div>
