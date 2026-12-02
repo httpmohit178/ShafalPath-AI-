@@ -6,7 +6,7 @@ This guide is for the current MVP in this repository. It covers a local Windows 
 
 - Git and Node.js with npm installed.
 - MongoDB running locally or a reachable MongoDB Atlas database.
-- Optional provider accounts/keys: Google Identity Services, Resend (reset email), Groq (AI and transcription), and a Piston-compatible code runner.
+- Optional provider accounts/keys: Resend (reset email), Groq (AI and transcription), and a Piston-compatible code runner.
 - Two terminals in the repository folder.
 
 ## 2. Configure environment variables
@@ -30,7 +30,6 @@ Set these values:
 | `MONGO_URI` | Yes | MongoDB connection string. For local MongoDB use the example value; Atlas uses its application connection string. |
 | `JWT_SECRET` | Yes | Long, random signing key. Use a different key in every environment. |
 | `FRONTEND_URL` | Yes | Exact browser app origin used to build reset links, e.g. `http://localhost:5173`. |
-| `GOOGLE_CLIENT_ID` | Optional | Google web OAuth client ID; must match the frontend ID. |
 | `RESEND_API_KEY` | Optional | Private Resend key used to send reset messages. |
 | `MAIL_FROM` | Optional | Sender address verified by the email provider. |
 | `GROQ_API_KEY` | Optional | Private key for AI and transcription. Keep backend-only. |
@@ -55,14 +54,9 @@ Set:
 
 ```dotenv
 VITE_API_URL=http://localhost:5000/api
-VITE_GOOGLE_CLIENT_ID=your-google-oauth-web-client-id
 ```
 
-`VITE_` values are bundled into browser code. Only use public values such as the API base URL and Google client ID. Never put database passwords, JWT secrets, Groq keys, email keys, or runner keys in frontend variables.
-
-### Google sign-in setup
-
-Create a Google OAuth client for a Web application. Add the exact local frontend origin (`http://localhost:5173`) and deployed frontend origin to its authorized JavaScript origins. Put the same client ID in backend `GOOGLE_CLIENT_ID` and frontend `VITE_GOOGLE_CLIENT_ID`. Restart both processes after changing values. OAuth client IDs are public identifiers; OAuth client secrets are not used in the frontend.
+`VITE_` values are bundled into browser code. Only use public values such as the API base URL. Never put database passwords, JWT secrets, Groq keys, email keys, or runner keys in frontend variables. The current UI offers email/username and password authentication; Google sign-in is not available.
 
 ### Forgot-password email setup
 
@@ -169,13 +163,13 @@ Deploy the API and frontend separately. Choose providers that support Node.js se
 1. Connect the repository and set the frontend root directory to `frontend`.
 2. Build command: `npm install && npm run build`.
 3. Publish/output directory: `dist`.
-4. Add `VITE_API_URL=https://YOUR-API-HOST/api` and `VITE_GOOGLE_CLIENT_ID=...` in the static host's build environment settings.
+4. Add `VITE_API_URL=https://YOUR-API-HOST/api` in the static host's build environment settings.
 5. Trigger a fresh build after adding/changing a `VITE_` variable; these values are compiled into the static bundle.
 6. Add SPA rewrite/fallback to `index.html` if the host does not provide it automatically, so refreshes on routes such as `/assessment` continue to work.
 
 ### Connect production origins
 
-After the frontend URL is final, update backend `FRONTEND_URL`, Google authorized JavaScript origins, and any backend CORS allowlist if one is introduced. Redeploy the backend and rebuild the frontend. Use HTTPS for both services. Test sign-up, login, Google login, reset email, a saved note, semester GPA save, AI fallback/live calls, code run, assessment completion, and interview completion using a non-sensitive test account.
+After the frontend URL is final, update backend `FRONTEND_URL` and any backend CORS allowlist if one is introduced. Redeploy the backend and rebuild the frontend. Use HTTPS for both services. Test sign-up, login, reset email, a saved note, semester GPA save, AI fallback/live calls, code run, assessment completion, and interview completion using a non-sensitive test account.
 
 ## 7. Rollback and operational checks
 

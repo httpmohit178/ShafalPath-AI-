@@ -219,14 +219,15 @@ router.post('/assessment/complete', auth, async (req, res) => {
     const score = Number(req.body.score); const total = Number(req.body.total); const warnings = Number(req.body.warnings) || 0;
     if (!category || total !== 5 || !Number.isInteger(score) || score < 0 || score > total || !Number.isInteger(warnings) || warnings < 0 || warnings > 20) return res.status(400).json({ error: 'Assessment result is invalid.' });
     const user = req.user; recordDailyActivity(user); const today = resetDailyIfNeeded(user);
-    user.assessmentHistory.unshift({ category, score, total, warnings, date: today });
+    const integrityStatus = warnings >= 3 ? 'flagged' : 'clear';
+    user.assessmentHistory.unshift({ category, score, total, warnings, integrityStatus, date: today });
     user.assessmentHistory = user.assessmentHistory.slice(0, 30);
     let xpAwarded = 0;
-    if (!user.dailyQuests.assessmentDone) { user.dailyQuests.assessmentDone = true; user.xp += 25; xpAwarded = 25; user.activityLog.unshift({ date: today, title: `Completed ${category} assessment · ${score}/${total}`, score: 25 }); }
-    if (score >= 4 && !user.badges.includes('Assessment Ace')) user.badges.push('Assessment Ace');
+    if (integrityStatus === 'clear' && !user.dailyQuests.assessmentDone) { user.dailyQuests.assessmentDone = true; user.xp += 25; xpAwarded = 25; user.activityLog.unshift({ date: today, title: `Completed ${category} assessment · ${score}/${total}`, score: 25 }); }
+    if (integrityStatus === 'clear' && score >= 4 && !user.badges.includes('Assessment Ace')) user.badges.push('Assessment Ace');
     if (warnings === 0 && !user.badges.includes('Focused Mind')) user.badges.push('Focused Mind');
-    const weeklyXpAwarded = completeWeeklyChallenge(user, 'assessment-week') ? 60 : 0;
-    await user.save(); res.json({ user, levelInfo: user.getLevelInfo(), xpAwarded, weeklyXpAwarded });
+    const weeklyXpAwarded = integrityStatus === 'clear' && completeWeeklyChallenge(user, 'assessment-week') ? 60 : 0;
+    await user.save(); res.json({ user, levelInfo: user.getLevelInfo(), xpAwarded, weeklyXpAwarded, integrityStatus });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

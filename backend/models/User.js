@@ -71,7 +71,7 @@ const userSchema = new mongoose.Schema({
     confidence: Number,
     date: { type: String, default: () => new Date().toISOString().split('T')[0] }
   }],
-  assessmentHistory: [{ category: String, score: Number, total: Number, warnings: Number, date: String }],
+  assessmentHistory: [{ category: String, score: Number, total: Number, warnings: Number, integrityStatus: { type: String, default: 'clear' }, date: String }],
   badges: [{ type: String }],
   dailyQuests: {
     date: { type: String, default: () => new Date().toISOString().split('T')[0] },

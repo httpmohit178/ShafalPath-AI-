@@ -1,7 +1,7 @@
 <h1 align="center">🌱 SafalPath</h1>
 <p align="center"><b>Your next role starts with your next step.</b></p>
 
-**Project handoff:** [Local setup, environment variables, Git push, and deployment](docs/SETUP-DEPLOYMENT.md) · [Full project interview guide PDF](output/pdf/SafalPath-Interview-Guide.pdf) · [Semester exam prep Q&A PDF](output/pdf/SafalPath-Semester-Exam-Prep-Interview-Guide.pdf) · [Guide sources](docs/)
+**Project handoff:** [Local setup, environment variables, Git push, and deployment](docs/SETUP-DEPLOYMENT.md) · [Final project guide PDF](output/pdf/SafalPath-Final-Project-Guide.pdf) · [Semester exam prep Q&A PDF](output/pdf/SafalPath-Semester-Exam-Prep-Interview-Guide.pdf) · [Guide sources](docs/)
 
 <p align="center">
   <img src="docs/safalpath-animated.gif" alt="Animated SafalPath feature banner with resume, Aria, coding, and career emojis" width="760" />
@@ -33,7 +33,7 @@
 - 📝 **Keep notes:** browse concise subject revision notes across computing, business, science, quantitative subjects, and research; search, download, or save a starter note to your personal library alongside custom notes and snippets.
 - 🎓 **Prepare for semester exams:** plan exam dates and syllabus topics per subject, track a four-step revision checklist, and open matching study notes. Add subjects before grades or credits are available; optionally track weighted semester/cumulative GPA on 4-point or 10-point scales and export a CSV record.
 - ✂️ **Save quick references:** keep compact snippets, code examples, formulas, and flashcards, then download them for offline study.
-- 🔐 **Choose sign-in:** use email/password or Google Identity Services; set a target role and degree so the dashboard can recommend a relevant preparation path.
+- 🔐 **Sign in with email:** create an account or sign in with email/username and password; set a target role and degree so the dashboard can recommend a relevant preparation path.
 - 🔎 **Find job boards:** open role/location searches on external job sites and company career pages.
 
 ## 🧰 Technology
@@ -127,7 +127,6 @@ Copy `backend/.env.example` to `backend/.env` and set the values:
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/safalpath
 JWT_SECRET=replace-with-a-long-random-secret
-GOOGLE_CLIENT_ID=your-google-oauth-web-client-id
 RESEND_API_KEY=your-private-resend-api-key
 MAIL_FROM=SafalPath <onboarding@your-verified-domain.example>
 FRONTEND_URL=http://localhost:5173
@@ -143,7 +142,7 @@ Create a private API key from [OnlineCompiler.io](https://api.onlinecompiler.io/
 
 Keep `.env` private. Do not commit API keys or put them in frontend variables. Change the MongoDB connection string for a hosted database. Use a unique, long JWT secret in each environment.
 
-To enable Google sign-in, create a Google OAuth **Web application** client, add the local and deployed frontend origins to its authorized JavaScript origins, then set the same client ID as `GOOGLE_CLIENT_ID` in the backend and `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`. Restart both services after changing environment variables. The server verifies Google's ID token audience, expiry, and verified email before creating or linking an account. Password reset email requires a Resend key, a verified sender address in `MAIL_FROM`, and the browser app origin in `FRONTEND_URL`.
+The current interface supports email/username and password only; Google sign-in is not offered. Password reset email requires a Resend key, a verified sender address in `MAIL_FROM`, and the browser app origin in `FRONTEND_URL`.
 
 For a deployed app, set `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`, `GROQ_FALLBACK_MODEL=openai/gpt-oss-120b`, and `GROQ_TRANSCRIPTION_MODEL` in the **backend service's environment-variable settings** (not the frontend/static-host settings), then redeploy/restart the backend. The backend retries a deprecated or inaccessible configured chat model with `GROQ_FALLBACK_MODEL`. The public health route's `aiConfigured` field only confirms that a key value exists; it cannot confirm that the key is valid or has provider quota. Without a backend key, Aria continues with local role-specific interview questions and browser speech recognition where the browser supports it.
 
@@ -189,7 +188,7 @@ Open the local URL printed by Vite. Sign-up/sign-in require the backend and Mong
 
 ### Production security work
 
-This repository is an MVP. Before a public production launch, return a safe user DTO from register/login: the current handlers serialize the full Mongoose user document, which includes the password hash. Also allowlist frontend origins in CORS, use HTTPS, review token storage/XSS protections, add request validation and rate limits, and decide how resume/audio data should be handled for your privacy requirements.
+This repository is an MVP. Register/login return a safe user DTO with password and reset-token fields removed. Before a public production launch, allowlist frontend origins in CORS, use HTTPS, review token storage/XSS protections, add request rate limits, and decide how resume/audio data should be handled for your privacy requirements.
 
 ## 🛣️ API overview
 

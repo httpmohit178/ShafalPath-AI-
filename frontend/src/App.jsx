@@ -21,6 +21,8 @@ import Assessment from './pages/Assessment';
 import Notes from './pages/Notes';
 import SemesterTracker from './pages/SemesterTracker';
 import ProjectStudio from './pages/ProjectStudio';
+import Arena from './pages/Arena';
+import ReadinessCenter from './pages/ReadinessCenter';
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
@@ -65,6 +67,8 @@ export default function App() {
             <Route path="/interview" element={<MockInterview />} />
             <Route path="/dsa" element={<DsaRecommender />} />
             <Route path="/coding" element={<LiveCoding />} />
+            <Route path="/arena" element={<Arena />} />
+            <Route path="/readiness" element={<ReadinessCenter />} />
             <Route path="/assessment" element={<Assessment />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/semester" element={<SemesterTracker />} />

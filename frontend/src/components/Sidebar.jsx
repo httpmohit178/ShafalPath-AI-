@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { Home, LayoutDashboard, FileText, Target, Map, Mic, ListChecks, Code2, Trophy, Flame, Bell, Briefcase, ClipboardCheck, NotebookPen, GraduationCap, BriefcaseBusiness } from 'lucide-react';
+import { Home, LayoutDashboard, FileText, Target, Map, Mic, ListChecks, Code2, Trophy, Flame, Bell, Briefcase, ClipboardCheck, NotebookPen, GraduationCap, BriefcaseBusiness, Swords, TrendingUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from './BrandLogo';
 
 const links = [
   { name: 'Home', path: '/', icon: Home },
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+  { name: 'Readiness Center', path: '/readiness', icon: TrendingUp },
   { name: 'Semester Exam Prep', path: '/semester', icon: GraduationCap },
   { name: 'Project Studio', path: '/project-studio', icon: BriefcaseBusiness },
   { name: 'Resume Analyzer', path: '/resume', icon: FileText },
@@ -16,6 +17,7 @@ const links = [
   { name: 'Mock Interview', path: '/interview', icon: Mic },
   { name: 'DSA Recommender', path: '/dsa', icon: ListChecks },
   { name: 'Live Coding', path: '/coding', icon: Code2 },
+  { name: 'Skill Arena', path: '/arena', icon: Swords },
   { name: 'Assessment', path: '/assessment', icon: ClipboardCheck },
   { name: 'Notes', path: '/notes', icon: NotebookPen },
   { name: 'Rewards', path: '/rewards', icon: Trophy },
