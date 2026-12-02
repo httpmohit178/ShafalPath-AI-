@@ -35,6 +35,7 @@ export function ThemeToggle() {
 const PAGE_TITLES = {
   '/dashboard': 'Dashboard Overview',
   '/semester': 'Semester Exam Prep',
+  '/project-studio': 'Project Studio',
   '/resume': 'ATS Resume Analyzer',
   '/resume-builder': 'Job Ready Resume Builder',
   '/jobs': 'Job Boards & Applications',

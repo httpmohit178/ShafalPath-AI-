@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Home, LayoutDashboard, FileText, Target, Map, Mic, ListChecks, Code2, Trophy, Flame, Bell, Briefcase, ClipboardCheck, NotebookPen, GraduationCap } from 'lucide-react';
+import { Home, LayoutDashboard, FileText, Target, Map, Mic, ListChecks, Code2, Trophy, Flame, Bell, Briefcase, ClipboardCheck, NotebookPen, GraduationCap, BriefcaseBusiness } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import BrandLogo from './BrandLogo';
 
@@ -7,6 +7,7 @@ const links = [
   { name: 'Home', path: '/', icon: Home },
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Semester Exam Prep', path: '/semester', icon: GraduationCap },
+  { name: 'Project Studio', path: '/project-studio', icon: BriefcaseBusiness },
   { name: 'Resume Analyzer', path: '/resume', icon: FileText },
   { name: 'Resume Builder', path: '/resume-builder', icon: FileText },
   { name: 'Job Boards', path: '/jobs', icon: Briefcase },

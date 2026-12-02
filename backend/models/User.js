@@ -43,6 +43,21 @@ const userSchema = new mongoose.Schema({
     questCompletions: { type: Number, default: 0 },
     bossDefeated: { type: Boolean, default: false }
   },
+  islandSideQuest: {
+    date: { type: String, default: '' },
+    completed: { type: Boolean, default: false },
+    completedCount: { type: Number, default: 0 },
+    lastTitle: { type: String, default: '' }
+  },
+  projectStudio: [{
+    title: { type: String, required: true },
+    targetRole: { type: String, default: '' },
+    description: { type: String, default: '' },
+    stack: [{ type: String }],
+    outcome: { type: String, default: '' },
+    milestones: [{ title: String, done: { type: Boolean, default: false }, xpAwarded: { type: Boolean, default: false } }],
+    createdAt: { type: Date, default: Date.now }
+  }],
   dsaSolved: [{
     title: String,
     topic: String,

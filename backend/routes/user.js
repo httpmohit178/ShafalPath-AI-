@@ -4,6 +4,7 @@ const User = require('../models/User');
 const { randomInt } = require('crypto');
 const { completeWeeklyChallenge } = require('../utils/weeklyChallenge');
 const { recordDailyActivity } = require('../utils/streak');
+const { createIslandSideQuest } = require('../utils/islandSideQuest');
 
 const router = express.Router();
 const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -12,6 +13,83 @@ const resetDailyIfNeeded = (user) => {
   if (user.dailyQuests.date !== today) user.dailyQuests = { date: today, dsaDone: false, interviewDone: false, codingDone: false, assessmentDone: false };
   return today;
 };
+
+router.get('/roadmap/side-quest', auth, async (req, res) => {
+  const date = todayKey();
+  const sideQuest = createIslandSideQuest({ role: req.user.targetRole, degree: req.user.degree, userId: String(req.user._id), date });
+  res.json({ sideQuest: { ...sideQuest, isCompleted: req.user.islandSideQuest?.date === date && req.user.islandSideQuest?.completed === true }, completedCount: req.user.islandSideQuest?.completedCount || 0 });
+});
+
+router.post('/roadmap/side-quest/complete', auth, async (req, res) => {
+  try {
+    const user = req.user;
+    const date = todayKey();
+    const sideQuest = createIslandSideQuest({ role: user.targetRole, degree: user.degree, userId: String(user._id), date });
+    const reflection = String(req.body.reflection || '').trim();
+    if (req.body.challengeId !== sideQuest.id) return res.status(400).json({ error: 'This daily quest has changed. Refresh the island and try today’s quest.' });
+    if (reflection.length < 20 || reflection.length > 1000) return res.status(400).json({ error: 'Write a short reflection of 20 to 1,000 characters to finish this quest.' });
+    if (user.islandSideQuest?.date === date && user.islandSideQuest?.completed) return res.json({ user, levelInfo: user.getLevelInfo(), rewardXp: 0, awardedBadges: [], sideQuest: { ...sideQuest, isCompleted: true }, completedCount: user.islandSideQuest.completedCount || 0 });
+    recordDailyActivity(user);
+    const completedCount = (user.islandSideQuest?.completedCount || 0) + 1;
+    const awardedBadges = [];
+    if (completedCount >= 5 && !user.badges.includes('Side Quest Hero')) { user.badges.push('Side Quest Hero'); awardedBadges.push('Side Quest Hero'); }
+    user.islandSideQuest = { date, completed: true, completedCount, lastTitle: sideQuest.title };
+    user.xp += 20;
+    user.activityLog.unshift({ date, title: `Island side quest: ${sideQuest.title}`, score: 20 });
+    user.activityLog = user.activityLog.slice(0, 100);
+    await user.save();
+    res.json({ user, levelInfo: user.getLevelInfo(), rewardXp: 20, awardedBadges, sideQuest: { ...sideQuest, isCompleted: true }, completedCount });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.get('/project-studio', auth, async (req, res) => {
+  res.json({ projects: req.user.projectStudio || [] });
+});
+
+router.post('/project-studio', auth, async (req, res) => {
+  try {
+    const title = String(req.body.title || '').trim().slice(0, 120);
+    const description = String(req.body.description || '').trim().slice(0, 1200);
+    if (!title || !description) return res.status(400).json({ error: 'Add a project title and a short problem statement.' });
+    const milestones = Array.isArray(req.body.milestones) ? req.body.milestones.slice(0, 20).map((item) => ({ title: String(item.title || '').trim().slice(0, 120), done: false, xpAwarded: false })).filter((item) => item.title) : [];
+    const project = { title, description, targetRole: String(req.body.targetRole || req.user.targetRole || '').trim().slice(0, 100), stack: Array.isArray(req.body.stack) ? [...new Set(req.body.stack.map((item) => String(item).trim().slice(0, 40)).filter(Boolean))].slice(0, 20) : [], outcome: '', milestones: milestones.length ? milestones : [{ title: 'Define the problem and user', done: false }, { title: 'Build a working first version', done: false }, { title: 'Test it and record the outcome', done: false }] };
+    req.user.projectStudio.unshift(project); req.user.projectStudio = req.user.projectStudio.slice(0, 30); await req.user.save();
+    res.status(201).json({ user: req.user, levelInfo: req.user.getLevelInfo(), projects: req.user.projectStudio });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.put('/project-studio/:projectId', auth, async (req, res) => {
+  try {
+    const project = req.user.projectStudio.id(req.params.projectId);
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+    if (req.body.title !== undefined) project.title = String(req.body.title).trim().slice(0, 120);
+    if (req.body.description !== undefined) project.description = String(req.body.description).trim().slice(0, 1200);
+    if (req.body.targetRole !== undefined) project.targetRole = String(req.body.targetRole).trim().slice(0, 100);
+    if (req.body.outcome !== undefined) project.outcome = String(req.body.outcome).trim().slice(0, 1000);
+    if (req.body.stack !== undefined) project.stack = Array.isArray(req.body.stack) ? [...new Set(req.body.stack.map((item) => String(item).trim().slice(0, 40)).filter(Boolean))].slice(0, 20) : [];
+    if (!project.title || !project.description) return res.status(400).json({ error: 'Project title and problem statement are required.' });
+    await req.user.save(); res.json({ user: req.user, levelInfo: req.user.getLevelInfo(), projects: req.user.projectStudio });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/project-studio/:projectId/milestones/:milestoneIdx/toggle', auth, async (req, res) => {
+  try {
+    const project = req.user.projectStudio.id(req.params.projectId); const milestone = project?.milestones?.[Number(req.params.milestoneIdx)];
+    if (!milestone) return res.status(404).json({ error: 'Project milestone not found.' });
+    const awardedBadges = []; let rewardXp = 0; milestone.done = !milestone.done;
+    if (milestone.done && !milestone.xpAwarded) { milestone.xpAwarded = true; rewardXp = 10; req.user.xp += rewardXp; recordDailyActivity(req.user); req.user.activityLog.unshift({ date: todayKey(), title: `Project milestone: ${project.title} · ${milestone.title}`, score: rewardXp }); }
+    const milestoneCount = req.user.projectStudio.reduce((sum, item) => sum + (item.milestones || []).filter((entry) => entry.done).length, 0);
+    if (milestoneCount >= 5 && !req.user.badges.includes('Project Builder')) { req.user.badges.push('Project Builder'); awardedBadges.push('Project Builder'); }
+    req.user.activityLog = req.user.activityLog.slice(0, 100); await req.user.save();
+    res.json({ user: req.user, levelInfo: req.user.getLevelInfo(), projects: req.user.projectStudio, rewardXp, awardedBadges });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.delete('/project-studio/:projectId', auth, async (req, res) => {
+  const project = req.user.projectStudio.id(req.params.projectId);
+  if (!project) return res.status(404).json({ error: 'Project not found.' });
+  project.deleteOne(); await req.user.save(); res.json({ projects: req.user.projectStudio });
+});
 
 router.post('/roadmap/toggle', auth, async (req, res) => {
   try {

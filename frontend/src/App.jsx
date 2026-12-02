@@ -20,6 +20,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import Assessment from './pages/Assessment';
 import Notes from './pages/Notes';
 import SemesterTracker from './pages/SemesterTracker';
+import ProjectStudio from './pages/ProjectStudio';
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="/assessment" element={<Assessment />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/semester" element={<SemesterTracker />} />
+            <Route path="/project-studio" element={<ProjectStudio />} />
             <Route path="/rewards" element={<Rewards />} />
           </Route>
         </Routes>

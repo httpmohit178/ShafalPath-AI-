@@ -4,6 +4,7 @@ import { localInterviewReply } from '../lib/localInterview';
 import { localMentorReply } from '../lib/localMentor';
 import { localDsaRecommendations } from '../lib/localDsa';
 import { makeLocalChallenge } from '../lib/localChallenges';
+import { createLocalIslandSideQuest } from '../lib/islandSideQuest';
 
 const AuthContext = createContext();
 export const API = axios.create({
@@ -66,6 +67,25 @@ API.interceptors.response.use((r) => r, (error) => {
     if (method === 'delete') { const id = url.split('/').pop(); notes = notes.filter((note) => note._id !== id); }
     if (method === 'get') return ok({ notes });
     const next = saveDemoUser({ notes }); return ok({ notes: next.notes });
+  }
+  if (localFallback && url.includes('/user/project-studio')) {
+    const method = String(error.config?.method || 'get').toLowerCase(); let projects = [...(local?.projectStudio || [])];
+    const projectId = url.match(/\/project-studio\/([^/]+)/)?.[1];
+    if (method === 'get') return ok({ projects });
+    if (method === 'post' && /\/milestones\/\d+\/toggle/.test(url)) {
+      const milestoneIndex = Number(url.match(/\/milestones\/(\d+)\/toggle/)?.[1]); const project = projects.find((item) => item._id === projectId); const milestone = project?.milestones?.[milestoneIndex];
+      if (!milestone) return Promise.reject({ response: { data: { error: 'Project milestone not found.' } } });
+      milestone.done = !milestone.done; let rewardXp = 0; const awardedBadges = [];
+      if (milestone.done && !milestone.xpAwarded) { milestone.xpAwarded = true; rewardXp = 10; }
+      const milestoneCount = projects.reduce((sum, item) => sum + (item.milestones || []).filter((entry) => entry.done).length, 0); const badges = [...(local?.badges || [])];
+      if (milestoneCount >= 5 && !badges.includes('Project Builder')) { badges.push('Project Builder'); awardedBadges.push('Project Builder'); }
+      const next = saveDemoUser({ projectStudio: projects, xp: (local?.xp || 40) + rewardXp, badges, activityLog: rewardXp ? [{ date: new Date().toISOString().slice(0, 10), title: `Project milestone: ${project.title} · ${milestone.title}`, score: rewardXp }, ...(local?.activityLog || [])] : local?.activityLog });
+      return ok({ user: next, levelInfo: getDemoLevel(next.xp), projects: next.projectStudio, rewardXp, awardedBadges });
+    }
+    if (method === 'post') { const project = { ...body, _id: `project-${Date.now()}`, stack: Array.isArray(body.stack) ? body.stack : [], outcome: '', milestones: (body.milestones || []).map((item) => ({ ...item, done: false, xpAwarded: false })) }; projects.unshift(project); }
+    if (method === 'put') projects = projects.map((item) => item._id === projectId ? { ...item, ...body } : item);
+    if (method === 'delete') projects = projects.filter((item) => item._id !== projectId);
+    const next = saveDemoUser({ projectStudio: projects }); return ok({ user: next, levelInfo: getDemoLevel(next.xp), projects: next.projectStudio });
   }
   if (localFallback && url.includes('/user/profile/preferences')) {
     const next = saveDemoUser({ targetRole: body.targetRole, degree: body.degree });
@@ -139,6 +159,17 @@ API.interceptors.response.use((r) => r, (error) => {
     if (questCompletions >= 3) addBadge('Quest Scout'); if (completedCount >= 10) addBadge('Planner');
     if (week.tasks.length && week.tasks.every((entry) => entry.completed) && !week.questRewardAwarded) { week.questRewardAwarded = true; rewardXp += 30; addBadge('Monster Slayer'); addBadge('Week Warrior'); }
     const next = saveDemoUser({ roadmap: { ...(local?.roadmap || {}), plan, questCompletions }, badges, xp: (local?.xp || 40) + rewardXp, activityLog: [{ date: new Date().toISOString().slice(0, 10), title: `Aria quest complete: ${task.title}`, score: rewardXp }, ...(local?.activityLog || [])] }); return ok({ user: next, levelInfo: getDemoLevel(next.xp), rewardXp, awardedBadges });
+  }
+  if (localFallback && url.includes('/user/roadmap/side-quest')) {
+    const date = new Date().toISOString().slice(0, 10); const quest = createLocalIslandSideQuest({ role: local?.targetRole, degree: local?.degree, userId: String(local?._id || 'demo-user'), date }); const completed = local?.islandSideQuest?.date === date && local?.islandSideQuest?.completed === true;
+    if (String(error.config?.method || 'get').toLowerCase() === 'get') return ok({ sideQuest: { ...quest, isCompleted: completed }, completedCount: local?.islandSideQuest?.completedCount || 0 });
+    const reflection = String(body.reflection || '').trim();
+    if (body.challengeId !== quest.id || reflection.length < 20 || reflection.length > 1000) return Promise.reject({ response: { data: { error: body.challengeId !== quest.id ? 'This daily quest has changed. Refresh the island and try today’s quest.' : 'Write a short reflection of 20 to 1,000 characters to finish this quest.' } } });
+    if (completed) return ok({ user: local, levelInfo: getDemoLevel(local?.xp || 40), rewardXp: 0, awardedBadges: [], sideQuest: { ...quest, isCompleted: true }, completedCount: local?.islandSideQuest?.completedCount || 0 });
+    const completedCount = (local?.islandSideQuest?.completedCount || 0) + 1; const awardedBadges = []; const badges = [...(local?.badges || [])];
+    if (completedCount >= 5 && !badges.includes('Side Quest Hero')) { badges.push('Side Quest Hero'); awardedBadges.push('Side Quest Hero'); }
+    const next = saveDemoUser({ islandSideQuest: { date, completed: true, completedCount, lastTitle: quest.title }, xp: (local?.xp || 40) + 20, badges, activityLog: [{ date, title: `Island side quest: ${quest.title}`, score: 20 }, ...(local?.activityLog || [])] });
+    return ok({ user: next, levelInfo: getDemoLevel(next.xp), rewardXp: 20, awardedBadges, sideQuest: { ...quest, isCompleted: true }, completedCount });
   }
   if (localFallback && url.includes('/user/roadmap/final-boss')) {
     const plan = local?.roadmap?.plan || []; const allComplete = plan.length > 0 && plan.every((week) => week.tasks?.length && week.tasks.every((task) => task.completed));
