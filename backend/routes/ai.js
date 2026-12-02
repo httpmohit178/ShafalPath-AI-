@@ -197,9 +197,64 @@ router.post('/roadmap', auth, async (req, res) => {
     const semesterContext = JSON.stringify((user.semesters || []).slice(-4).map((term) => ({ term: term.term, courses: (term.courses || []).map(({ name, credits, gradePoint }) => ({ name, credits, gradePoint })) }))).slice(0, 1600);
     const planIntent = focus === 'semester' ? 'Prioritize course revision, assignment completion, exam preparation, spaced practice, and a sustainable CGPA improvement routine. Include only light career exploration.' : focus === 'placement' ? 'Prioritize role skills, portfolio evidence, resume, interview practice, and job search while preserving sustainable short study blocks.' : 'Balance semester coursework, exam revision, practical projects, and career preparation. Reserve weekly blocks for both academics and placements; avoid overloading the learner.';
     const prompt = `Create a practical ${weeks}-week ${focus} plan for a learner studying ${req.body.degree || user.degree || 'a degree not specified'} and targeting ${req.body.targetRole || user.targetRole}. ${planIntent} Candidate courses/grades: ${semesterContext}. Career skill gaps: ${(user.missingSkills || []).join(', ') || 'general readiness'}. ${hoursPerDay} hours/day. Return JSON {"plan":[...]} with exactly ${weeks} week objects: {"week":1,"title":"...","subtitle":"...","tasks":[{ "title":"...","type":"Study|Practice|Project","hours":"45 min","resource":"specific activity","completed":false }]} and 3-4 realistic, actionable tasks per week. Fit tasks to their degree and the selected focus.`;
-    const { plan } = parseJson(await generate(prompt, true));
-    user.targetRole = req.body.targetRole || user.targetRole; user.roadmap = { weeks, hoursPerDay, plan };
+    let plan = [];
+    try {
+      const generated = parseJson(await generate(prompt, true));
+      plan = Array.isArray(generated.plan) ? generated.plan.slice(0, weeks) : [];
+    } catch (err) { console.warn('AI roadmap fell back to a local plan:', err.message); }
+    const subjects = (user.semesters || []).flatMap((term) => term.courses || []).map((course) => course.name).filter(Boolean);
+    const fallbackTasks = (weekIndex) => {
+      const subject = subjects[weekIndex % Math.max(1, subjects.length)] || user.degree || 'your core subject';
+      const study = [
+        { title: `Learn one core idea in ${subject}`, type: 'Study', hours: '45 min', resource: `${subject} · course notes and lecture material` },
+        { title: `Recall and practise ${subject} without notes`, type: 'Practice', hours: '30 min', resource: `${subject} · active recall and worked examples` },
+        { title: `Review your progress and plan the next study block`, type: 'Reflection', hours: '15 min', resource: `${user.degree || 'Your degree'} · weekly review` }
+      ];
+      const career = [
+        { title: `Study a foundation skill for ${req.body.targetRole || user.targetRole}`, type: 'Study', hours: '45 min', resource: `${req.body.targetRole || user.targetRole} · role fundamentals` },
+        { title: 'Practise one role-relevant task and explain your approach', type: 'Practice', hours: '30 min', resource: `${req.body.targetRole || user.targetRole} · interview preparation` },
+        { title: 'Capture evidence of what you learned in a short portfolio note', type: 'Project', hours: '30 min', resource: 'Portfolio · project or experience evidence' }
+      ];
+      return focus === 'semester' ? study : focus === 'placement' ? career : [study[weekIndex % study.length], career[weekIndex % career.length], { title: `Review ${subject} and set a balanced weekly goal`, type: 'Study', hours: '30 min', resource: `${subject} + ${req.body.targetRole || user.targetRole}` }];
+    };
+    plan = Array.from({ length: weeks }, (_, index) => {
+      const week = plan[index] || {};
+      const candidateTasks = Array.isArray(week.tasks) ? week.tasks.filter((task) => task && typeof task.title === 'string' && task.title.trim()).slice(0, 4) : [];
+      const tasks = (candidateTasks.length >= 2 ? candidateTasks : fallbackTasks(index)).map((task) => ({
+        title: String(task.title || '').trim().slice(0, 200), type: String(task.type || 'Study').slice(0, 60),
+        hours: String(task.hours || '30 min').slice(0, 40), resource: String(task.resource || 'Course material and practice').slice(0, 200),
+        completed: task.completed === true, xpAwarded: task.xpAwarded === true
+      }));
+      return { week: index + 1, title: String(week.title || (focus === 'semester' ? `Semester quest · ${subjects[index % Math.max(1, subjects.length)] || 'core concepts'}` : `Learning quest · Week ${index + 1}`)).slice(0, 120), subtitle: String(week.subtitle || `${hoursPerDay} focused hours a day · ${user.degree || 'your learning path'}`).slice(0, 240), tasks, questRewardAwarded: week.questRewardAwarded === true };
+    });
+    user.targetRole = req.body.targetRole || user.targetRole; user.roadmap = { weeks, hoursPerDay, plan, legendRewarded: user.roadmap?.legendRewarded || user.badges.includes('Roadmap Legend'), questCompletions: user.roadmap?.questCompletions || 0, bossDefeated: false };
     await user.save(); res.json({ user, levelInfo: user.getLevelInfo() });
+  } catch (err) { respondError(res, err); }
+});
+
+router.post('/roadmap-lesson', auth, async (req, res) => {
+  const title = String(req.body.title || '').trim().slice(0, 240);
+  const type = String(req.body.type || 'Study').trim().slice(0, 80);
+  const resource = String(req.body.resource || '').trim().slice(0, 240);
+  if (!title) return res.status(400).json({ error: 'Choose a roadmap task before opening an Aria lesson.' });
+  try {
+    const user = await User.findById(req.user.id).select('degree targetRole');
+    try {
+      const lesson = parseJson(await generate(`You are Aria, a clear and encouraging tutor. Create one short, useful, accurate lesson for this learner. Degree: ${user?.degree || 'not specified'}. Career goal: ${user?.targetRole || 'not specified'}. Roadmap task: ${title}. Task type: ${type}. Suggested resource/context: ${resource || 'use a suitable beginner-friendly approach'}. Return JSON only: {"objective":"one sentence","explanation":"2-4 short paragraphs","steps":["3 actionable steps"],"example":"one worked example or practical application","practice":"one small task or question","check":"one self-check question with a concise expected answer"}. Keep the lesson tied to the task, avoid inventing syllabus facts, and keep it under 180 words.` , true));
+      const lessonBody = {
+        objective: String(lesson.objective || `Learn and practise: ${title}`).slice(0, 300),
+        explanation: String(lesson.explanation || `Work through “${title}” in small steps.`).slice(0, 1800),
+        steps: Array.isArray(lesson.steps) ? lesson.steps.filter((item) => typeof item === 'string').slice(0, 5) : [],
+        example: String(lesson.example || `Apply ${title} to a small example from ${resource || 'your course or target role'}.`).slice(0, 800),
+        practice: String(lesson.practice || `Write down one example that demonstrates “${title}”.`).slice(0, 500),
+        check: String(lesson.check || `Can you explain the main idea behind “${title}” in your own words?`).slice(0, 600),
+        mode: 'aria'
+      };
+      return res.json(lessonBody);
+    } catch (err) {
+      console.warn('Aria lesson fell back to a local lesson:', err.message);
+      return res.json({ objective: `Build confidence in ${title}.`, explanation: `Start with the goal of “${title}”. Review the relevant material for ${resource || user?.degree || 'your learning path'}, write down the key idea, then explain it without looking at your notes. Keep the session focused and take a short break afterward.`, steps: ['Review one reliable course or role resource.', 'Write a short summary from memory.', 'Practise the idea with a small example and note one question to revisit.'], example: `Choose one example connected to “${title}” and describe the steps you would use to solve or complete it.`, practice: `Spend 10 minutes practising “${title}”, then record what you can now do independently.`, check: `What is the main idea behind “${title}”, and how would you apply it?`, mode: 'local' });
+    }
   } catch (err) { respondError(res, err); }
 });
 

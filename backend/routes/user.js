@@ -17,28 +17,58 @@ router.post('/roadmap/toggle', auth, async (req, res) => {
   try {
     const { weekIdx, taskIdx } = req.body;
     const user = req.user;
-    recordDailyActivity(user);
     if (!user.roadmap?.plan?.[weekIdx]?.tasks?.[taskIdx]) return res.status(404).json({ error: 'Roadmap task not found.' });
-    const task = user.roadmap.plan[weekIdx].tasks[taskIdx];
-    task.completed = !task.completed;
-
-    if (task.completed && !task.xpAwarded) {
-      user.xp += 10;
-      task.xpAwarded = true;
-      const completedCount = user.roadmap.plan.reduce(
-        (sum, w) => sum + w.tasks.filter((t) => t.completed).length,
-        0
-      );
-      if (completedCount >= 10 && !user.badges.includes('Planner')) {
-        user.badges.push('Planner');
-      }
+    const week = user.roadmap.plan[weekIdx];
+    const task = week.tasks[taskIdx];
+    if (task.completed) return res.json({ user, levelInfo: user.getLevelInfo(), rewardXp: 0, awardedBadges: [] });
+    recordDailyActivity(user);
+    task.completed = true;
+    let rewardXp = 0;
+    const awardedBadges = [];
+    if (!task.xpAwarded) { task.xpAwarded = true; rewardXp += 10; user.roadmap.questCompletions = (Number(user.roadmap.questCompletions) || 0) + 1; }
+    const completedCount = user.roadmap.plan.reduce((sum, item) => sum + (item.tasks || []).filter((entry) => entry.completed).length, 0);
+    const questCompletions = Number(user.roadmap.questCompletions) || completedCount;
+    const addBadge = (badge) => { if (!user.badges.includes(badge)) { user.badges.push(badge); awardedBadges.push(badge); } };
+    if (questCompletions >= 3) addBadge('Quest Scout');
+    if (completedCount >= 10) addBadge('Planner');
+    const weekComplete = week.tasks.every((entry) => entry.completed);
+    if (weekComplete && !week.questRewardAwarded) {
+      week.questRewardAwarded = true; rewardXp += 30; addBadge('Monster Slayer'); addBadge('Week Warrior');
     }
+    user.xp += rewardXp;
+    user.activityLog.unshift({ date: new Date().toISOString().slice(0, 10), title: `Aria quest complete: ${String(task.title || 'Roadmap lesson').slice(0, 100)}`, score: rewardXp });
+    user.activityLog = user.activityLog.slice(0, 100);
     user.markModified('roadmap');
     await user.save();
-    res.json({ user, levelInfo: user.getLevelInfo() });
+    res.json({ user, levelInfo: user.getLevelInfo(), rewardXp, awardedBadges });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+router.post('/roadmap/final-boss', auth, async (req, res) => {
+  try {
+    const answer = String(req.body.reflection || '').trim();
+    if (answer.length < 80) return res.status(400).json({ error: 'Write at least 80 characters about a lesson you learned and how you will use it to defeat the boss.' });
+    const user = req.user;
+    const plan = Array.isArray(user.roadmap?.plan) ? user.roadmap.plan : [];
+    const allComplete = plan.length > 0 && plan.every((week) => Array.isArray(week.tasks) && week.tasks.length > 0 && week.tasks.every((task) => task.completed));
+    if (!allComplete) return res.status(400).json({ error: 'Complete every island lesson before entering the final boss arena.' });
+    if (user.roadmap.bossDefeated) return res.json({ user, levelInfo: user.getLevelInfo(), rewardXp: 0, awardedBadges: [] });
+    recordDailyActivity(user);
+    user.roadmap.bossDefeated = true;
+    let rewardXp = 50;
+    const awardedBadges = [];
+    if (!user.roadmap.legendRewarded && !user.badges.includes('Roadmap Legend')) {
+      user.roadmap.legendRewarded = true; rewardXp += 100; user.badges.push('Roadmap Legend'); awardedBadges.push('Roadmap Legend');
+    }
+    user.xp += rewardXp;
+    user.activityLog.unshift({ date: todayKey(), title: 'Aria Island Quest · Final boss defeated', score: rewardXp });
+    user.activityLog = user.activityLog.slice(0, 100);
+    user.markModified('roadmap');
+    await user.save();
+    res.json({ user, levelInfo: user.getLevelInfo(), rewardXp, awardedBadges });
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 router.post('/dsa/solve', auth, async (req, res) => {
@@ -146,8 +176,9 @@ router.put('/semesters', auth, async (req, res) => {
         const examTopics = String(course.examTopics || '').trim().slice(0, 2000);
         const allowedPrep = ['syllabus-mapped', 'notes-reviewed', 'past-paper-practice', 'mock-revision'];
         const prepCompleted = Array.isArray(course.prepCompleted) ? [...new Set(course.prepCompleted.filter((step) => allowedPrep.includes(step)))] : [];
+        const revisionPlan = Array.isArray(course.revisionPlan) ? course.revisionPlan.slice(0, 60).map((item) => ({ date: /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || '')) ? String(item.date) : '', topic: String(item.topic || '').trim().slice(0, 100), task: String(item.task || '').trim().slice(0, 240), done: item.done === true })).filter((item) => item.date && item.topic && item.task) : [];
         if (!name || (credits !== null && (!Number.isFinite(credits) || credits <= 0 || credits > 60)) || (gradePoint !== null && (!Number.isFinite(gradePoint) || gradePoint < 0 || gradePoint > scale))) throw new Error(`Check the course name, credits, and grade points in ${term}.`);
-        return { name, credits, gradePoint, examDate, examTopics, prepCompleted };
+        return { name, credits, gradePoint, examDate, examTopics, prepCompleted, revisionPlan };
       });
       return { term, scale, courses };
     });

@@ -8,6 +8,9 @@ const { recordDailyActivity } = require('../utils/streak');
 
 const router = express.Router();
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const validUsername = (value) => /^[a-zA-Z0-9][a-zA-Z0-9_.]{1,18}[a-zA-Z0-9]$/.test(value);
+const validPassword = (value) => typeof value === 'string' && value.length >= 8 && value.length <= 128 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value) && /[^A-Za-z0-9]/.test(value);
+const passwordHelp = 'Use 8-128 characters with at least one uppercase letter, lowercase letter, number, and symbol.';
 const signToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 const hasJwtSecret = (res) => {
   if (process.env.JWT_SECRET) return true;
@@ -20,19 +23,22 @@ const emailFilter = (email) => ({ email: new RegExp(`^${email.replace(/[.*+?^${}
 router.post('/register', async (req, res) => {
   try {
     if (!hasJwtSecret(res)) return;
-    const { name, password, targetRole, degree } = req.body;
+    const { password, targetRole, degree } = req.body;
+    const username = String(req.body.username || req.body.name || '').trim().toLowerCase();
     const normalizedEmail = String(req.body.email || '').trim().toLowerCase();
-    if (!String(name || '').trim() || !normalizedEmail || !password) {
-      return res.status(400).json({ error: 'Name, email, and password are required' });
+    if (!username || !normalizedEmail || !password) {
+      return res.status(400).json({ error: 'Username, email, and password are required.' });
     }
+    if (!validUsername(username)) return res.status(400).json({ error: 'Username must be 3-20 characters, begin/end with a letter or number, and use only letters, numbers, dots, or underscores.' });
     if (!validEmail(normalizedEmail)) return res.status(400).json({ error: 'Enter a valid email address with @ and a domain (for example, name@gmail.com).' });
-    if (String(password).length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
-    const exists = await User.findOne(emailFilter(normalizedEmail));
-    if (exists) return res.status(400).json({ error: 'Email already registered' });
+    if (!validPassword(password)) return res.status(400).json({ error: passwordHelp });
+    const exists = await User.findOne({ $or: [emailFilter(normalizedEmail), { username }] });
+    if (exists) return res.status(400).json({ error: exists.username === username ? 'That username is already taken.' : 'Email already registered.' });
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
-      name: String(name).trim(),
+      name: username,
+      username,
       email: normalizedEmail,
       password: hashedPassword,
       targetRole: targetRole || 'SDE',
@@ -43,6 +49,7 @@ router.post('/register', async (req, res) => {
 
     res.json({ token: signToken(user._id), user: publicUser(user), levelInfo: user.getLevelInfo() });
   } catch (err) {
+    if (err.code === 11000) return res.status(409).json({ error: 'That username or email is already in use.' });
     res.status(500).json({ error: err.message });
   }
 });
@@ -51,10 +58,10 @@ router.post('/login', async (req, res) => {
   try {
     if (!hasJwtSecret(res)) return;
     const { password } = req.body;
-    const email = String(req.body.email || '').trim().toLowerCase();
-    if (!email || !password) return res.status(400).json({ error: 'Email and password are required' });
-    if (!validEmail(email)) return res.status(400).json({ error: 'Enter a valid email address with @ and a domain.' });
-    const user = await User.findOne(emailFilter(email));
+    const identifier = String(req.body.email || req.body.identifier || '').trim().toLowerCase();
+    if (!identifier || !password) return res.status(400).json({ error: 'Email or username and password are required.' });
+    if (!validEmail(identifier) && !validUsername(identifier)) return res.status(400).json({ error: 'Enter a valid email address or username.' });
+    const user = await User.findOne(validEmail(identifier) ? emailFilter(identifier) : { username: identifier });
     if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
       return res.status(400).json({ error: 'Invalid email or password' });
     }
@@ -80,16 +87,11 @@ router.post('/google', async (req, res) => {
     const tokenExpired = Number(claims.exp) * 1000 <= Date.now();
     if (!response.ok || claims.aud !== clientId || !['accounts.google.com', 'https://accounts.google.com'].includes(claims.iss) || claims.email_verified !== 'true' || tokenExpired || !claims.sub || !validEmail(String(claims.email || ''))) return res.status(401).json({ error: 'Google could not verify this account. Try again or use email and password.' });
     const email = String(claims.email).toLowerCase();
-    let user = await User.findOne(emailFilter(email));
-    if (!user) {
-      user = await User.create({ name: claims.name || email.split('@')[0], email, password: '', targetRole: req.body.targetRole || 'Software Engineer', degree: req.body.degree || 'Other / not listed', badges: ['First Step'], activityLog: [{ date: new Date().toISOString().slice(0, 10), title: 'Joined with Google', score: 40 }] });
-    } else {
-      if (!user.name && claims.name) user.name = claims.name;
-      if (req.body.targetRole) user.targetRole = req.body.targetRole;
-      if (req.body.degree) user.degree = req.body.degree;
-      recordDailyActivity(user);
-      await user.save();
-    }
+    const user = await User.findOne(emailFilter(email));
+    if (!user) return res.status(404).json({ error: 'Google sign-in is for existing accounts only. Create an account with email and password first.' });
+    if (!user.name && claims.name) user.name = claims.name;
+    recordDailyActivity(user);
+    await user.save();
     res.json({ token: signToken(user._id), user: publicUser(user), levelInfo: user.getLevelInfo() });
   } catch (err) {
     res.status(502).json({ error: err.name === 'TimeoutError' ? 'Google sign-in timed out. Try again.' : 'Google sign-in could not be completed. Try again.' });
@@ -118,7 +120,7 @@ router.post('/forgot-password', async (req, res) => {
 router.post('/reset-password', async (req, res) => {
   try {
     const { token, password } = req.body;
-    if (!token || String(password || '').length < 6) return res.status(400).json({ error: 'Use a valid reset link and a password with at least 6 characters.' });
+    if (!token || !validPassword(password)) return res.status(400).json({ error: `Use a valid reset link. ${passwordHelp}` });
     const tokenHash = crypto.createHash('sha256').update(String(token)).digest('hex');
     const user = await User.findOne({ passwordResetTokenHash: tokenHash, passwordResetExpires: { $gt: new Date() } });
     if (!user) return res.status(400).json({ error: 'This password reset link is invalid or expired. Request a new one.' });

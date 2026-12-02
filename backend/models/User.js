@@ -2,13 +2,14 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
+  username: { type: String, unique: true, sparse: true, trim: true, lowercase: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, default: '' },
   passwordResetTokenHash: { type: String, default: '' },
   passwordResetExpires: { type: Date, default: null },
   targetRole: { type: String, default: 'SDE' },
   degree: { type: String, default: 'Other / not listed' },
-  semesters: [{ term: String, scale: Number, courses: [{ name: String, credits: Number, gradePoint: Number, examDate: String, examTopics: { type: String, default: '' }, prepCompleted: [{ type: String }] }] }],
+  semesters: [{ term: String, scale: Number, courses: [{ name: String, credits: Number, gradePoint: Number, examDate: String, examTopics: { type: String, default: '' }, prepCompleted: [{ type: String }], revisionPlan: [{ date: String, topic: String, task: String, done: { type: Boolean, default: false } }] }] }],
   notes: [{ title: String, content: String, type: { type: String, default: 'note' }, tags: [String], updatedAt: { type: Date, default: Date.now } }],
   avatar: { type: String, default: '🌱' },
   resumeText: { type: String, default: '' },
@@ -37,7 +38,10 @@ const userSchema = new mongoose.Schema({
   roadmap: {
     weeks: { type: Number, default: 6 },
     hoursPerDay: { type: Number, default: 3 },
-    plan: { type: Array, default: [] }
+    plan: { type: Array, default: [] },
+    legendRewarded: { type: Boolean, default: false },
+    questCompletions: { type: Number, default: 0 },
+    bossDefeated: { type: Boolean, default: false }
   },
   dsaSolved: [{
     title: String,
