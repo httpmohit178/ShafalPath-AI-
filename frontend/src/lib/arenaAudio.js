@@ -384,6 +384,20 @@ export function playArenaSound(kind, enabled = true) {
       playOrchestralPad(220, 0.65, 0.048, 0);
       playPluckNote(440, 0.24, 0.05, 0.02);
       playPluckNote(659.25, 0.3, 0.055, 0.1);
+    } else if (kind === 'hero-ability') {
+      playTaikoDrum(98, 0.14, 0, true);
+      playSwordSlash(0.02, true);
+      playOrchestralPad(293.66, 0.9, 0.06, 0);
+      playPluckNote(587.33, 0.32, 0.065, 0.04);
+      playPluckNote(880.0, 0.38, 0.068, 0.12);
+    } else if (kind === 'relic') {
+      playPluckNote(523.25, 0.25, 0.058, 0);
+      playPluckNote(659.25, 0.28, 0.06, 0.07);
+      playFluteNote(1046.5, 0.45, 0.065, 0.15);
+    } else if (kind === 'choice') {
+      playOrchestralPad(261.63, 0.8, 0.05, 0);
+      playPluckNote(392.0, 0.35, 0.055, 0.05);
+      playPluckNote(523.25, 0.42, 0.06, 0.14);
     } else if (kind === 'summon-wolf') {
       playTaikoDrum(84, 0.12, 0, true);
       playBeastRoar(180, 0.02);
@@ -458,12 +472,19 @@ function startAmbientSoundscape(theme) {
       gain.gain.setValueAtTime(0.06, ctx.currentTime);
       lfo.frequency.setValueAtTime(0.2, ctx.currentTime);
       lfoGain.gain.setValueAtTime(220, ctx.currentTime);
-    } else if (theme === 'cave' || theme === 'citadel' || theme === 'intro') {
+    } else if (theme === 'cave' || theme === 'citadel' || theme === 'intro' || theme === 'eclipse') {
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(240, ctx.currentTime);
+      filter.frequency.setValueAtTime(theme === 'eclipse' ? 195 : 240, ctx.currentTime);
       gain.gain.setValueAtTime(0.055, ctx.currentTime);
       lfo.frequency.setValueAtTime(0.16, ctx.currentTime);
       lfoGain.gain.setValueAtTime(85, ctx.currentTime);
+    } else if (theme === 'desert' || theme === 'frost' || theme === 'dwarf' || theme === 'city') {
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(theme === 'frost' ? 680 : theme === 'desert' ? 540 : 390, ctx.currentTime);
+      filter.Q.setValueAtTime(0.9, ctx.currentTime);
+      gain.gain.setValueAtTime(0.045, ctx.currentTime);
+      lfo.frequency.setValueAtTime(0.28, ctx.currentTime);
+      lfoGain.gain.setValueAtTime(175, ctx.currentTime);
     } else {
       filter.type = 'bandpass';
       filter.frequency.setValueAtTime(480, ctx.currentTime);
@@ -506,6 +527,11 @@ const MUSIC_THEMES = {
   'cave-water': { tempo: 410, lead: 'pluck', bass: [110, 130.81, 146.83, 130.81], notes: [329.63, 392.0, 493.88, 523.25, 493.88, 392.0, 329.63, 293.66], drums: false },
   island: { tempo: 340, lead: 'flute', bass: [146.83, 164.81, 196.0, 164.81], notes: [293.66, 369.99, 440.0, 587.33, 523.25, 440.0, 369.99, 329.63], drums: true },
   citadel: { tempo: 270, lead: 'pluck', bass: [110, 110, 103.83, 98], notes: [220, 261.63, 311.13, 329.63, 311.13, 261.63, 246.94, 220], drums: true },
+  desert: { tempo: 325, lead: 'pluck', bass: [146.83, 155.56, 146.83, 130.81], notes: [293.66, 311.13, 369.99, 392.0, 440.0, 392.0, 369.99, 311.13], drums: true },
+  frost: { tempo: 375, lead: 'flute', bass: [130.81, 123.47, 110.0, 123.47], notes: [392.0, 466.16, 523.25, 587.33, 622.25, 587.33, 466.16, 392.0], drums: false },
+  dwarf: { tempo: 295, lead: 'pluck', bass: [98.0, 110.0, 130.81, 98.0], notes: [196.0, 220.0, 293.66, 329.63, 293.66, 261.63, 220.0, 196.0], drums: true },
+  city: { tempo: 300, lead: 'flute', bass: [130.81, 146.83, 155.56, 130.81], notes: [261.63, 311.13, 392.0, 466.16, 440.0, 392.0, 311.13, 261.63], drums: true },
+  eclipse: { tempo: 260, lead: 'pluck', bass: [87.31, 92.5, 82.41, 77.78], notes: [174.61, 207.65, 246.94, 293.66, 277.18, 246.94, 207.65, 174.61], drums: true },
   rescue: { tempo: 310, lead: 'flute', bass: [130.81, 164.81, 196.0, 261.63], notes: [523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33], drums: true },
 };
 

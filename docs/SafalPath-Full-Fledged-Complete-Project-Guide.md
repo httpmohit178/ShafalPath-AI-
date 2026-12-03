@@ -1,130 +1,112 @@
-# SafalPath MERN — Full-Fledged Complete Project Guide
+# SafalPath MERN — Full-Fledged Complete Project, Code & Technology Guide
 
-**Academic Readiness, Placement Preparation & Gamified Career Copilot**  
-**Prepared:** December 3, 2026 | **Stack:** MongoDB · Express 4 · React 18 · Vite 7 · Node.js
+**Academic Readiness, Multi-Degree Career Copilot & _Eclipse: Rise of the Last Summoner_ RPG Arena**  
+**Prepared:** December 3, 2026 | **Stack:** MongoDB · Express 4.19 · React 18.3 · Vite 7.3 · Node.js
 
 ---
 
 ## 1. Executive Summary
 
-**SafalPath** is an end-to-end MERN platform designed for university students and job-seekers across technical and non-technical degree programs. It unifies semester academics (GPA/CGPA calculation, exam date tracking, notes/snippets) with career readiness tools (ATS Resume Analyzer, Resume Builder, Job Boards, JD Matcher, Career Roadmap, Aria Mock Interviews, Integrity-Tracked Assessments, DSA Recommender, Live Coding Arena, Readiness Center, Project Studio, Saarthi Assistant, and **Skill Up Arena**).
+**SafalPath** is an end-to-end MERN workspace uniting semester academics (GPA/CGPA calculator, exam date countdowns, study notes/flashcards) with career readiness studios (ATS Resume Analyzer, Resume Builder, Job Boards, JD Matcher, Career Roadmap, Aria Mock Interviews, Integrity-Tracked Assessments, DSA Recommender, Live Coding Arena, Readiness Center, Project Studio, Saarthi Mentor Chat, and **Skill Up Arena — _Eclipse: Rise of the Last Summoner_**).
 
-Key engineering characteristics:
-- **Role-Aware Personalization:** `TechTrackOnly` routing and `getRoleProfile()` adapt dashboard quick actions, interview questions, roadmaps, and Skill Up Arena prompts to the learner's `targetRole` and `degree`.
-- **Graceful Offline / Demo Continuity:** When `MONGO_URI` or `GROQ_API_KEY` is unavailable, backend auth middleware returns structured `503` signals and clients seamlessly fall back to demo sessions, local AI heuristics (`localAi.js`, `localInterview.js`, `localDsa.js`), and local leaderboard storage.
-- **Responsive Desktop & Mobile UX:** Tuned across PC widescreen, mobile portrait (`390×844`), and mobile landscape (`844×390`) viewports, including LAN `/api` proxying in Vite (`vite.config.js`) and GPU/Canvas frame caps (`IntersectionObserver`, capped DPR).
-
----
-
-## 2. System Architecture & Technology Stack
-
-### 2.1 Core Stack
-| Layer | Technologies Used |
-| --- | --- |
-| **Frontend** | React 18.3, Vite 7.3, React Router v7, Tailwind CSS v4 (`@tailwindcss/vite`), Axios 1.7, Recharts 2.12, Lucide React |
-| **Backend** | Node.js, Express 4.19, Mongoose 8.4, JSON Web Tokens (`jsonwebtoken` 9.0), `bcryptjs` 2.4, `multer` 1.4, `pdf-parse` 1.1 |
-| **Database** | MongoDB with unified `User` document schema (`backend/models/User.js`) |
-| **AI & Execution** | Groq API (`openai/gpt-oss-120b` default), Piston-compatible external code runner (with local JS fallback) |
-| **Styling & Visuals** | Modular CSS + Tailwind utilities, custom multi-layered SVG artwork (`ArenaArt.jsx`), HTML5 2D Canvas particles (`ArenaCutscenes.jsx`), Web Audio synth (`arenaAudio.js`) |
-
-### 2.2 High-Level Request Flow
-```text
-React Pages & AuthContext (Browser / Mobile LAN via Vite /api proxy)
-        │  JSON / multipart HTTP + Bearer JWT
-        ▼
-Express Server (backend/server.js :5000)
-  ├── /api/auth/*  ──► Registration, Login, Google OAuth, Password Reset, /me
-  ├── /api/user/*  ──► Auth Middleware (503 fast-fail if DB disconnected) ──► MongoDB User Doc
-  └── /api/ai/*    ──► Groq Chat / Interview / Resume / Arena Qs / Coding (with local fallbacks)
-```
+### Key Engineering Capabilities
+- **Degree- & Profile-Driven Personalization (`roleProfile.js`):** Adapts the Dashboard presets, Assessment topics, Notes categories, Aria interview questions, and Arena MCQs directly to the logged-in user's `user.targetRole` & `user.degree` across Medical (`MBBS`, `B.Pharm`, `B.Sc. Nursing`, `BDS`), Legal (`LLB`), Business (`MBA`, `B.Com`), Core Engineering, and Software tracks — with **zero** manual degree switching inside combat.
+- **Resilient Offline & Demo Continuity:** When `MONGO_URI` or `GROQ_API_KEY` is unavailable, `backend/middleware/auth.js` returns an immediate structured HTTP `503` (avoiding 10s Mongoose timeout hangs) and clients seamlessly use local AI heuristics (`localAi.js`, `localInterview.js`, `localDsa.js`, `localChallenges.js`) and local leaderboard/campaign persistence.
+- **Cross-Device Responsive Performance:** Tuned across Desktop (`1280×800`), Mobile Portrait (`390×844`), and Mobile Landscape (`844×390`) viewports, featuring LAN `/api` proxying in `vite.config.js`, disabled `backdrop-filter: blur()` below `980px`, capped Canvas DPR, and `IntersectionObserver` pause hooks in `ArenaCutscenes.jsx`.
 
 ---
 
-## 3. Complete Application Routes (Frontend)
+## 2. Technology Stack — Which Technology Does What
 
-| Route | Page Component | Purpose |
-| --- | --- | --- |
-| `/` | `Landing.jsx` | Public marketing/intro landing page with light/dark theme toggle |
-| `/login`, `/register`, `/forgot-password` | `AuthPage.jsx`, `ForgotPassword.jsx` | Credential & demo/reset entry points |
-| `/dashboard` | `Dashboard.jsx` | Career readiness index, 140-day single-cell-per-date streak heatmap, GPA summary, interview trend chart, role preferences |
-| `/resume`, `/resume-builder` | `ResumeAnalyzer.jsx`, `ResumeBuilder.jsx` | PDF/text ATS analysis & printable one-page resume editor |
-| `/jobs`, `/jd-matcher` | `JobBoards.jsx`, `JdMatcher.jsx` | Job discovery links and role JD skill-gap matching |
-| `/roadmap`, `/project-studio` | `Roadmap.jsx`, `ProjectStudio.jsx` | Weekly skill plan with Island Quest & milestone project tracker |
-| `/interview`, `/assessment` | `MockInterview.jsx`, `Assessment.jsx` | Voice/text Aria interview simulation & proctored timed tests |
-| `/dsa`, `/coding` | `DsaRecommender.jsx`, `LiveCoding.jsx` | Technical-track (`TechTrackOnly`) DSA recommender & live code sandbox |
-| `/notes`, `/semester` | `Notes.jsx`, `SemesterTracker.jsx` | Subject notes/snippets & semester credits/GPA calculator |
-| `/readiness`, `/rewards` | `ReadinessCenter.jsx`, `Rewards.jsx` | Holistic placement readiness report, XP levels, daily spin & badges |
-| `/arena` | `Arena.jsx` | **Skill Up Arena**: 6 Fantasy Atlas realms, 4 Playable Heroes, cutscenes, Final Boss Surge, rankings |
+| Technology | Version | Where Used | Specific Role & Responsibility |
+| --- | --- | --- | --- |
+| **React** | `18.3.1` | `frontend/src/**` | Component state, hooks, `React.memo` optimization on Arena canvas views, `ErrorBoundary` fault isolation. |
+| **Vite** | `7.3.1` | `frontend/vite.config.js` | Instant HMR dev server (`--host` LAN access), Tailwind v4 plugin, `/api` proxy to `:5000`, production Rollup chunking. |
+| **React Router DOM** | `7.18.5` | `frontend/src/App.jsx` | Client-side routing across 19 routes with `ProtectedLayout` (JWT gate) and `TechTrackOnly` (coding route guard). |
+| **Tailwind CSS** | `4.0.0` | `frontend/src/index.css`, Pages | Utility-first styling (`@tailwindcss/vite`) paired with custom dark-fantasy RPG stylesheets (`ArenaEnhanced.css`, etc.). |
+| **Axios** | `1.7.2` | `frontend/src/context/AuthContext.jsx` | Centralized HTTP client attaching Bearer JWT headers and triggering `503` demo/offline fallback hydration. |
+| **Recharts** | `2.12.7` | `Dashboard.jsx`, `ReadinessCenter.jsx` | Renders interview trend lines and placement readiness analytics charts. |
+| **Lucide React** | `0.395.0` | Navigation & Pages | Consistent vector UI iconography across sidebar, readiness widgets, and studio cards. |
+| **HTML5 Canvas 2D + SVG** | Browser API | `ArenaCutscenes.jsx`, `ArenaArt.jsx` | 2.5D parallax biome stages, twin flickering braziers, seasonal weather particles, animated cutscenes & boss SVGs. |
+| **Web Audio API** | Browser API | `frontend/src/lib/arenaAudio.js` | Zero-asset procedural synthesizer (`AudioContext`, `ConvolverNode`, `DynamicsCompressorNode`, filtered pink/brown noise, flute/plucked/pad/taiko music themes + combat SFX). |
+| **Node.js & Express** | `4.19.2` | `backend/server.js`, `routes/*` | Stateless REST API server on port `5000` with `1mb` JSON limit, CORS, and modular routers (`/auth`, `/user`, `/ai`). |
+| **MongoDB & Mongoose** | `8.4.0` | `backend/models/User.js` | Unified `User` schema + instance method `getLevelInfo()` eliminating multi-collection joins on `/api/auth/me`. |
+| **jsonwebtoken & bcryptjs** | `9.0.2` / `2.4.3` | `routes/auth.js`, `middleware/auth.js` | Salted password hashing, signed Bearer JWT issuance/verification, and password-reset token validation. |
+| **Multer & pdf-parse** | `1.4.5` / `1.1.1` | `backend/routes/ai.js` | Multipart resume PDF upload handling and raw text extraction for ATS scoring. |
+| **Groq AI & Piston** | External REST | `backend/routes/ai.js` | Primary LLM question/chat/interview/whisper audio inference + multi-language code execution (with local JS/heuristic fallback). |
 
 ---
 
-## 4. Skill Up Arena — Deep Architecture
+## 3. Complete Code Explanation — Frontend Architecture (`frontend/src/`)
 
-### 4.1 Guided Entry & Cutscene Flow
-1. **First-Time Arena Overview (`type="overview"`):** Introduces the 6 Fantasy Realms, Playable Hero roster, and Arena Master rankings (`13.5s` paced cinematic with `Select World Map` action).
-2. **Fantasy Atlas Modal (`FANTASY_ATLAS_MAPS`):** Interactive map picker + carousel allowing selection across 6 completely distinct storylines and weather simulations.
-3. **Story Intro & Map March (`type="intro"`, `mapMarch`, `type="travel"`):** Each stage fight marches the chosen hero across the 7-stop route, plays a slower eased-stride duel intro (`12s` / `6.4s`, skippable anytime), and launches the battle HUD.
-4. **Live Weather Engine (`ArenaCutscenes.jsx`):** Renders real-time canvas/CSS atmospheres:
-   - `spring` (Cherry Blossoms) · `summer` (Heatwave Shimmer) · `winter` (Subzero Snowfall)
-   - `mountains` (Alpine Wind & Spars) · `storm` (Monsoon Rain & Lightning) · `eclipse` (Solar Eclipse Corona)
+### 3.1 Core Entry, Context & Routing
+- **`main.jsx` & `index.css`**: Mounts the React app into `#root` and loads global CSS/Tailwind base tokens.
+- **`App.jsx`**: Declares `<ErrorBoundary>`, `<AuthProvider>`, `<BrowserRouter>`, public routes (`/`, `/login`, `/register`, `/forgot-password`), and authenticated app shell routes inside `<ProtectedLayout>`. Uses `<TechTrackOnly>` to guard `/dsa` and `/coding` so non-tech degrees (e.g. MBBS, LLB, B.Com) stay focused on relevant assessments and notes.
+- **`context/AuthContext.jsx`**: Manages `user`, `token`, login/register/Google sign-in, instant demo hydration when backend/DB returns `503`, `refreshUser()`, and profile preference updates.
 
-### 4.2 The Six Fantasy Atlas Realms
-| Realm | Season / Weather | Storyline & Mission | Final Boss | Relic / Objective |
+### 3.2 Domain & Game Engines (`frontend/src/lib/`)
+- **`eclipseCampaign.js`**: Stores the complete narrative & mechanical definition for **Eclipse: Rise of the Last Summoner** (`ECLIPSE_PROLOGUE`, `ECLIPSE_REALMS` Maps 1–7, `ECLIPSE_COMPANIONS`, `SUMMON_EVOLUTION_RANKS`, and `LEGENDARY_RELIC_ITEMS`).
+- **`arenaAudio.js`**: Procedural Web Audio synthesis engine providing `playArenaSound()` (button ticks, hits, crits, staggers, heals, shields, hero abilities, relic activation, story choice chimes, victory fanfare), continuous biome soundscapes (`startAmbientSoundscape` across river/desert/frost/dwarf/city/eclipse), and adaptive loop themes (`MUSIC_THEMES`).
+- **`roleProfile.js`**: Exports `TARGET_ROLES`, `DEGREES`, `DEGREE_PRESETS`, and `getRoleProfile(user)` categorizing tracks (Medical, Legal, Business, Finance, Core Engineering, Software) to lock Arena questions, Assessments, Notes, and Roadmaps to the learner's profile.
+- **`studyNotes.js` & `localInterview.js` & `localDsa.js` & `localChallenges.js` & `localMentor.js` & `islandSideQuest.js`**: Offline/local domain banks supplying categorized flashcards/notes (including MBBS Cardiology/Triage), mock interview prompts/scoring, DSA recommendations, coding prompts, Saarthi mentor guidance, and Island side quests.
+
+### 3.3 Arena Components & Pages (`frontend/src/components/` & `pages/`)
+- **`ArenaCutscenes.jsx`**:
+  - `ArenaVideoCutscene`: Multi-act scripted cinematic engine (`overview`, `intro`, `victory`) synchronized with biome weather (`spring`, `summer`, `winter`, `mountains`, `storm`, `eclipse`).
+  - `ArenaDuelCanvas`: Memoized 2.5D Canvas backdrop rendering layered mountains, ancient silhouettes, weather particles, and flickering battle braziers during combat.
+  - `RealmMiniMap` & `ArenaMapCanvas`: Interactive 7-node campaign route progress bar and animated travel stage.
+- **`ArenaArt.jsx`**: Multi-layered SVG illustrations for Playable Heroes (`arav`, `aria`, `rudra`, `kavach`), Summons (`shadow-wolf`, `sand-dragon`, `ice-phoenix`, `infernal-dragon`, `leviathan`, `vajra`), companions, and realm bosses.
+- **`Arena.jsx`** & modular stylesheets (`Arena.css`, `ArenaEnhanced.css`, `ArenaMobile.css`, `ArenaModes.css`, `ArenaStory.css`, `ArenaVictory.css`, etc.):
+  - Connects `eclipseCampaign.js`, `arenaAudio.js`, `roleProfile.js`, `/api/ai/arena-questions`, and `/api/user/skill-arena/*`.
+  - Runs the 3-tab hub (`Campaign & Battle`, `Realms, Allies & Sheet`, `Rankings`), Playable Hero selector, 6 battle modes, 5 Legendary Relics belt, Summon Evolution (`Rank 1–5`), Secret Quests, Post-Boss Story Choices & Three Endings, and **Stage 7 Final Boss Surge**.
+- **Dashboard & Career Modules**:
+  - `Dashboard.jsx`: Readiness score, 140-day single-cell-per-date streak heatmap (`Map<YYYY-MM-DD, count>`), 1-click degree presets, GPA summary, Recharts interview trend graph.
+  - `SemesterTracker.jsx`, `Notes.jsx`, `ResumeAnalyzer.jsx`, `ResumeBuilder.jsx`, `JobBoards.jsx`, `JdMatcher.jsx`, `Roadmap.jsx`, `ProjectStudio.jsx`, `MockInterview.jsx`, `Assessment.jsx`, `DsaRecommender.jsx`, `LiveCoding.jsx`, `ReadinessCenter.jsx`, `Rewards.jsx`.
+  - Navigation & chrome: `Sidebar.jsx`, `Topbar.jsx`, `SaarthiChat.jsx`, `BrandLogo.jsx`, `AriaAvatar.jsx`, `Celebration.jsx`.
+
+---
+
+## 4. Complete Code Explanation — Backend Architecture (`backend/`)
+
+- **`server.js`**: Initializes Express (`1mb` JSON limit, CORS), connects Mongoose when `MONGO_URI` is set, exposes `/api/health`, and mounts `/api/auth`, `/api/ai`, and `/api/user`.
+- **`middleware/auth.js`**: Immediately returns HTTP `503` when `mongoose.connection.readyState !== 1` (preventing timeout buffering), verifies Bearer JWT, loads `User` minus secrets (`-password -passwordResetTokenHash -passwordResetExpires`), and resets daily quests if a new day started.
+- **`models/User.js`**: Defines identity, degree/targetRole, `semesters[]`, `notes[]`, `resumeDraft`, `xp`, `getLevelInfo()` (`50 XP/level`), `streak`, `activityLog[]`, `roadmap`, `projectStudio[]`, `interviewHistory[]`, `assessmentHistory[]`, `dailyQuests`, `weeklyChallenges`, and `skillArena`.
+- **`routes/auth.js`**: Registration, login, Google OAuth, forgot/reset password, and `/me` user hydration.
+- **`routes/ai.js`**: JWT-protected AI routes (`/chat`, `/interview`, `/transcribe`, `/analyze-resume` via Multer+pdf-parse, `/roadmap`, `/roadmap-lesson`, `/match-jd`, `/dsa-recommend`, `/arena-questions` up to `12` MCQs, `/coding-challenge`, `/run-code`).
+- **`routes/user.js`**: 23+ progress endpoints for preferences, avatar, resume draft, semesters, notes, project studio milestones, roadmap quests, DSA/interview/coding/assessment completions, daily spin, and Skill Arena leaderboard/records.
+- **`utils/` (`localAi.js`, `resumeReview.js`, `streak.js`, `weeklyChallenge.js`, `islandSideQuest.js`)**: Deterministic backend fallbacks for AI generation, ATS keyword checking, consecutive-day streak calculations, weekly quests, and Island Side Quests.
+
+---
+
+## 5. Skill Up Arena: _Eclipse: Rise of the Last Summoner_
+
+### 5.1 Seven-Realm Storyline (`ECLIPSE_REALMS`)
+| Map | Level | Realm & Weather | Asur Boss & Mechanic | Quests, Secrets & Major Rewards |
 | --- | --- | --- | --- | --- |
-| **Big River Kingdom** | Spring Blossoms | Royal Spring Crusade — Save & Marry the Queen | Mahashesh | Queen Rescue (`Shahi Vivah`) |
-| **Desert Crossing** | Summer Heatwave | Heist of the Oasis Sun-Prism | Sand-Emperor Vritra | Sun-Prism Crystal |
-| **Rangers of the North** | Winter Snowfall | Light the Seven Extinguished Aurora Beacons | Glacial Wraith Him-Yaksh | Aurora Beacon Flame |
-| **Dwarvish Iron Roads** | High Mountains | Restart the Chained Heart-Forge of Kazad-Peak | Forgelord Loha-Asura | Runic Heart-Anvil |
-| **Kimble Imperial City** | Monsoon Siege | Break the Monsoon Mutiny at Kimble Harbour | Rogue Admiral Kaelen | Harbour Warning Bell |
-| **Eclipse Wastelands** | Solar Eclipse | Repair the Shattered Sundial of Dawn | Void Titan Emperor Vaitar | Cosmic Sundial |
+| **1** | `Lv 1–15` | **The Forgotten Forest** (`🌸 Whispering Woods`) | **Vrikshasur (वृक्षासुर)** · Break 3 Root Seals (`×1.5` dmg) | 4 main quests + Secret Quest *The Old Wedding Tree* · Unlocks *Shadow Wolf*, *Forest Guardian Charm*, *1st Divine Clue*. |
+| **2** | `Lv 15–30` | **Lost Desert Kingdom (Qasira)** (`☀️ Mirage`) | **Pretasur (प्रेतासुर)** · Break 4 Sun Seals | Protect *Princess Evelyne* vs Duke Malrec · Unlocks *Sand Dragon*, *Sunblade Weapon*, Royal Throne Choice. |
+| **3** | `Lv 30–45` | **Frostfall Kingdom** (`❄️ Glacial Blizzard`) | **Himasur (हिमासुर)** · Break Frozen Pillars | Treaty with *Queen Isolde*, raid *Ashen Citadel*, rescue **King Aldric** · Unlocks *Ice Phoenix*, *Frost Armor*, *Royal Signet*, Captives Choice. |
+| **4** | `Lv 45–60` | **Inferno Abyss** (`🔥 Volcanic Abyss`) | **Bhasmasur (भस्मासुर)** · Overload volcanic armor | Storm *Moonless Tower*, rescue **Queen Seraphina** · Unlocks *Infernal Dragon*, *Flame Sword*, *Royal Reunion*, Escape Choice. |
+| **5** | `Lv 60–75` | **Sunken Atlantis** (`🌊 Abyssal Maelstrom`) | **Samudrasur (समुद्रासुर)** · Calm 3 Ocean Runes | Recover Memory Crystal, learn *Oracle's Truth* · Unlocks *Leviathan*, *Memory Crystal*, Council-Led Valoria vow. |
+| **6** | `Lv 75–90` | **Celestial Empire** (`✨ Celestial Dawn`) | **Narakasur (नरकासुर)** · Three-Form Asur | Pass Trial of the Seven, celebrate **Royal Wedding Vow Renewal** · *Vajra* / *Heart of Valoria*, Guardian Choice. |
+| **7** | `Lv 90–100` | **The Void Dimension** (`🌑 Void Shattering`) | **Shunyasur (शून्यासुर)** · 3 Phases Void War | *Seven Void Gates*, *Origin Memory*, *Last Summoning* · **Three Final Endings**: *Eclipse*, *Guardian*, or *Sacrifice Ending*. |
 
-### 4.3 Playable Character Roster & Active Abilities (`PLAYABLE_HEROES`)
-- **Arav (Sovereign Blade):** *Royal Decree Strike* — `30 DMG`, `-1 Boss Armor`, `+10s` round clock.
-- **Aria (Astral Sage):** *Chrono-Nova Pulse* — Removes `2` wrong options, `+12s` clock, `20 DMG`.
-- **Rudra (Crimson Striker):** *Shadow Twin-Slash* — Grants `2× Fury`, `+15` next strike bonus, `25 DMG`.
-- **Kavach (Iron Sentinel):** *Immortal Bulwark* — Restores `+1 ❤️` Heart, activates Aegis Shield, `15 DMG`.
+### 5.2 Playable Heroes, Companions, Evolution & Relics
+- **4 Playable Heroes (`PLAYABLE_HEROES`):** *Arav* (`Royal Decree Strike`: `30 DMG`, `-1 Armor`, `+10s`), *Aria* (`Chrono-Nova Pulse`: eliminates `2` wrong options, `+12s`, `20 DMG`), *Rudra* (`Shadow Twin-Slash`: `2× Fury`, `+15` next strike, `25 DMG`), *Kavach* (`Immortal Bulwark`: `+1 Heart`, Aegis Shield, `15 DMG`).
+- **4 Companions (`ECLIPSE_COMPANIONS`):** *Elara* (Forest Archer/Healer), *Drakon* (Exiled Knight/Tank), *Lyra* (Void Mage/DPS), *Kael* (Shadow Guild/Assassin).
+- **Summon Evolution (`SUMMON_EVOLUTION_RANKS`):** Rank 1 `Basic` (`0+ wins`), Rank 2 `Awakened` (`2+`, `+6 DMG`), Rank 3 `Elite` (`4+`, `+12 DMG`), Rank 4 `Legendary` (`7+`, `+18 DMG` & `+100 pts`), Rank 5 `Divine` (`10+`, `+26 DMG`).
+- **5 Legendary Relics (`LEGENDARY_RELIC_ITEMS`):** *Dragon Heart* (`+20 DMG`), *Divine Eye* (`-2 Options`), *Time Fragment* (`+14s`), *Heart of Valoria* (`Shield + Heal`), *Godslayer Rune* (`35 Pure DMG`).
 
-### 4.4 Stage 7 Final Boss Surge Scaling (`getStageBattleStats`)
-Normal stages (`0–5`) follow standard mode rules (`3–8` questions, `75–160 HP`). Stage 7 (`stage === activeRoute.length - 1`) activates **Final Boss Surge** while guaranteeing beatability:
-- **Scaled Question Count:** `rounds = Math.min(11, Math.max(8, rules.rounds + 4))` (`8` Arcade · `9` Scenarios/Rivalry · `10` Speed · `11` Gauntlet/Endless), matched by backend `/api/ai/arena-questions` upper clamp raised to `12`.
-- **Scaled Boss HP:** `hp = Math.max(rules.hp + 90, (rounds - 1) * rules.damage)` (`175 HP` Arcade · `280 HP` Scenarios · `225 HP` Speed · `250 HP` Gauntlet).
-- **Survivability & Guaranteed Beatable Math:** Grants `+1` bonus Heart (`Math.min(5, rules.lives + 1)`), and sets raw non-bonus lethal damage to `(rounds - 1) * damage`. Combined with `allClearFinisher`, `3×` combo crits, `1.5×` Stagger vulnerability, Spirit Summons, and Hero Abilities, players can defeat Stage 7 cleanly even after `1–2` mistakes.
-
----
-
-## 5. Backend REST API Reference
-
-### 5.1 Health & Authentication (`/api/health`, `/api/auth/*`)
-- `GET /api/health` — Reports DB connectivity, Groq model config, code runner, and mail/OAuth flags.
-- `POST /api/auth/register` | `POST /api/auth/login` | `POST /api/auth/google` — Auth & JWT issuance.
-- `POST /api/auth/forgot-password` | `POST /api/auth/reset-password` | `GET /api/auth/me` — Recovery & profile hydration.
-
-### 5.2 AI Endpoints (`/api/ai/*`, JWT Protected)
-- `POST /api/ai/chat`, `/interview`, `/transcribe` — Saarthi mentor, Aria interviews & Whisper audio transcription.
-- `POST /api/ai/analyze-resume` (Multer PDF upload), `/match-jd`, `/roadmap`, `/roadmap-lesson`, `/dsa-recommend`.
-- `POST /api/ai/arena-questions` — Generates `3–12` role/mode-tailored MCQs via Groq with local question-bank fallback.
-- `POST /api/ai/coding-challenge`, `/run-code` — Challenge synthesizer & sandbox execution.
-
-### 5.3 User Progress & Arena Endpoints (`/api/user/*`, JWT Protected)
-- `PUT /api/user/profile/preferences`, `/profile/avatar`, `/resume-draft`
-- `GET|PUT /api/user/semesters`, `GET|POST|PUT|DELETE /api/user/notes`
-- `GET|POST|PUT|DELETE /api/user/project-studio` (+ milestone toggles), `/roadmap/toggle`, `/roadmap/final-boss`, `/roadmap/side-quest`
-- `POST /api/user/dsa/solve`, `/interview/complete`, `/coding/complete`, `/assessment/complete`, `/rewards/spin`
-- `POST /api/user/skill-arena/record`, `/skill-arena/bonus`, `GET /api/user/skill-arena/leaderboard`, `GET /api/user/leaderboard`
+### 5.3 Stage 7 Final Boss Surge Math (`getStageBattleStats`)
+For Stage 7 (`stage === activeRoute.length - 1`), encounter scaling guarantees both intensity and fairness:
+- `rounds = Math.min(11, Math.max(8, rules.rounds + 4))` (`8–11` questions)
+- `hp = Math.max(rules.hp + 90, (rounds - 1) * rules.damage)` (`175–280 HP`)
+- `lives = Math.min(5, rules.lives + 1)` (`+1` extra Heart)
+Because `(rounds - 1) * damage` hits 100% of boss HP before `3×` crits, `1.5×` Stagger, Relics, Summons, or Hero Skills, Stage 7 stays reliably beatable even after mistakes.
 
 ---
 
-## 6. MongoDB Data Model (`backend/models/User.js`)
-The single rich `User` schema minimizes cross-collection joins and stores:
-- **Identity & Career:** `name`, `username`, `email`, hashed `password`, `targetRole`, `degree`, `avatar`.
-- **Academics & Prep:** `semesters` (terms, credits, grade points, exam dates, topics, revision plans), `notes`, `resumeText`, `resumeDraft`, `atsScore`, `skills`, `missingSkills`.
-- **Gamification & Streaks:** `xp`, `getLevelInfo()` (`Fresher` → `Placement Ready` at 50 XP/level), `streak` (`current`, `best`, `lastActiveDate`), `badges`, `activityLog` (deduplicated per `YYYY-MM-DD` on Dashboard heatmap), `dailyQuests`, `weeklyChallenges`.
-- **Skill Arena Stats:** `skillArena` (`bestScore`, `totalScore`, `wins`, `attempts`, `winStreak`, `bestWinStreak`, `trackKey`, `lastMode`, `lastCategory`).
-
----
-
-## 7. Security, Performance & Verification Summary
-1. **Authentication & Secrets:** Passwords hashed with `bcryptjs`; routes guarded by JWT middleware (`backend/middleware/auth.js`) stripping `password` and reset token fields from projections. Secrets live only in `backend/.env`.
-2. **Dashboard Streak Heatmap Fix:** Replaced per-activity filtering with a date-keyed `Map` (`YYYY-MM-DD`) so multiple logged activities on the same date light up strictly **1 calendar cell** while displaying total activity count.
-3. **Mobile & Canvas Performance:** Disabled expensive `backdrop-filter: blur()` below `980px`, capped pixel density on mobile `ArenaCutscenes` canvases, paused off-screen canvas RAF loops via `IntersectionObserver`, and configured `/api` Vite dev/preview proxy for mobile LAN access.
-4. **Verified Checks:** Production Vite build (`vite build`), `node --check` backend syntax verification, JSX reference audit, `git diff --check`, and headless Chromium E2E checks across Desktop (`1280×800`), Mobile Portrait (`390×844`), Mobile Landscape (`844×390`), and Stage 7 Final Boss encounters (`0` runtime/console errors).
+## 6. Verification & QA Results
+- **Frontend Production Build:** `npm --prefix frontend run build` (`vite build`) exited `0` (2,036 modules).
+- **JSX Reference Audit & Git Hygiene:** `check_jsx_refs.cjs` returned `[]` (0 unresolved symbols); `git diff --check` exited `0`.
+- **Headless Chromium E2E (`probe_headless.mjs`):** `ERRORS: 0`, `CONSOLE: []` across `/`, `/login`, `/dashboard` (`1 active day (5 total activities)`), Desktop PC (`1280×800`), Mobile Portrait (`390×844`, `portraitBattleOk: true`, `overflowX: false`), Mobile Landscape (`844×390`, `landscapeBattleOk: true`, `overflowX: false`), MBBS profile-locked Arena Stage 7 (`280 / 280 HP`, `ROUND 1/9`, `4` hearts, `5` relics, *Shunyasur (शून्यासुर)*), MBBS `/notes`, and MBBS `/assessment`.

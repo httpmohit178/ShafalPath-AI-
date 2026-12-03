@@ -6306,51 +6306,6 @@
   box-shadow: 0 4px 12px rgba(49, 93, 69, 0.24);
 }
 
-.arena-degree-strip {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--bg-page);
-  border: 1px solid var(--border-subtle);
-  margin-bottom: 14px;
-}
-
-.arena-degree-strip > span {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  color: var(--green);
-}
-
-.arena-degree-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.arena-degree-chip {
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-card);
-  color: var(--text-main);
-  font-size: 11px;
-  font-weight: 700;
-  transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease;
-}
-
-.arena-degree-chip:hover:not(:disabled) {
-  transform: translateY(-1px);
-  border-color: #d8793c;
-}
-
-.arena-degree-chip.active {
-  background: linear-gradient(120deg, #e96f2d, #315d45);
-  color: #ffffff;
-  border-color: transparent;
-}
-
 /* Eliminate expensive continuous off-battle paint/drop-shadow churn for silky 60fps */
 .arena-hero-figure > span,
 .arena-hero-figure i,
@@ -6372,3 +6327,409 @@
   content-visibility: auto;
   contain-intrinsic-size: 320px;
 }
+
+/* === AAA Dark-Fantasy RPG Game Styling (Lobby + Fullscreen Combat Console) === */
+.arena-page .arena-hero.jungle-hero {
+  background: radial-gradient(circle at 82% 28%, rgba(245, 158, 11, 0.24), transparent 36%), linear-gradient(128deg, #0d1626 0%, #162238 56%, #24192a 100%) !important;
+  border-color: rgba(251, 191, 36, 0.36) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 20px 54px rgba(2, 6, 23, 0.34);
+}
+.arena-page .arena-hero.jungle-hero h1 { color: #fef3c7 !important; }
+.arena-page .arena-hero.jungle-hero p { color: #cbd5e1 !important; }
+.arena-page .arena-hero .eyebrow {
+  background: rgba(251, 191, 36, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+  color: #fde047 !important;
+}
+.arena-page .arena-tool-pill {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.32) !important;
+  color: #e2e8f0 !important;
+}
+.arena-page .arena-tool-pill:hover {
+  background: rgba(251, 191, 36, 0.18) !important;
+  border-color: #fbbf24 !important;
+  color: #fef08a !important;
+}
+.arena-page .arena-track {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  color: #6ee7b7 !important;
+}
+.arena-page .arena-hero-figure.jungle-hero-figure {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.92)) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+
+.arena-page .arena-lobby {
+  background: linear-gradient(180deg, #101829 0%, #0b1120 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 18px 46px rgba(2, 6, 23, 0.28) !important;
+}
+.arena-page .arena-monster-card.jungle-encounter-card {
+  background: linear-gradient(110deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92)) !important;
+  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+}
+.arena-page .arena-monster-card h2 { color: #fef3c7 !important; }
+.arena-page .arena-monster-card p { color: #cbd5e1 !important; }
+.arena-page .hero-roster-picker > span,
+.arena-page .arena-mode-picker > span { color: #fde68a !important; }
+.arena-page .hero-roster-card {
+  background: rgba(15, 23, 42, 0.78) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  color: #f8fafc !important;
+}
+.arena-page .hero-roster-card.selected {
+  background: linear-gradient(135deg, rgba(22, 101, 52, 0.45), rgba(15, 23, 42, 0.96)) !important;
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 1px #fbbf24, 0 8px 22px rgba(251, 191, 36, 0.16) !important;
+}
+.arena-page .hero-roster-copy small { color: #94a3b8 !important; }
+.arena-page .hero-roster-copy em { color: #6ee7b7 !important; }
+.arena-page .hero-roster-copy span { color: #cbd5e1 !important; }
+.arena-page .arena-mode-option {
+  background: rgba(15, 23, 42, 0.78) !important;
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  color: #f8fafc !important;
+}
+.arena-page .arena-mode-option b { color: #ffffff !important; }
+.arena-page .arena-mode-option small { color: #cbd5e1 !important; }
+.arena-page .arena-mode-option.selected {
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.38), rgba(15, 23, 42, 0.96)) !important;
+  border-color: #fbbf24 !important;
+}
+.arena-page .arena-lobby-footer { color: #cbd5e1 !important; border-top: 1px solid rgba(148, 163, 184, 0.18); padding-top: 14px; }
+
+/* Cohesive Obsidian-Bronze Fullscreen Combat Console (Zero Harsh White Boxes) */
+.arena-battle.is-fullscreen-battle {
+  background: linear-gradient(180deg, #090e1a 0%, #0f172a 55%, #090d16 100%) !important;
+  border: 1.5px solid rgba(251, 191, 36, 0.45) !important;
+  color: #f8fafc !important;
+}
+.arena-battle.is-fullscreen-battle .arena-duel-stage {
+  min-height: 215px;
+  border: 1px solid rgba(251, 191, 36, 0.26);
+  border-radius: 16px;
+}
+.arena-battle.is-fullscreen-battle .arena-combo-meter,
+.arena-battle.is-fullscreen-battle .arena-stance-bar,
+.arena-battle.is-fullscreen-battle .arena-companions {
+  background: rgba(15, 23, 42, 0.84) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #e2e8f0 !important;
+  border-radius: 12px;
+}
+.arena-battle.is-fullscreen-battle .stance-pills button {
+  background: rgba(30, 41, 59, 0.85);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f1f5f9;
+}
+.arena-battle.is-fullscreen-battle .stance-pills button.active {
+  background: linear-gradient(120deg, #166534, #15803d);
+  border-color: #4ade80;
+  color: #ffffff;
+}
+.arena-battle.is-fullscreen-battle .stance-pills button.active.berserk {
+  background: linear-gradient(120deg, #991b1b, #ea580c);
+  border-color: #fb923c;
+}
+.arena-battle.is-fullscreen-battle .stance-pills button.active.aegis {
+  background: linear-gradient(120deg, #075985, #0284c7);
+  border-color: #38bdf8;
+}
+.arena-battle.is-fullscreen-battle .companion-btn {
+  background: rgba(30, 41, 59, 0.86) !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #f8fafc !important;
+}
+.arena-battle.is-fullscreen-battle .companion-btn small { color: #cbd5e1 !important; }
+
+.arena-battle.is-fullscreen-battle .arena-question {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(10, 15, 28, 0.98)) !important;
+  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+  border-radius: 16px;
+  padding: 18px 20px !important;
+}
+.arena-battle.is-fullscreen-battle .arena-question > span {
+  color: #fbbf24 !important;
+}
+.arena-battle.is-fullscreen-battle .arena-question h2 {
+  color: #f8fafc !important;
+  font-size: clamp(16px, 2.2vw, 20px) !important;
+  margin: 8px 0 14px !important;
+}
+.arena-battle.is-fullscreen-battle .arena-options button {
+  background: linear-gradient(180deg, #1e293b 0%, #151f32 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+  color: #f8fafc !important;
+  justify-content: flex-start;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.arena-battle.is-fullscreen-battle .arena-options button:not(:disabled):hover {
+  border-color: #fbbf24 !important;
+  background: linear-gradient(180deg, #27354d 0%, #1b283f 100%) !important;
+  transform: translateY(-2px);
+}
+.arena-battle.is-fullscreen-battle .arena-options button > i {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fde047 !important;
+}
+.arena-battle.is-fullscreen-battle .arena-options button .arena-opt-text {
+  flex: 1;
+}
+.arena-hotkey {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(2, 6, 23, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #94a3b8;
+  font-size: 9px;
+  font-family: ui-monospace, monospace;
+  font-weight: 800;
+}
+@media (pointer: coarse), (max-width: 720px) {
+  .arena-hotkey { display: none; }
+}
+.arena-battle.is-fullscreen-battle .arena-options button.correct {
+  background: linear-gradient(180deg, #166534, #14532d) !important;
+  border-color: #4ade80 !important;
+  color: #dcfce7 !important;
+}
+.arena-battle.is-fullscreen-battle .arena-question-explanation {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #cbd5e1 !important;
+}
+
+/* Mobile Portrait & Landscape Final Overrides for Obsidian Combat Console & Tabs */
+@media screen and (max-width: 680px) {
+  .arena-hub-tabs {
+    gap: 5px;
+    padding: 5px;
+  }
+  .arena-hub-tabs button {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+  .arena-battle.is-fullscreen-battle .arena-duel-stage {
+    min-height: 132px !important;
+    padding: 8px 10px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-question {
+    padding: 12px 13px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-question h2 {
+    font-size: 15px !important;
+    margin: 6px 0 10px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-options {
+    grid-template-columns: 1fr !important;
+    gap: 7px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-options button {
+    min-height: 44px;
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}
+
+@media screen and (max-height: 540px) and (max-width: 980px), screen and (orientation: landscape) and (max-height: 500px) {
+  .arena-hub-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 5px;
+  }
+  .arena-hub-tabs button {
+    flex: 1 0 auto;
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .arena-battle.is-fullscreen-battle .arena-duel-stage {
+    min-height: 86px !important;
+    padding: 6px 10px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-question {
+    padding: 9px 12px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-question h2 {
+    font-size: 14px !important;
+    margin: 4px 0 8px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-options button {
+    min-height: 38px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+}
+
+/* Eclipse: Rise of the Last Summoner — Quests, Choices, Companions, Evolution & Relic Belt */
+.eclipse-quests-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.eclipse-quests-pills span {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  color: #fde68a;
+  font-size: 10px;
+  font-weight: 700;
+}
+.eclipse-secret-quest-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(190, 24, 93, 0.14);
+  border: 1px dashed rgba(244, 114, 182, 0.45);
+  font-size: 11px;
+}
+.eclipse-story-choice-box {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #172554, #0f172a);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #f8fafc;
+  display: grid;
+  gap: 8px;
+}
+.eclipse-story-choice-box p { margin: 0; font-size: 12px; color: #e2e8f0; }
+.eclipse-choice-options { display: grid; gap: 6px; }
+.eclipse-choice-btn {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+}
+.eclipse-choice-btn:hover { border-color: #fbbf24; background: rgba(180, 83, 9, 0.35); }
+.eclipse-choice-btn small { font-size: 10px; color: #cbd5e1; }
+
+.eclipse-campaign-sheet { padding: 18px; border-radius: 18px; }
+.eclipse-sheet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; }
+.eclipse-panel { display: grid; gap: 10px; align-content: start; }
+.eclipse-panel header h3 { margin: 4px 0 0; font-size: 16px; }
+.eclipse-companions-list { display: grid; gap: 8px; }
+.eclipse-ally-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+}
+.eclipse-ally-card.locked { opacity: 0.65; }
+.eclipse-ally-card div { display: grid; gap: 2px; min-width: 0; }
+.eclipse-ally-card b { font-size: 12px; }
+.eclipse-ally-card b small { font-weight: 600; color: var(--text-muted); }
+.eclipse-ally-card span { font-size: 10px; color: var(--green); font-weight: 700; }
+.eclipse-ally-card em { font-size: 10px; font-style: normal; color: var(--text-muted); }
+
+.eclipse-evolution-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.evo-step {
+  padding: 7px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+  opacity: 0.5;
+  display: grid;
+  gap: 2px;
+}
+.evo-step.reached {
+  opacity: 1;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border-color: #fbbf24;
+  color: #fde047;
+}
+.evo-step b { font-size: 11px; }
+.evo-step small { font-size: 9px; }
+
+.eclipse-record-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.eclipse-record-stats > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  display: grid;
+  gap: 2px;
+}
+.eclipse-record-stats small { font-size: 9px; color: var(--text-muted); font-weight: 800; }
+.eclipse-record-stats b { font-size: 12px; }
+.eclipse-prologue-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.eclipse-relic-belt {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  display: grid;
+  gap: 6px;
+}
+.eclipse-relic-belt > span {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  color: #fde047;
+}
+.eclipse-relic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.eclipse-relic-pills button {
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  background: rgba(30, 41, 59, 0.88);
+  color: #fef3c7;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.eclipse-relic-pills button small {
+  color: #6ee7b7;
+  font-size: 9px;
+}
+.eclipse-relic-pills button:hover:not(:disabled) {
+  border-color: #fbbf24;
+  transform: translateY(-1px);
+}
+.eclipse-relic-pills button:disabled { opacity: 0.48; cursor: not-allowed; }

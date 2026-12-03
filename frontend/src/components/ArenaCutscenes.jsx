@@ -1222,8 +1222,39 @@ function _ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '', enrag
         // Rich dark atmospheric radial vignette & volumetric rays
         drawGodRays(ctx, w, h, t * 0.75, pal.ray);
 
-        // Arcade battle horizon & perspective arena floor grid
+        // 2.5D Distant Horizon Mountains, Ruins & Twin Brazier Pillars
         const floorY = h * 0.72;
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.48)';
+        ctx.beginPath();
+        ctx.moveTo(0, floorY);
+        const peaks = 7;
+        for (let p = 0; p <= peaks; p += 1) {
+          const px = (p / peaks) * w;
+          const py = floorY - (p % 2 === 0 ? h * 0.14 : h * 0.28) - Math.sin(p * 1.7) * 14;
+          ctx.lineTo(px, py);
+        }
+        ctx.lineTo(w, floorY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Twin stone arena pillars & flickering braziers framing hero and boss
+        [w * 0.05, w * 0.95].forEach((px, pIdx) => {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.fillRect(px - 10, floorY - h * 0.44, 20, h * 0.44);
+          const flicker = 0.75 + Math.sin(t * 9 + pIdx * 2) * 0.25;
+          const torchY = floorY - h * 0.44;
+          const torchGlow = ctx.createRadialGradient(px, torchY, 2, px, torchY, 26 * flicker);
+          torchGlow.addColorStop(0, enraged ? 'rgba(248, 113, 113, 0.85)' : 'rgba(251, 191, 36, 0.82)');
+          torchGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = torchGlow;
+          ctx.beginPath();
+          ctx.arc(px, torchY, 26 * flicker, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // Arcade battle horizon & perspective arena floor grid
         ctx.save();
         const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
         floorGrad.addColorStop(0, 'rgba(250, 204, 21, 0.16)');
@@ -2020,17 +2051,17 @@ export default function ArenaVideoCutscene({
 
   if (type === 'overview') {
     if (progress < 0.34) {
-      eyebrow = 'SKILL UP ARENA · ACT 1 / 3 · FANTASY MAPS';
-      sceneTitle = 'Six Fantasy Realms with Live Seasonal Weather!';
-      caption = 'Pick your expedition from the Fantasy Atlas — Spring Blossoms, Summer Heatwaves, Winter Snow, Alpine Mountains, Monsoon Storms, or Solar Eclipse.';
+      eyebrow = 'ECLIPSE: RISE OF THE LAST SUMMONER · PROLOGUE (1 / 3)';
+      sceneTitle = 'Seven Realms · Awakened by the Black Crystal!';
+      caption = 'In Eldoria, a mysterious Black Crystal awakens you as The Last Summoner. Journey across 7 Realms—Forgotten Forest to the Void Dimension—against Shunyasur’s prophecy.';
     } else if (progress < 0.68) {
-      eyebrow = 'SKILL UP ARENA · ACT 2 / 3 · UNIQUE STORIES & ALLIES';
-      sceneTitle = 'Six Distinct Quests, Fierce Bosses & 6 Spirit Allies!';
-      caption = 'Each map tells a brand-new story across 7 boss stages. Unlock elemental Spirit Allies to unleash fullscreen summon attacks in battle.';
+      eyebrow = 'ECLIPSE: RISE OF THE LAST SUMMONER · ROYAL RESCUE (2 / 3)';
+      sceneTitle = 'Save King Aldric & Queen Seraphina · Evolve Summons!';
+      caption = 'Princess Evelyne leads you across Qasira, Ashen Citadel, and Moonless Tower. Rescue Valoria’s rulers, celebrate their Royal Wedding vows, and evolve Summons from Rank 1 to Rank 5 Divine.';
     } else {
-      eyebrow = 'SKILL UP ARENA · ACT 3 / 3 · RANKINGS & REWARDS';
-      sceneTitle = 'Climb Global & Track Leaderboards to Unlock Avatars!';
-      caption = `Every fight on your ${trackLabel || 'career'} track earns Arena points, Daily Bounties, profile XP, and exclusive Warrior Ranks. Pick your first map next!`;
+      eyebrow = 'ECLIPSE: RISE OF THE LAST SUMMONER · CHOICES & RANKINGS (3 / 3)';
+      sceneTitle = 'Forge Alliances, Climb Ranks & Unlock Three Endings!';
+      caption = `Recruit Elara, Drakon, Lyra & Kael, unlock Legendary Relics, climb leaderboards on your ${trackLabel || 'profile'} track, and decide Valoria’s fate against Shunyasur (शून्यासुर)!`;
     }
   } else if (type === 'intro') {
     if (mapStory) {
