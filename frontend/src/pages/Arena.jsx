@@ -189,6 +189,16 @@ const CITY_ROUTE = [
   { name: 'Senapati Kaelen', title: 'Kimble Throne Hall · Coup Duel', stageName: 'Imperial Throne Room', place: 'FINAL BOSS · STAGE 7', biome: 'city', emoji: '⚔️', reward: 'Liberator of Kimble', attack: 'Usurper Twin-Blade', element: 'Storm Sovereign', lore: 'Former royal commander Kaelen betrayed Kimble City — defeat him under stormlight to reclaim the Crown!' },
 ];
 
+const ECLIPSE_ROUTE = [
+  { name: 'Scorch-Wurm Vritra', title: 'Desert Crossing · Heatwave Wastes', stageName: 'Sun-Scorched Dunes', place: 'STAGE 1 · DESERT', biome: 'desert', emoji: '🦂', reward: 'Oasis Ember Seal', attack: 'Sandstorm Fang', element: 'Blazing Dust', lore: 'Eclipse twilight heats Desert Crossing while Sand-Wurm Vritra guards the first stolen Crown Seal.' },
+  { name: 'Loha-Asura', title: 'Dwarvish Iron Roads · Forge Chasm', stageName: 'Obsidian Anvil Bridge', place: 'STAGE 2 · FORGES', biome: 'dwarf', emoji: '⚒️', reward: 'Iron Forge Seal', attack: 'Molten Hammer', element: 'Volcanic Steel', lore: 'Dwarvish Iron Roads tremble beneath molten forge-fire as Forgelord Loha-Asura seals the mountain pass.' },
+  { name: 'Him-Yaksh', title: 'Rangers of the North · Frostwatch Peak', stageName: 'Glacier Bastion', place: 'STAGE 3 · FROSTWATCH', biome: 'frost', emoji: '❄️', reward: 'Northern Frost Seal', attack: 'Glacial Lance', element: 'Boreal Ice', lore: 'Subzero eclipse gales howl across the northern spires under Frost Sovereign Him-Yaksh.' },
+  { name: 'Nadi-Makara', title: 'Big River Delta · Stormy Sluices', stageName: 'Shattered Delta Crossing', place: 'STAGE 4 · RIVER DELTA', biome: 'ocean', emoji: '🐊', reward: 'Tidal Crest Seal', attack: 'Whirlpool Crush', element: 'Eclipse Surge', lore: 'Dark tides flood Big River Delta where armored Makara guards the central shipping gate.' },
+  { name: 'Senapati Kaelen', title: 'Kimble Siege Gate · Coup Citadel', stageName: 'Kimble Siege Gate', place: 'STAGE 5 · KIMBLE CITY', biome: 'city', emoji: '⚔️', reward: 'Imperial City Seal', attack: 'Shadow Bladerush', element: 'Rebel Steel', lore: 'Betrayed royal commander Kaelen swore fealty to Emperor Vaitar inside rain-swept Kimble City.' },
+  { name: 'Agni-Garud', title: 'Obsidian Skybridge · Void Tempest', stageName: 'Obsidian Skybridge', place: 'STAGE 6 · SKYBRIDGE', biome: 'citadel', emoji: '🔥', reward: 'Skybridge Star Seal', attack: 'Solarflare Wing', element: 'Cosmic Ember', lore: 'Soaring guardians patrol the burning Obsidian Skybridge directly below Vaitar’s floating Citadel.' },
+  { name: 'Emperor Vaitar', title: 'Eclipse Sanctum · Sovereign Throne', stageName: 'Eclipse Sanctum Throne', place: 'FINAL BOSS · STAGE 7', biome: 'eclipse', emoji: '🌑', reward: 'Sovereign of Dawn', attack: 'Total Eclipse Nova', element: 'Void Corona', lore: 'Overlord of the Total Solar Eclipse — break his Void Halo to reunite all 6 Fantasy Realms in daylight!' },
+];
+
 const FANTASY_ATLAS_MAPS = [
   {
     id: 'river',
