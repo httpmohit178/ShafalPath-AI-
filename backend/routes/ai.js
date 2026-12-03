@@ -284,7 +284,10 @@ router.post('/dsa-recommend', auth, async (req, res) => {
 router.post('/arena-questions', auth, async (req, res) => {
   try {
     const count = Math.max(3, Math.min(8, Number(req.body.count) || 5));
-    const mode = String(req.body.mode || 'Classic Quest').slice(0, 50);
+    const mode = String(req.body.mode || 'Arcade Ladder').slice(0, 60);
+    const modeId = String(req.body.modeId || 'arcade').slice(0, 40);
+    const questionStyle = String(req.body.questionStyle || '').slice(0, 220);
+    const stageName = String(req.body.stageName || '').slice(0, 80);
     const category = String(req.body.category || 'technology').slice(0, 50);
     const guardian = String(req.body.guardian || 'the guardian').slice(0, 80);
     const previousQuestions = (Array.isArray(req.body.previousQuestions) ? req.body.previousQuestions : [])
@@ -292,7 +295,15 @@ router.post('/arena-questions', auth, async (req, res) => {
     const user = await User.findById(req.user.id).select('targetRole degree');
     const role = String(user?.targetRole || req.body.targetRole || 'open learning').slice(0, 100);
     const degree = String(user?.degree || req.body.degree || 'not specified').slice(0, 100);
-    const prompt = `You are Aria, an expert assessment writer. Create exactly ${count} NEW multiple-choice learning questions for Skill Up Arena. Learner target role: ${role}. Degree/program: ${degree}. Subject category: ${category}. Quest mode: ${mode}. Current story guardian: ${guardian}. Stay strictly relevant ONLY to the learner's targetRole (${role}), degree (${degree}), and subject category (${category}) — never ask unrelated trivia outside their academic/career track. Calibrate difficulty to their degree level and practical career skills. Mix core concepts, small applied scenarios, and problem-solving. Every question must have exactly 4 concise distinct options and one defensible correct answer. Use plain text, no trick wording, no duplicates, and no unstated facts. Make this batch different in concept and wording from previously used questions below. Return JSON only: {"questions":[{"question":"...","options":["...","...","...","..."],"answerIndex":0,"explanation":"One short teaching explanation."}]}. Previously used questions to avoid: ${JSON.stringify(previousQuestions)}. Do not include markdown or extra fields.`;
+    const modeStyleGuide = {
+      arcade: 'Focus on crisp best-of-3 rapid duel questions: core definitions, output prediction, and direct foundational mastery.',
+      scenarios: 'Write rich applied troubleshooting, system/workflow decision, bug-diagnosis, or real-workplace scenario case questions (2-3 sentences each).',
+      speed: 'Write ultra-short, punchy single-sentence rapid-fire questions (<16 words) testing fast reflexes and instant concept recognition.',
+      gauntlet: 'Write challenging edge-case, failure-mode, trade-off, and optimization mastery questions suitable for a fierce final-stage showdown.',
+      rivalry: 'Write varied competitive interview-grade role questions balancing applied judgment and core domain reasoning.',
+      endless: 'Write progressively deeper mixed-topic questions spanning foundations through practical execution.',
+    }[modeId] || questionStyle || 'Mix core concepts, small applied scenarios, and problem-solving.';
+    const prompt = `You are Aria, an expert assessment writer. Create exactly ${count} NEW multiple-choice learning questions for Skill Up Arena. Learner target role: ${role}. Degree/program: ${degree}. Subject category: ${category}. Battle Mode: ${mode} (${modeStyleGuide}). Current Battle Stage: ${stageName || guardian}. Current opponent: ${guardian}. Stay strictly relevant ONLY to the learner's targetRole (${role}), degree (${degree}), and subject category (${category}) — never ask unrelated trivia outside their academic/career track. Calibrate difficulty to their degree level and practical career skills. Every question must have exactly 4 concise distinct options and one defensible correct answer. Use plain text, no trick wording, no duplicates, and no unstated facts. Make this batch different in concept and wording from previously used questions below. Return JSON only: {"questions":[{"question":"...","options":["...","...","...","..."],"answerIndex":0,"explanation":"One short teaching explanation."}]}. Previously used questions to avoid: ${JSON.stringify(previousQuestions)}. Do not include markdown or extra fields.`;
     const result = parseJson(await generate(prompt, true, 0.85));
     const used = [...previousQuestions];
     const questions = [];

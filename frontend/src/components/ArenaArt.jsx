@@ -265,10 +265,159 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
 
 export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', className = '', size = 86 }) {
   const isPirate = questId === 'pirate-seas';
-  const pirateTag = isPirate ? 'pirate-boss' : '';
-  const haloColor = isPirate
-    ? (biome === 'kraken' || biome === 'citadel' ? '#f43f5e' : biome === 'island' ? '#fb923c' : '#38bdf8')
-    : (biome === 'citadel' ? '#fb7185' : biome === 'cave' ? '#c084fc' : biome === 'falls' || biome === 'ocean' || biome === 'cave-water' ? '#38bdf8' : '#f59e0b');
+  const isEclipse = questId === 'eclipse-war';
+  const pirateTag = isPirate || isEclipse ? 'pirate-boss' : '';
+  const haloColor = biome === 'eclipse' || biome === 'citadel'
+    ? '#f43f5e'
+    : biome === 'desert' || biome === 'island'
+      ? '#f59e0b'
+      : biome === 'dwarf' || biome === 'city'
+        ? '#fb923c'
+        : biome === 'frost'
+          ? '#67e8f9'
+          : biome === 'cave'
+            ? '#c084fc'
+            : biome === 'falls' || biome === 'ocean' || biome === 'cave-water'
+              ? '#38bdf8'
+              : '#f59e0b';
+
+  if (biome === 'eclipse') {
+    // Emperor Vaitar — Eclipse Overlord with Solar-Eclipse Halo, Void Wings & Crowned Armor
+    return (
+      <svg className={`arena-svg arena-boss-svg astral-boss ${className}`} width={size} height={size} viewBox="0 0 140 132" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="eclipseArmor" cx="45%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#c084fc" />
+            <stop offset="50%" stopColor="#4c1d95" />
+            <stop offset="92%" stopColor="#1e1b4b" />
+            <stop offset="100%" stopColor="#090717" />
+          </radialGradient>
+          <linearGradient id="eclipseBladeWing" x1="10" y1="20" x2="130" y2="95" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="45%" stopColor="#db2777" />
+            <stop offset="100%" stopColor="#311042" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="70" cy="120" rx="52" ry="8" fill="rgba(168, 85, 247, 0.36)" />
+        <circle cx="70" cy="48" r="34" fill="#090717" stroke="#fbbf24" strokeWidth="2.8" />
+        <circle className="svg-boss-halo" cx="70" cy="54" r="50" stroke="#fbbf24" strokeWidth="2.2" strokeDasharray="8 5" opacity="0.78" />
+        <circle className="svg-chrono-ring-rev" cx="70" cy="54" r="42" stroke="#f43f5e" strokeWidth="1.8" strokeDasharray="5 7" opacity="0.72" />
+        <path className="svg-wing-l" d="M48 54 C14 14, 2 32, 8 68 C22 58, 34 64, 48 70 Z" fill="url(#eclipseBladeWing)" stroke="#fde047" strokeWidth="1.5" />
+        <path className="svg-wing-r" d="M92 54 C126 14, 138 32, 132 68 C118 58, 106 64, 92 70 Z" fill="url(#eclipseBladeWing)" stroke="#fde047" strokeWidth="1.5" />
+        <path d="M46 28 L52 9 L62 20 L70 5 L78 20 L88 9 L94 28 Z" fill="#fbbf24" stroke="#7c2d12" strokeWidth="1.4" />
+        <ellipse cx="70" cy="58" rx="26" ry="30" fill="url(#eclipseArmor)" stroke="#fde047" strokeWidth="2.2" />
+        <circle className="svg-boss-core" cx="70" cy="70" r="6" fill="#f43f5e" stroke="#fde047" strokeWidth="1.5" />
+        <path d="M51 47 L63 51 L53 54 Z" fill="#fef08a" />
+        <path d="M89 47 L77 51 L87 54 Z" fill="#fef08a" />
+        <path className="svg-boss-jaw" d="M56 76 L62 84 L70 77 L78 84 L84 76" stroke="#fde68a" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
+
+  if (biome === 'desert') {
+    // Scorch-Wurm Vritra — Desert Crossing Armored Sand-Serpent
+    return (
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="desertScale" cx="42%" cy="34%" r="68%">
+            <stop offset="0%" stopColor="#fde68a" />
+            <stop offset="52%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#78350f" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="66" cy="110" rx="42" ry="7" fill="rgba(217,119,6,0.36)" />
+        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#f59e0b" strokeWidth="2" strokeDasharray="7 5" opacity="0.65" />
+        <g className="svg-boss-claw-l"><path d="M18 52 L34 40 L28 66 Z" fill="#f59e0b" stroke="#fef3c7" strokeWidth="1.6" /></g>
+        <g className="svg-boss-claw-r"><path d="M114 52 L98 40 L104 66 Z" fill="#f59e0b" stroke="#fef3c7" strokeWidth="1.6" /></g>
+        <path d="M42 26 L52 10 L66 22 L80 10 L90 26 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.5" />
+        <ellipse cx="66" cy="60" rx="30" ry="28" fill="url(#desertScale)" stroke="#fef3c7" strokeWidth="2" />
+        <circle className="svg-boss-core" cx="66" cy="39" r="5" fill="#ef4444" stroke="#fde047" strokeWidth="1.4" />
+        <ellipse cx="53" cy="51" rx="5" ry="3.5" fill="#fef08a" />
+        <ellipse cx="79" cy="51" rx="5" ry="3.5" fill="#fef08a" />
+        <circle cx="53" cy="51" r="1.8" fill="#451a03" />
+        <circle cx="79" cy="51" r="1.8" fill="#451a03" />
+        <path className="svg-boss-jaw" d="M48 69 L55 81 L61 70 L66 82 L71 70 L77 81 L84 69" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
+
+  if (biome === 'dwarf') {
+    // Loha-Asura — Dwarvish Iron Roads Molten Forge Juggernaut
+    return (
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="forgeSteel" cx="42%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#cbd5e1" />
+            <stop offset="55%" stopColor="#475569" />
+            <stop offset="100%" stopColor="#0f172a" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="66" cy="110" rx="42" ry="7" fill="rgba(234,88,12,0.34)" />
+        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#fb923c" strokeWidth="2.2" strokeDasharray="8 4" opacity="0.65" />
+        <g className="svg-boss-claw-l"><rect x="10" y="46" width="22" height="28" rx="6" fill="#64748b" stroke="#fb923c" strokeWidth="1.8" /></g>
+        <g className="svg-boss-claw-r"><rect x="100" y="46" width="22" height="28" rx="6" fill="#64748b" stroke="#fb923c" strokeWidth="1.8" /></g>
+        <path d="M36 32 L24 12 L48 24 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.4" />
+        <path d="M96 32 L108 12 L84 24 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.4" />
+        <rect x="34" y="28" width="64" height="62" rx="16" fill="url(#forgeSteel)" stroke="#fdba74" strokeWidth="2.2" />
+        <circle className="svg-boss-core" cx="66" cy="70" r="8" fill="#fb923c" stroke="#fef08a" strokeWidth="2" />
+        <rect x="46" y="44" width="14" height="6" rx="2" fill="#fde047" />
+        <rect x="72" y="44" width="14" height="6" rx="2" fill="#fde047" />
+        <path className="svg-boss-jaw" d="M48 56 H84" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (biome === 'frost') {
+    // Him-Yaksh — Frostwatch North Blizzard Wraith
+    return (
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="frostBody" cx="42%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#ecfeff" />
+            <stop offset="55%" stopColor="#06b6d4" />
+            <stop offset="100%" stopColor="#164e63" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="66" cy="110" rx="38" ry="7" fill="rgba(34,211,238,0.34)" />
+        <circle className="svg-boss-sonar" cx="66" cy="58" r="40" stroke="#67e8f9" strokeWidth="2" opacity="0.6" />
+        <path d="M44 30 L32 8 L50 22 L54 12 L58 26 Z" fill="#a5f3fc" stroke="#0891b2" strokeWidth="1.4" />
+        <path d="M88 30 L100 8 L82 22 L78 12 L74 26 Z" fill="#a5f3fc" stroke="#0891b2" strokeWidth="1.4" />
+        <path className="svg-wing-l" d="M36 58 L10 38 L22 72 Z" fill="#22d3ee" stroke="#ecfeff" strokeWidth="1.4" />
+        <path className="svg-wing-r" d="M96 58 L122 38 L110 72 Z" fill="#22d3ee" stroke="#ecfeff" strokeWidth="1.4" />
+        <ellipse cx="66" cy="58" rx="26" ry="30" fill="url(#frostBody)" stroke="#cffafe" strokeWidth="2.2" />
+        <circle className="svg-boss-core" cx="66" cy="39" r="5" fill="#fff" stroke="#0ea5e9" strokeWidth="1.8" />
+        <ellipse cx="55" cy="54" rx="5" ry="3.5" fill="#083344" />
+        <ellipse cx="77" cy="54" rx="5" ry="3.5" fill="#083344" />
+        <circle cx="55" cy="54" r="2" fill="#67e8f9" />
+        <circle cx="77" cy="54" r="2" fill="#67e8f9" />
+        <path className="svg-boss-jaw" d="M54 70 L60 79 L66 71 L72 79 L78 70" stroke="#ecfeff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
+
+  if (biome === 'city') {
+    // Senapati Kaelen — Kimble Siege Shadow Commander
+    return (
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="kaelenCape" x1="20" y1="50" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#dc2626" />
+            <stop offset="100%" stopColor="#450a0a" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="66" cy="110" rx="38" ry="7" fill="rgba(220,38,38,0.34)" />
+        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#f87171" strokeWidth="2" strokeDasharray="8 5" opacity="0.65" />
+        <path className="svg-cape" d="M36 52 L16 104 L116 104 L96 52 Z" fill="url(#kaelenCape)" stroke="#fca5a5" strokeWidth="1.4" />
+        <g className="svg-boss-claw-l"><path d="M18 32 L34 74" stroke="#e2e8f0" strokeWidth="4" strokeLinecap="round" /></g>
+        <g className="svg-boss-claw-r"><path d="M114 32 L98 74" stroke="#e2e8f0" strokeWidth="4" strokeLinecap="round" /></g>
+        <rect x="44" y="54" width="44" height="44" rx="10" fill="#1e293b" stroke="#fbbf24" strokeWidth="2" />
+        <path d="M46 28 L34 10 L56 24 M86 28 L98 10 L76 24" stroke="#fbbf24" strokeWidth="3.5" strokeLinecap="round" />
+        <circle cx="66" cy="39" r="18" fill="#0f172a" stroke="#f87171" strokeWidth="2" />
+        <path d="M52 38 L64 41 L54 44 Z M80 38 L68 41 L78 44 Z" fill="#ef4444" />
+        <circle className="svg-boss-core" cx="66" cy="70" r="5" fill="#fbbf24" />
+      </svg>
+    );
+  }
 
   if (biome === 'kraken' || (isPirate && biome === 'citadel')) {
     // Maha-Kraken — Colossal Abyssal Sea Kraken Creature (NOT a dragon)
@@ -692,6 +841,26 @@ export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', cla
 
 
 export function ArenaIconSvg({ kind = 'sword', size = 32, className = '' }) {
+  if (kind === 'eclipse-quest') {
+    return (
+      <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="22" fill="#311042" stroke="#f59e0b" strokeWidth="2.5" />
+        <circle cx="32" cy="32" r="14" fill="#090717" stroke="#f43f5e" strokeWidth="1.8" />
+        <path d="M16 48 L48 16" stroke="#fde047" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="32" cy="32" r="4.2" fill="#c084fc" />
+      </svg>
+    );
+  }
+  if (kind === 'atlas') {
+    return (
+      <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="10" y="14" width="44" height="36" rx="6" fill="#e7d4a8" stroke="#7c4a1a" strokeWidth="2.5" />
+        <path d="M18 40 C26 24, 38 42, 46 22" stroke="#b91c1c" strokeWidth="2.5" strokeDasharray="4 3" fill="none" />
+        <circle cx="18" cy="40" r="3" fill="#15803d" />
+        <circle cx="46" cy="22" r="3.4" fill="#b91c1c" />
+      </svg>
+    );
+  }
   if (kind === 'pirate-quest') {
     return (
       <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">

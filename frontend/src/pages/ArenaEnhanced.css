@@ -5052,3 +5052,591 @@
     gap: 8px;
   }
 }
+
+/* === Fantasy Worlds Parchment Atlas, Widescreen VS Cutscenes, Mega Summon & Eclipse Realms === */
+
+/* True Edge-to-Edge Wider Fullscreen Cutscenes (ALL types including Summon, Travel, Intro, Unlock, Finale) */
+.arena-video-overlay.is-fullscreen {
+  padding: 0 !important;
+}
+
+.arena-video-card.is-fullscreen-card,
+.arena-video-card.is-fullscreen-card:not(.type-summon) {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  background: linear-gradient(165deg, #060b16, #0d1527);
+  color: #f8fafc;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-stage {
+  flex: 1 1 auto !important;
+  min-height: 60dvh !important;
+  height: auto !important;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy {
+  padding: 16px max(32px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left)) !important;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy h2,
+.arena-video-card.is-fullscreen-card.type-summon .arena-video-copy h2 {
+  color: #ffffff;
+  font-size: clamp(20px, 2.5vw, 28px);
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy p,
+.arena-video-card.is-fullscreen-card.type-summon .arena-video-copy p {
+  color: #cbd5e1;
+  max-width: 920px;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy .eyebrow {
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.14);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+
+/* King VS Next Boss Matchup Plates in Pre-Fight Cutscene */
+.vs-matchup-plates {
+  position: absolute;
+  inset: auto 4% 16px;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.vs-fighter-banner {
+  padding: 8px 14px;
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+  animation: duelImpactSlam 0.45s cubic-bezier(0.16, 1.4, 0.35, 1) both;
+}
+
+.vs-fighter-banner.hero-side {
+  background: linear-gradient(90deg, rgba(22, 101, 52, 0.9), rgba(15, 23, 42, 0.85));
+  border-color: rgba(74, 222, 128, 0.65);
+  text-align: left;
+}
+
+.vs-fighter-banner.boss-side {
+  background: linear-gradient(270deg, rgba(153, 27, 27, 0.9), rgba(15, 23, 42, 0.85));
+  border-color: rgba(248, 113, 113, 0.65);
+  text-align: right;
+}
+
+.vs-fighter-banner small {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fde047;
+}
+
+.vs-fighter-banner b {
+  display: block;
+  font-size: clamp(13px, 1.8vw, 18px);
+  font-weight: 950;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vs-center-crest {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fde047, #ea580c 68%, #7c2d12);
+  border: 2.5px solid #fef9c3;
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.85);
+  animation: duelImpactSlam 0.5s 0.08s cubic-bezier(0.16, 1.5, 0.35, 1) both;
+}
+
+.vs-center-crest span {
+  font-size: 18px;
+  font-weight: 950;
+  font-style: italic;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+/* Mega Summon Aura Portal */
+.actor-summon-companion.mega-summon {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+.summon-mega-aura {
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  border: 3px dashed rgba(253, 224, 71, 0.78);
+  box-shadow: 0 0 38px rgba(251, 191, 36, 0.72), inset 0 0 24px rgba(56, 189, 248, 0.45);
+  animation: bossHaloSpin 4s linear infinite;
+}
+
+/* Parchment Fantasy Worlds Map Atlas Modal & Selector Strip (Matches Fantasy Worlds Reference) */
+.parchment-atlas-strip {
+  padding: 14px 16px;
+  border: 2px solid #967247;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #f5e6c3, #e4cb96 65%, #d6b67a);
+  color: #362210;
+  box-shadow: 0 12px 28px rgba(66, 40, 14, 0.14), inset 0 0 24px rgba(138, 92, 42, 0.16);
+}
+
+.parchment-atlas-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.parchment-atlas-head small {
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #7c4a1d;
+}
+
+.parchment-atlas-head h3 {
+  margin: 2px 0 0;
+  font: 700 20px var(--serif);
+  color: #2b1a0b;
+}
+
+.parchment-atlas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.atlas-wood-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 2px solid #4a2d15;
+  background: linear-gradient(180deg, #9a6e42, #6f4926);
+  color: #fef3c7;
+  font-size: 11px;
+  font-weight: 850;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 10px rgba(34, 19, 8, 0.25);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.atlas-wood-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.atlas-wood-btn.primary {
+  background: linear-gradient(180deg, #3f7d52, #265336);
+  border-color: #1a3a25;
+}
+
+.parchment-atlas-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.atlas-mini-card,
+.atlas-map-tile {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  border: 2px solid #593b21;
+  background: linear-gradient(165deg, #4b3d33, #332922);
+  color: #fef3c7;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.atlas-mini-card:hover:not(:disabled),
+.atlas-map-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #fbbf24;
+}
+
+.atlas-mini-card.selected,
+.atlas-map-tile.selected {
+  border-color: #facc15;
+  background: linear-gradient(165deg, #3e523a, #243828);
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.atlas-mini-card b,
+.atlas-map-tile strong {
+  font: 700 11.5px var(--serif);
+  color: #fde68a;
+  line-height: 1.2;
+}
+
+.atlas-mini-card small,
+.atlas-map-tile small {
+  font-size: 8.5px;
+  color: #e7dec8;
+  opacity: 0.9;
+  line-height: 1.2;
+}
+
+.atlas-mini-frame {
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid #2b1d12;
+  background: #1f1710;
+}
+
+.realm-mini-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 180 / 104;
+}
+
+/* Fullscreen Fantasy Atlas Modal Scroll */
+.fantasy-atlas-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1095;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(12, 18, 22, 0.78);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+  animation: safar-fade-in 0.22s ease both;
+}
+
+.fantasy-atlas-scroll {
+  position: relative;
+  width: min(920px, 100%);
+  padding: 24px 26px 22px;
+  border-radius: 16px;
+  border: 4px solid #6b4220;
+  background: radial-gradient(circle at 50% 45%, #f6e7c3, #dcc08a 75%, #c7a467);
+  color: #2b190a;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.62), inset 0 0 42px rgba(107, 66, 32, 0.26);
+}
+
+.atlas-close-seal {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2px solid #4a120d;
+  background: linear-gradient(180deg, #dc2626, #7f1d1d);
+  color: #fef3c7;
+  font-size: 20px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.atlas-scroll-header small {
+  display: block;
+  font: 700 13px var(--serif);
+  color: #5c3718;
+}
+
+.atlas-scroll-header h2 {
+  margin: 2px 0 14px;
+  font: 800 28px var(--serif);
+  color: #241407;
+}
+
+.atlas-carousel-frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.atlas-nav-arrow {
+  width: 38px;
+  height: 56px;
+  border-radius: 10px;
+  border: 2px solid #3d2817;
+  background: rgba(34, 24, 16, 0.85);
+  color: #fef3c7;
+  display: grid;
+  place-items: center;
+}
+
+.atlas-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.atlas-map-tile {
+  padding: 11px 10px;
+}
+
+.atlas-map-tile > span {
+  font-size: 9px;
+  color: #bbf7d0;
+  font-weight: 700;
+}
+
+.atlas-scroll-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Parchment Map Styling & Quest II Eclipse Realms + Stage Marquee */
+.parchment-world-map {
+  border: 2px solid #967247 !important;
+  background: radial-gradient(ellipse at 12% 100%, rgba(111, 148, 84, 0.2), transparent 40%),
+    radial-gradient(ellipse at 88% 8%, rgba(217, 119, 6, 0.16), transparent 42%),
+    linear-gradient(135deg, #f7ebd0, #ebd7ae 56%, #e1c794) !important;
+  color: #2b190a;
+}
+
+.parchment-world-map.quest-map-eclipse-war,
+.parchment-world-map.terrain-eclipse {
+  border-color: #7c3aed !important;
+  background: radial-gradient(ellipse at 12% 100%, rgba(217, 119, 6, 0.22), transparent 42%),
+    radial-gradient(ellipse at 90% 8%, rgba(168, 85, 247, 0.25), transparent 40%),
+    linear-gradient(135deg, #1b1429, #2a1d3d 54%, #3c1f2e) !important;
+  color: #f8fafc;
+}
+
+.parchment-world-map.quest-map-eclipse-war > header h2,
+.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy b {
+  color: #ffffff !important;
+}
+
+.parchment-world-map.quest-map-eclipse-war > header p,
+.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy em {
+  color: #e2e8f0 !important;
+}
+
+.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy small {
+  color: #fde047 !important;
+}
+
+.quest-campaign-card.active.quest-eclipse-war {
+  border-color: #9333ea;
+  background: linear-gradient(125deg, #1e1333, #361c4d 60%, #4c1d2e);
+  color: #fef3c7;
+  box-shadow: 0 12px 28px rgba(126, 34, 206, 0.28);
+}
+
+.quest-campaign-card.active.quest-eclipse-war .quest-card-emblem {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.quest-campaign-card.active.quest-eclipse-war .quest-card-copy small {
+  color: #facc15;
+}
+
+/* Mode Badges & Stage Marquee */
+.mode-style-tag {
+  display: inline-block;
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(49, 93, 69, 0.14);
+  color: #26593b;
+  margin-bottom: 4px;
+}
+
+.dark .mode-style-tag {
+  background: rgba(167, 243, 208, 0.14);
+  color: #a7f3d0;
+}
+
+.arena-mode-option.selected .mode-style-tag {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fde047;
+}
+
+.battle-stage-marquee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, rgba(217, 119, 6, 0.16), rgba(49, 93, 69, 0.18));
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+
+.battle-stage-marquee span {
+  color: #b45309;
+}
+
+.dark .battle-stage-marquee span {
+  color: #fde047;
+}
+
+.battle-stage-marquee b {
+  color: var(--green);
+}
+
+.dark .battle-stage-marquee b {
+  color: #a7f3d0;
+}
+
+/* Stage Biomes in Duel Stage & Monster Cards */
+.arena-duel-stage.biome-desert {
+  background: radial-gradient(ellipse at 50% 105%, rgba(251, 191, 36, 0.24), transparent 62%),
+    linear-gradient(125deg, #381e0a, #633410 52%, #291306);
+}
+
+.arena-duel-stage.biome-dwarf {
+  background: radial-gradient(ellipse at 50% 105%, rgba(249, 115, 22, 0.25), transparent 62%),
+    linear-gradient(125deg, #161820, #2c2f3b 52%, #3a1f16);
+}
+
+.arena-duel-stage.biome-frost {
+  background: radial-gradient(ellipse at 50% 105%, rgba(103, 232, 249, 0.24), transparent 62%),
+    linear-gradient(125deg, #0b2436, #143f5c 52%, #0a1f30);
+}
+
+.arena-duel-stage.biome-city {
+  background: radial-gradient(ellipse at 50% 105%, rgba(248, 113, 113, 0.24), transparent 62%),
+    linear-gradient(125deg, #1e121b, #3a1c28 52%, #190c14);
+}
+
+.arena-duel-stage.biome-eclipse {
+  background: radial-gradient(ellipse at 50% 105%, rgba(192, 132, 252, 0.3), transparent 62%),
+    linear-gradient(125deg, #0b071e, #241142 52%, #3b102d);
+}
+
+@media (max-width: 900px) {
+  .parchment-atlas-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .atlas-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .arena-video-card.is-fullscreen-card,
+  .arena-video-card.is-fullscreen-card:not(.type-summon) {
+    overflow-y: auto !important;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-stage {
+    flex: 0 0 auto !important;
+    min-height: clamp(220px, 44svh, 310px) !important;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .fantasy-atlas-overlay {
+    align-items: start;
+    padding: 8px;
+  }
+  .fantasy-atlas-scroll {
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    padding: 14px 12px;
+  }
+  .parchment-atlas-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atlas-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .atlas-carousel-frame {
+    grid-template-columns: 1fr;
+  }
+  .atlas-nav-arrow {
+    display: none;
+  }
+  .atlas-mini-card,
+  .atlas-map-tile {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .battle-stage-marquee {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .vs-matchup-plates {
+    inset: auto 8px 8px;
+    gap: 6px;
+  }
+  .vs-fighter-banner {
+    padding: 5px 8px;
+  }
+  .vs-center-crest {
+    width: 36px;
+    height: 36px;
+  }
+  .vs-center-crest span {
+    font-size: 12px;
+  }
+  .type-travel .actor-travel-party,
+  .type-travel .actor-travel-boss {
+    bottom: 58px;
+  }
+}
+
+@media screen and (max-height: 540px) and (max-width: 980px) {
+  .arena-video-card.is-fullscreen-card,
+  .arena-video-card.is-fullscreen-card:not(.type-summon) {
+    grid-template-columns: 1.35fr 1fr !important;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-stage {
+    min-height: 0 !important;
+    height: 100% !important;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-copy {
+    padding: 10px max(16px, env(safe-area-inset-right)) 12px 14px !important;
+  }
+  .fantasy-atlas-scroll {
+    max-height: calc(100dvh - 14px);
+    overflow-y: auto;
+    padding: 12px 14px;
+  }
+  .parchment-atlas-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .atlas-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .battle-stage-marquee {
+    margin-bottom: 5px;
+    padding: 4px 8px;
+    font-size: 8.5px;
+  }
+}
