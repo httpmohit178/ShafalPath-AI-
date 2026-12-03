@@ -14,13 +14,13 @@ const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
 const model = process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL;
 const fallbackModel = process.env.GROQ_FALLBACK_MODEL || DEFAULT_GROQ_MODEL;
 const codeRunnerUrl = process.env.CODE_RUNNER_URL || 'https://api.onlinecompiler.io/api/v2/piston/execute';
-const generate = async (prompt, json = false) => {
+const generate = async (prompt, json = false, temperature = 0.4) => {
   if (!process.env.GROQ_API_KEY) throw new Error('Groq is not configured. Add GROQ_API_KEY to backend/.env.');
   const requestModel = async (modelId) => {
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: prompt }], temperature: 0.4, ...(json ? { response_format: { type: 'json_object' } } : {}) })
+      body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: prompt }], temperature, ...(json ? { response_format: { type: 'json_object' } } : {}) })
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -277,6 +277,35 @@ router.post('/dsa-recommend', auth, async (req, res) => {
     const company = req.body.company || 'General interview practice';
     const text = await generate(`Recommend exactly 2 real LeetCode problems per topic for ${topics.join(', ')}. Target company interview style: ${company}. Use commonly reported interview patterns for this company, but do not claim the company authored or endorsed these questions. Return JSON {"problems":[{"title":"exact LeetCode title","topic":"...","company":"${company}","difficulty":"Easy|Medium|Hard","summary":"pattern and learning objective","description":"A concise problem statement with the goal and key constraint, without copying the full LeetCode prompt","leetcodeUrl":"direct problem URL"}]}.` , true);
     res.json(parseJson(text).problems || []);
+  } catch (err) { respondError(res, err); }
+});
+
+router.post('/arena-questions', auth, async (req, res) => {
+  try {
+    const count = Math.max(3, Math.min(8, Number(req.body.count) || 5));
+    const mode = String(req.body.mode || 'Classic Quest').slice(0, 50);
+    const category = String(req.body.category || 'technology').slice(0, 50);
+    const guardian = String(req.body.guardian || 'the guardian').slice(0, 80);
+    const previousQuestions = (Array.isArray(req.body.previousQuestions) ? req.body.previousQuestions : [])
+      .filter((question) => typeof question === 'string').map((question) => question.slice(0, 350)).slice(-80);
+    const user = await User.findById(req.user.id).select('targetRole degree');
+    const role = String(user?.targetRole || req.body.targetRole || 'open learning').slice(0, 100);
+    const degree = String(user?.degree || req.body.degree || 'not specified').slice(0, 100);
+    const prompt = `You are Aria, an expert assessment writer. Create exactly ${count} NEW multiple-choice learning questions for Skill Up Arena. Learner target role: ${role}. Degree/program: ${degree}. Subject category: ${category}. Quest mode: ${mode}. Current story guardian: ${guardian}. Calibrate the questions to this learner's degree level and practical career path. Mix concepts, small scenarios, and applied reasoning. Every question must have exactly 4 concise distinct options and exactly one defensible correct answer. Use plain text, no trick wording, no ambiguous facts, no duplicates within this batch, and no answers that depend on facts not supplied. Make this batch different in concept and wording from all previously used questions below. Return JSON only in this shape: {"questions":[{"question":"...","options":["...","...","...","..."],"answerIndex":0,"explanation":"One short teaching explanation."}]}. Previously used questions to avoid: ${JSON.stringify(previousQuestions)}. Do not include markdown, introductory text, or additional fields.`;
+    const result = parseJson(await generate(prompt, true, 0.85));
+    const used = [...previousQuestions];
+    const questions = [];
+    for (const item of (Array.isArray(result.questions) ? result.questions : [])) {
+      const question = typeof item?.question === 'string' ? item.question.trim().slice(0, 350) : '';
+      const options = Array.isArray(item?.options) ? item.options.filter((option) => typeof option === 'string').map((option) => option.trim().slice(0, 180)) : [];
+      const answerIndex = Number(item?.answerIndex);
+      if (!question || options.length !== 4 || new Set(options.map((option) => option.toLowerCase())).size !== 4 || !Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex > 3 || repeatsQuestion(question, used)) continue;
+      questions.push({ q: question, options, answer: answerIndex, explanation: String(item.explanation || '').slice(0, 500) });
+      used.push(question);
+      if (questions.length === count) break;
+    }
+    if (questions.length < count) throw new Error(`Groq returned only ${questions.length} distinct valid questions. Please generate this quest again.`);
+    res.json({ questions, source: 'groq', model: process.env.GROQ_MODEL || DEFAULT_GROQ_MODEL, track: { role, degree, category }, generatedAt: new Date().toISOString() });
   } catch (err) { respondError(res, err); }
 });
 
