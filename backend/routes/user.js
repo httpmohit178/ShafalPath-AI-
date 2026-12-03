@@ -409,7 +409,7 @@ const getArenaLeaderboard = async (scope, user, sortBy = 'total') => {
 router.post('/skill-arena/record', auth, async (req, res) => {
   try {
     const score = Number(req.body.score);
-    const modes = ['classic', 'blitz', 'boss', 'daily', 'treasure', 'survival'];
+    const modes = ['classic', 'blitz', 'boss', 'daily', 'treasure', 'survival', 'arcade', 'scenarios', 'speed', 'gauntlet', 'rivalry', 'endless'];
     const categories = ['technology', 'business', 'science', 'humanities', 'design', 'engineering'];
     if (!Number.isInteger(score) || score < 0 || score > 100000 || typeof req.body.won !== 'boolean' || !modes.includes(req.body.mode) || !categories.includes(req.body.category)) return res.status(400).json({ error: 'Skill Up Arena result is invalid.' });
     const user = req.user;

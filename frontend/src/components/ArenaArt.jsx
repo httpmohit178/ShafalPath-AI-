@@ -75,6 +75,113 @@ export function KingHeroSvg({ className = '', size = 76 }) {
   );
 }
 
+export function PlayableHeroSvg({ heroId = 'king', className = '', size = 76 }) {
+  if (heroId === 'mage') {
+    // Aria · Astral Sage (Indigo Celestial Cloak, Crescent Diadem & Floating Star-Crystal Staff)
+    return (
+      <svg className={`arena-svg arena-hero-svg hero-mage ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="mageCloak" x1="25" y1="45" x2="88" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#6366f1" />
+            <stop offset="55%" stopColor="#312e81" />
+            <stop offset="100%" stopColor="#0f172a" />
+          </linearGradient>
+          <radialGradient id="mageCrystal" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#ecfeff" />
+            <stop offset="55%" stopColor="#22d3ee" />
+            <stop offset="100%" stopColor="#0284c7" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="60" cy="109" rx="34" ry="7" fill="rgba(56,189,248,0.28)" />
+        <path className="svg-cape" d="M36 52 C14 70, 14 98, 26 108 L64 104 L52 52 Z" fill="#4338ca" opacity="0.88" />
+        <path d="M39 54 C42 46, 78 46, 81 54 L88 104 C70 109, 50 109, 32 104 Z" fill="url(#mageCloak)" stroke="#67e8f9" strokeWidth="1.8" />
+        <path d="M46 62 L60 77 L74 62" stroke="#fde047" strokeWidth="2.6" fill="none" />
+        <polygon points="60,76 66,85 60,94 54,85" fill="url(#mageCrystal)" stroke="#fef08a" strokeWidth="1.2" />
+        {/* Hood & Luminous Face */}
+        <path d="M38 36 C38 14, 82 14, 82 36 L78 52 L42 52 Z" fill="#1e1b4b" stroke="#818cf8" strokeWidth="1.8" />
+        <circle cx="60" cy="39" r="14" fill="#ffe0c4" />
+        <path d="M49 34 Q55 31 59 35 M61 35 Q65 31 71 34" stroke="#1e1b4b" strokeWidth="1.4" />
+        <circle cx="54" cy="39" r="2.3" fill="#22d3ee" />
+        <circle cx="66" cy="39" r="2.3" fill="#22d3ee" />
+        {/* Crescent Star Circlet */}
+        <path d="M51 24 Q60 15 69 24 Q60 21 51 24 Z" fill="#fde047" />
+        {/* Arcane Staff */}
+        <g className="svg-weapon">
+          <rect x="93" y="34" width="4.5" height="62" rx="2" fill="#94a3b8" stroke="#fde047" strokeWidth="1" />
+          <circle className="svg-boss-halo" cx="95.2" cy="24" r="12" stroke="#67e8f9" strokeWidth="1.6" strokeDasharray="4 4" />
+          <polygon points="95.2,11 104,24 95.2,37 86.5,24" fill="url(#mageCrystal)" stroke="#ffffff" strokeWidth="1.3" />
+        </g>
+      </svg>
+    );
+  }
+  if (heroId === 'assassin') {
+    // Rudra · Crimson Striker (Shadow Cowl, Flowing Red Scarf & Dual Shadow Katanas)
+    return (
+      <svg className={`arena-svg arena-hero-svg hero-assassin ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="sinArmor" x1="32" y1="48" x2="88" y2="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="55%" stopColor="#0f172a" />
+            <stop offset="100%" stopColor="#020617" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="60" cy="109" rx="34" ry="7" fill="rgba(220,38,38,0.28)" />
+        {/* Billowing Crimson Scarf */}
+        <path className="svg-cape" d="M40 50 C14 54, 6 76, 16 94 C28 84, 38 72, 48 66 Z" fill="#dc2626" stroke="#fca5a5" strokeWidth="1.2" />
+        {/* Dual Curved Blades */}
+        <g className="svg-boss-claw-l">
+          <path d="M18 30 C12 52, 22 70, 38 76 L41 70 C28 63, 21 48, 24 32 Z" fill="#e2e8f0" stroke="#f87171" strokeWidth="1.4" />
+        </g>
+        <g className="svg-weapon">
+          <path d="M102 22 C110 46, 98 68, 82 76 L79 70 C92 63, 99 45, 95 24 Z" fill="#ffffff" stroke="#ef4444" strokeWidth="1.4" />
+        </g>
+        {/* Stealth Armor Torso */}
+        <path d="M40 54 L80 54 L84 102 L36 102 Z" fill="url(#sinArmor)" stroke="#ef4444" strokeWidth="1.8" />
+        <path d="M42 62 L78 86 M78 62 L42 86" stroke="#fbbf24" strokeWidth="2.4" opacity="0.85" />
+        <rect x="38" y="84" width="44" height="5" rx="2" fill="#dc2626" />
+        {/* Ninja Cowl & Golden Oni Brow-Band */}
+        <circle cx="60" cy="38" r="17" fill="#0f172a" stroke="#ef4444" strokeWidth="1.6" />
+        <path d="M43 32 H77 L74 26 H46 Z" fill="#fbbf24" />
+        <path d="M48 39 L57 42 L49 44 Z M72 39 L63 42 L71 44 Z" fill="#fde047" />
+        <path d="M44 45 L76 45 L73 56 L47 56 Z" fill="#b91c1c" />
+      </svg>
+    );
+  }
+  if (heroId === 'guardian') {
+    // Kavach · Iron Sentinel (Heavy Gold-Steel Bastion Plate, Runic Tower Shield & Sun-Halberd)
+    return (
+      <svg className={`arena-svg arena-hero-svg hero-guardian ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="palSteel" x1="30" y1="30" x2="90" y2="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="50%" stopColor="#d97706" />
+            <stop offset="100%" stopColor="#451a03" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="60" cy="109" rx="36" ry="7" fill="rgba(250,204,21,0.28)" />
+        {/* Royal Cobalt Plume Helmet */}
+        <path className="svg-cape" d="M56 14 C36 6, 26 22, 34 36 L58 26 Z" fill="#2563eb" stroke="#93c5fd" strokeWidth="1.2" />
+        {/* Bastion Pauldrons & Plate */}
+        <path d="M34 52 L18 62 L28 84 L44 76 Z" fill="#334155" stroke="#fbbf24" strokeWidth="1.8" />
+        <path d="M86 52 L102 62 L92 84 L76 76 Z" fill="#334155" stroke="#fbbf24" strokeWidth="1.8" />
+        <path d="M38 54 C42 46, 78 46, 82 54 L86 102 L34 102 Z" fill="url(#palSteel)" stroke="#fef08a" strokeWidth="2" />
+        {/* Helmet Visor */}
+        <path d="M44 30 C44 16, 76 16, 76 30 L74 52 L46 52 Z" fill="#1e293b" stroke="#fbbf24" strokeWidth="2" />
+        <rect x="50" y="34" width="20" height="5" rx="2" fill="#38bdf8" />
+        {/* Runic Tower Shield */}
+        <path className="svg-boss-claw-l" d="M14 54 L36 48 L36 86 C36 98, 25 106, 25 106 C25 106, 14 98, 14 86 Z" fill="#1d4ed8" stroke="#fde047" strokeWidth="2.2" />
+        <circle cx="25" cy="73" r="5" fill="#fde047" />
+        {/* Golden Halberd */}
+        <g className="svg-weapon">
+          <rect x="94" y="20" width="4.5" height="78" rx="2" fill="#78350f" />
+          <path d="M96 10 L108 26 L96 42 Z" fill="#e0f2fe" stroke="#fbbf24" strokeWidth="1.6" />
+        </g>
+      </svg>
+    );
+  }
+  return <KingHeroSvg className={className} size={size} />;
+}
+
 export function QueenSvg({ className = '', size = 76 }) {
   return (
     <svg className={`arena-svg arena-queen-svg ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">

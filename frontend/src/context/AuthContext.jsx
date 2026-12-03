@@ -139,7 +139,38 @@ API.interceptors.response.use((r) => r, (error) => {
     try { const stored = JSON.parse(localStorage.getItem(key) || '[]'); board = Array.isArray(stored) ? stored : []; } catch { board = []; }
     const method = String(error.config?.method || 'get').toLowerCase();
     const id = String(local?._id || local?.id || 'demo-user');
-    const trackKey = `${String(local?.targetRole || 'Open learning').trim().toLowerCase()}|${String(local?.degree || 'Other').trim().toLowerCase()}`;
+    const roleLabel = local?.targetRole || 'Software Engineer';
+    const degreeLabel = local?.degree || 'B.Tech CS';
+    const trackKey = `${String(roleLabel).trim().toLowerCase()}|${String(degreeLabel).trim().toLowerCase()}`;
+    const seedChampions = [
+      { id: 'champ-aarav', name: 'Aarav Verma', targetRole: roleLabel, degree: degreeLabel, avatar: '⚔️', xp: 640, bestScore: 980, totalScore: 2450, wins: 6, attempts: 7, winStreak: 3, bestWinStreak: 4, trackKey },
+      { id: 'champ-ananya', name: 'Ananya Nair', targetRole: 'Product Manager', degree: 'MBA', avatar: '👑', xp: 520, bestScore: 860, totalScore: 1920, wins: 5, attempts: 6, winStreak: 2, bestWinStreak: 3, trackKey: 'product manager|mba' },
+      { id: 'champ-kabir', name: 'Kabir Malhotra', targetRole: roleLabel, degree: degreeLabel, avatar: '🦅', xp: 410, bestScore: 710, totalScore: 1380, wins: 4, attempts: 5, winStreak: 2, bestWinStreak: 2, trackKey },
+      { id: 'champ-meera', name: 'Meera Joshi', targetRole: 'Data Scientist', degree: 'M.Sc Data Science', avatar: '🌊', xp: 340, bestScore: 540, totalScore: 890, wins: 3, attempts: 4, winStreak: 1, bestWinStreak: 2, trackKey: 'data scientist|m.sc data science' },
+    ];
+    seedChampions.forEach((champ) => {
+      if (!board.some((entry) => entry.id === champ.id)) board.push(champ);
+    });
+    const prevSelf = board.find((entry) => entry.id === id);
+    if (!prevSelf && local) {
+      const selfStats = local.skillArena || {};
+      board.push({
+        id,
+        name: local.name || 'You',
+        targetRole: roleLabel,
+        degree: degreeLabel,
+        avatar: local.avatar || '🌱',
+        xp: local.xp || 40,
+        bestScore: Number(selfStats.bestScore) || 0,
+        totalScore: Math.max(Number(selfStats.totalScore) || 0, Number(selfStats.bestScore) || 0),
+        wins: Number(selfStats.wins) || 0,
+        attempts: Number(selfStats.attempts) || 0,
+        winStreak: Number(selfStats.winStreak) || 0,
+        bestWinStreak: Number(selfStats.bestWinStreak) || 0,
+        trackKey,
+      });
+    }
+    localStorage.setItem(key, JSON.stringify(board));
     const sortBy = url.includes('sortBy=best') || body.sortBy === 'best' ? 'best' : 'total';
     let nextUser = local;
     let xpAwarded = 0;

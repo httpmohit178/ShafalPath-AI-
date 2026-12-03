@@ -283,7 +283,7 @@ router.post('/dsa-recommend', auth, async (req, res) => {
 
 router.post('/arena-questions', auth, async (req, res) => {
   try {
-    const count = Math.max(3, Math.min(8, Number(req.body.count) || 5));
+    const count = Math.max(3, Math.min(12, Number(req.body.count) || 5));
     const mode = String(req.body.mode || 'Arcade Ladder').slice(0, 60);
     const modeId = String(req.body.modeId || 'arcade').slice(0, 40);
     const questionStyle = String(req.body.questionStyle || '').slice(0, 220);

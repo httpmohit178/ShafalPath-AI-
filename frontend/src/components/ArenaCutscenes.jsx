@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { Compass, FastForward, Pause, Play, RotateCcw, Sparkles, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
-import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, QueenSvg, RealmRelicSvg } from './ArenaArt';
+import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from './ArenaArt';
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
 
 const isCompactDevice = () => typeof window !== 'undefined' && (window.innerWidth <= 980 || window.matchMedia?.('(pointer: coarse)')?.matches);
 
+const easeOutCubic = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+const easeInOutSine = (x) => -(Math.cos(Math.PI * Math.max(0, Math.min(1, x))) - 1) / 2;
+
 const DURATION_MS = {
-  overview: 9600,
-  intro: 8400,
-  travel: 3900,
-  rescue: 7400,
-  summon: 3600,
-  unlock: 4400,
+  overview: 13500,
+  intro: 12000,
+  travel: 6400,
+  rescue: 11500,
+  summon: 5800,
+  unlock: 6800,
 };
 
 const COMPANION_THEMES = {
@@ -861,78 +864,86 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     }
   }
 
-  // Travel wind rush + hero blade confrontation slash + dust trail + dramatic clash impact
+  // Travel graceful wind ribbons + weighted stride dust + mid-stage weapon clash
   if (type === 'travel') {
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-    ctx.lineWidth = 1.6;
-    for (let wLine = 0; wLine < 12; wLine += 1) {
-      const wy = h * (0.14 + wLine * 0.068);
-      const wx = ((t * 680 + wLine * 115) % (w + 160)) - 160;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1.4;
+    for (let wLine = 0; wLine < 8; wLine += 1) {
+      const wy = h * (0.16 + wLine * 0.085);
+      const wx = ((t * 210 + wLine * 145) % (w + 180)) - 180;
       ctx.beginPath();
       ctx.moveTo(wx, wy);
-      ctx.lineTo(wx + 115, wy);
+      ctx.lineTo(wx + 95, wy);
       ctx.stroke();
     }
-    // Dust kick puffs trailing behind advancing King & spirit companion
-    const partyX = w * (0.09 + progress * 0.44);
+    // Volumetric ground dust & mist drifting behind advancing Hero & Spirit Ally
+    const strideT = easeInOutSine(Math.min(1, progress / 0.58));
+    const partyX = w * (0.09 + strideT * 0.34);
     for (let d = 0; d < 6; d += 1) {
-      const puffX = partyX - d * 18 - (t * 60) % 18;
-      const puffY = h * 0.84 - (d % 2) * 5;
-      ctx.fillStyle = `rgba(240, 224, 185, ${(0.32 - d * 0.045).toFixed(2)})`;
+      const puffX = partyX - d * 20 - ((t * 32) % 20);
+      const puffY = h * 0.85 - (d % 2) * 5;
+      ctx.fillStyle = `rgba(240, 224, 185, ${(0.28 - d * 0.04).toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(puffX, puffY, 7 + d * 2.2, 0, Math.PI * 2);
+      ctx.arc(puffX, puffY, 7 + d * 2.4, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (progress > 0.66) {
-      const slashT = (progress - 0.66) / 0.34;
-      const hitX = w * 0.68;
-      const hitY = h * 0.56;
-      if (slashT < 0.22) {
-        ctx.fillStyle = `rgba(255, 248, 220, ${((0.22 - slashT) * 1.8).toFixed(2)})`;
+    if (progress > 0.7) {
+      const slashT = (progress - 0.7) / 0.3;
+      const hitX = w * 0.56;
+      const hitY = h * 0.58;
+      if (slashT < 0.18) {
+        ctx.fillStyle = `rgba(255, 248, 220, ${((0.18 - slashT) * 1.4).toFixed(2)})`;
         ctx.fillRect(0, 0, w, h);
       }
-      // Radiating anime impact speedlines
+      // Radiating impact energy arcs & clash sparks
       ctx.save();
-      ctx.strokeStyle = `rgba(254, 240, 138, ${(0.8 * (1 - slashT * 0.65)).toFixed(2)})`;
-      for (let ray = 0; ray < 18; ray += 1) {
-        const ang = (ray / 18) * Math.PI * 2 + slashT * 0.4;
-        ctx.lineWidth = ray % 2 === 0 ? 2.6 : 1.4;
+      ctx.strokeStyle = `rgba(254, 240, 138, ${(0.78 * (1 - slashT * 0.6)).toFixed(2)})`;
+      for (let ray = 0; ray < 14; ray += 1) {
+        const ang = (ray / 14) * Math.PI * 2 + slashT * 0.25;
+        ctx.lineWidth = ray % 2 === 0 ? 2.4 : 1.3;
         ctx.beginPath();
-        ctx.moveTo(hitX + Math.cos(ang) * (24 + slashT * 26), hitY + Math.sin(ang) * (24 + slashT * 26));
-        ctx.lineTo(hitX + Math.cos(ang) * (74 + slashT * 115), hitY + Math.sin(ang) * (74 + slashT * 115));
+        ctx.moveTo(hitX + Math.cos(ang) * (22 + slashT * 24), hitY + Math.sin(ang) * (22 + slashT * 24));
+        ctx.lineTo(hitX + Math.cos(ang) * (66 + slashT * 104), hitY + Math.sin(ang) * (66 + slashT * 104));
         ctx.stroke();
       }
       ctx.restore();
-      // Expanding shockwave rings
-      ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - slashT).toFixed(2)})`;
-      ctx.lineWidth = 5.5 * (1 - slashT * 0.45);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - slashT * 0.9).toFixed(2)})`;
+      ctx.lineWidth = 5 * (1 - slashT * 0.45);
       ctx.beginPath();
-      ctx.arc(hitX, hitY, 18 + slashT * 118, 0, Math.PI * 2);
+      ctx.arc(hitX, hitY, 16 + slashT * 112, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Dramatic Cross-Slash X Flash
-      const span = 64 * Math.min(1, slashT * 2.6);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 5 * (1 - slashT * 0.4);
+      // Ground shock ring under collision point
+      ctx.strokeStyle = `rgba(251, 191, 36, ${(0.55 * (1 - slashT)).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(hitX - span, hitY - span * 0.72);
-      ctx.lineTo(hitX + span, hitY + span * 0.72);
-      ctx.moveTo(hitX + span, hitY - span * 0.72);
-      ctx.lineTo(hitX - span, hitY + span * 0.72);
+      ctx.ellipse(hitX, h * 0.85, 26 + slashT * 124, 12, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Dramatic Crescent Blade Clash
+      const span = 58 * easeOutCubic(Math.min(1, slashT * 2.2));
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4.6 * (1 - slashT * 0.35);
+      ctx.beginPath();
+      ctx.moveTo(hitX - span, hitY + span * 0.58);
+      ctx.quadraticCurveTo(hitX, hitY - span * 0.45, hitX + span, hitY - span * 0.72);
+      ctx.moveTo(hitX - span * 0.85, hitY - span * 0.65);
+      ctx.quadraticCurveTo(hitX, hitY + span * 0.45, hitX + span * 0.9, hitY + span * 0.65);
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  // Ground energy pedestals under fighting characters during scenes
-  if (type === 'intro' || type === 'travel' || type === 'rescue') {
+  // Ground energy pedestals & drifting atmospheric fog during scenes
+  if (type === 'intro' || type === 'travel' || type === 'rescue' || type === 'overview') {
     ctx.save();
-    const gGrad = ctx.createLinearGradient(0, h * 0.82, 0, h);
+    const gGrad = ctx.createLinearGradient(0, h * 0.78, 0, h);
     gGrad.addColorStop(0, 'rgba(10, 18, 28, 0)');
-    gGrad.addColorStop(1, 'rgba(6, 12, 22, 0.55)');
+    gGrad.addColorStop(0.55, 'rgba(226, 232, 240, 0.08)');
+    gGrad.addColorStop(1, 'rgba(6, 12, 22, 0.62)');
     ctx.fillStyle = gGrad;
-    ctx.fillRect(0, h * 0.82, w, h * 0.18);
+    ctx.fillRect(0, h * 0.78, w, h * 0.22);
     ctx.restore();
   }
 
@@ -1811,6 +1822,7 @@ export default function ArenaVideoCutscene({
   realmTerrain = 'river',
   relicKind = 'royal-queen',
   finalBossBiome = 'citadel',
+  heroId = 'king',
   guardian,
   companion = null,
   impactLabel = '',
@@ -2165,7 +2177,7 @@ export default function ArenaVideoCutscene({
             width={1120}
             height={380}
             className="arena-video-canvas"
-            style={{ transform: `scale(${(1 + progress * 0.065).toFixed(3)})` }}
+            style={{ transform: `scale(${(1 + easeInOutSine(progress) * 0.08).toFixed(3)})` }}
           />
 
           {/* Cinematic letterbox bars & vignette */}
@@ -2211,7 +2223,7 @@ export default function ArenaVideoCutscene({
                 ) : progress < 0.68 ? (
                   <>
                     <div className="actor-king focused" style={{ left: '10%' }}>
-                      <KingHeroSvg size={94} />
+                      <PlayableHeroSvg heroId={heroId} size={94} />
                     </div>
                     <div className="actor-companions-row" style={{ left: '28%' }}>
                       <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
@@ -2229,7 +2241,7 @@ export default function ArenaVideoCutscene({
                       <ArenaIconSvg kind="sun-crown" size={86} />
                     </div>
                     <div className="actor-companions-row" style={{ left: '50%', transform: 'translateX(-50%)' }}>
-                      <KingHeroSvg size={72} />
+                      <PlayableHeroSvg heroId={heroId} size={72} />
                       <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
                       <CompanionSvg id="garuda" size={44} className="cutscene-bounce-2" />
                       <CompanionSvg id="phoenix" size={44} className="cutscene-bounce-3" />
@@ -2240,11 +2252,14 @@ export default function ArenaVideoCutscene({
               </div>
             )}
 
-            {type === 'intro' && (
-              <>
-                <div className={`actor-king ${progress > 0.4 ? 'focused' : ''}`} style={{ left: `${6 + Math.min(progress, 0.85) * 20}%` }}>
-                  <KingHeroSvg size={94} />
-                </div>
+            {type === 'intro' && (() => {
+              const stepT = easeInOutSine(Math.min(progress, 0.88) / 0.88);
+              const walkY = progress < 0.85 ? Math.abs(Math.sin(progress * 26)) * 5 : 0;
+              return (
+                <>
+                  <div className={`actor-king ${progress > 0.4 ? 'focused' : ''}`} style={{ left: `${6 + stepT * 20}%`, transform: `translateY(${-walkY}px)` }}>
+                    <PlayableHeroSvg heroId={heroId} size={94} />
+                  </div>
                 {progress >= 0.42 && (
                   <div className="actor-companions-row">
                     <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
@@ -2265,25 +2280,43 @@ export default function ArenaVideoCutscene({
                 <div className={`actor-boss-swoop ${progress >= 0.14 && progress < 0.44 ? 'roaring' : ''}`} style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
                   <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} questId={questId} size={108} />
                 </div>
-              </>
-            )}
+                </>
+              );
+            })()}
 
-            {type === 'travel' && (
-              <>
-                <div className={`actor-travel-party ${progress > 0.56 ? 'clashing' : ''}`} style={{ left: `${8 + Math.min(progress, 0.75) * 32}%` }}>
-                  <KingHeroSvg size={108} />
-                  <CompanionSvg id={biome === 'ocean' || biome === 'cave-water' || biome === 'frost' ? 'dolphin' : biome === 'cave' ? 'garuda' : biome === 'island' || biome === 'desert' ? 'phoenix' : biome === 'citadel' || biome === 'eclipse' ? 'leviathan' : 'wolf'} size={62} className="cutscene-bounce-2" />
-                </div>
-                <div className={`actor-travel-boss ${progress > 0.56 ? 'clashing' : ''}`} style={{ right: `${8 + Math.min(progress, 0.75) * 14}%` }}>
-                  <BossMonsterSvg biome={biome} questId={questId} size={114} />
-                </div>
-              </>
-            )}
+            {type === 'travel' && (() => {
+              const approachT = easeInOutSine(Math.min(1, progress / 0.56));
+              const clashBurst = progress >= 0.7 ? Math.sin(Math.min(1, (progress - 0.7) / 0.3) * Math.PI) : 0;
+              const strideY = progress < 0.56 ? Math.abs(Math.sin(progress * 20)) * 7 : clashBurst * 10;
+              return (
+                <>
+                  <div
+                    className={`actor-travel-party ${progress > 0.68 ? 'clashing' : ''}`}
+                    style={{
+                      left: `${8 + approachT * 26 + clashBurst * 6}%`,
+                      transform: `translateY(${-strideY}px) rotate(${progress < 0.56 ? 3 : clashBurst * 7}deg)`,
+                    }}
+                  >
+                    <PlayableHeroSvg heroId={heroId} size={108} />
+                    <CompanionSvg id={biome === 'ocean' || biome === 'cave-water' || biome === 'frost' ? 'dolphin' : biome === 'cave' ? 'garuda' : biome === 'island' || biome === 'desert' ? 'phoenix' : biome === 'citadel' || biome === 'eclipse' ? 'leviathan' : 'wolf'} size={62} className="cutscene-bounce-2" />
+                  </div>
+                  <div
+                    className={`actor-travel-boss ${progress > 0.68 ? 'clashing' : ''}`}
+                    style={{
+                      right: `${8 + approachT * 11 + clashBurst * 5}%`,
+                      transform: `translateY(${-clashBurst * 6}px) rotate(${clashBurst * -6}deg)`,
+                    }}
+                  >
+                    <BossMonsterSvg biome={biome} questId={questId} size={114} />
+                  </div>
+                </>
+              );
+            })()}
 
             {type === 'summon' && (
               <>
                 <div className="actor-summon-king">
-                  <KingHeroSvg size={112} />
+                  <PlayableHeroSvg heroId={heroId} size={112} />
                 </div>
                 <div
                   className={`actor-summon-companion mega-summon ${progress >= 0.28 && progress < 0.72 ? 'charging' : ''}`}
@@ -2306,7 +2339,7 @@ export default function ArenaVideoCutscene({
             {type === 'unlock' && (
               <div className="actor-unlock-showcase">
                 <div className="unlock-hero-corner">
-                  <KingHeroSvg size={76} />
+                  <PlayableHeroSvg heroId={heroId} size={76} />
                 </div>
                 <div className={`actor-unlock-creature ${progress >= 0.42 ? 'revealed' : 'summoning'}`}>
                   <span className="unlock-portal-halo" />
@@ -2323,7 +2356,7 @@ export default function ArenaVideoCutscene({
             {type === 'rescue' && (
               <>
                 <div className={`actor-rescue-king ${progress > 0.32 ? 'wedding-ready' : ''}`} style={{ left: `${progress > 0.32 ? 33 : 10 + Math.min(progress * 1.4, 1) * 20}%` }}>
-                  <KingHeroSvg size={94} />
+                  <PlayableHeroSvg heroId={heroId} size={94} />
                 </div>
                 {progress > 0.34 && (
                   <div className="wedding-varmala-emblem" aria-hidden="true">

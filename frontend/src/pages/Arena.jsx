@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { API, useAuth } from '../context/AuthContext';
 import { BadgeCheck, BookOpen, ChevronLeft, ChevronRight, Compass, Film, Flame, Heart, Loader2, LockKeyhole, MapPin, Medal, RefreshCw, RotateCcw, Shield, Shuffle, Skull, Sparkles, Swords, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
-import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, QueenSvg, RealmRelicSvg } from '../components/ArenaArt';
+import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from '../components/ArenaArt';
 import ArenaVideoCutscene, { ArenaDuelCanvas, ArenaMapCanvas, RealmMiniMap } from '../components/ArenaCutscenes';
 import './Arena.css';
 import './ArenaJungle.css';
@@ -591,6 +591,12 @@ const COMPANIONS = [
   { id: 'vajra', name: 'Vajra', role: 'Volt Sabre-Tiger', effect: '-30 HP + Shatter Boss Armor!', unlockOrder: 4 },
   { id: 'leviathan', name: 'Himadri', role: 'Glacial Sea-Drake', effect: '+1 ❤️ · Shatter Armor + 150 pts', unlockOrder: 5 },
 ];
+const PLAYABLE_HEROES = [
+  { id: 'king', name: 'Arav', role: 'Sovereign Blade', icon: '⚔️', abilityName: 'Royal Decree Strike', abilityDesc: '30 DMG · -1 Boss Armor · +10s' },
+  { id: 'mage', name: 'Aria', role: 'Astral Sage', icon: '🔮', abilityName: 'Chrono-Nova Pulse', abilityDesc: 'Remove 2 options · +12s · 20 DMG' },
+  { id: 'assassin', name: 'Rudra', role: 'Crimson Striker', icon: '🗡️', abilityName: 'Shadow Twin-Slash', abilityDesc: '2× Fury · +15 Blade DMG · 25 DMG' },
+  { id: 'guardian', name: 'Kavach', role: 'Iron Sentinel', icon: '🛡️', abilityName: 'Immortal Bulwark', abilityDesc: '+1 ❤️ Heart · Aegis Shield · 15 DMG' },
+];
 const readArenaBadges = () => { try { const badges = JSON.parse(localStorage.getItem('safalpath-arena-badges') || '[]'); return Array.isArray(badges) ? badges : []; } catch { return []; } };
 const readUsedCompanions = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(data) ? data : []; } catch { return []; } };
 const readUnlockedCompanions = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '["wolf"]'); return Array.isArray(data) && data.length ? data : ['wolf']; } catch { return ['wolf']; } };
@@ -656,7 +662,17 @@ export default function Arena() {
   const questMeta = QUEST_CAMPAIGNS[activeQuest] || QUEST_CAMPAIGNS['queen-rescue'];
   const activeRoute = activeMapMeta.route;
   const activeWeather = activeMapMeta.weather || 'spring';
-  const heroDisplayName = `${activeMapMeta.heroTitle || 'KING'} ${user?.name?.split(' ')[0]?.toUpperCase() || 'HERO'}`;
+  const heroStorageKey = `safalpath-arena-hero-${currentUserId}`;
+  const [selectedHeroId, setSelectedHeroId] = useState(() => localStorage.getItem(`safalpath-arena-hero-${currentUserId}`) || 'king');
+  const [heroAbilityUsed, setHeroAbilityUsed] = useState(false);
+  const activeHeroMeta = PLAYABLE_HEROES.find((h) => h.id === selectedHeroId) || PLAYABLE_HEROES[0];
+  const selectPlayableHero = (heroId) => {
+    setSelectedHeroId(heroId);
+    try { localStorage.setItem(heroStorageKey, heroId); } catch { /* ignore */ }
+    unlockArenaAudio();
+    playArenaSound('powerup', soundEnabled);
+  };
+  const heroDisplayName = `${selectedHeroId === 'king' ? (activeMapMeta.heroTitle || 'KING') : activeHeroMeta.name.toUpperCase()} ${user?.name?.split(' ')[0]?.toUpperCase() || 'HERO'}`;
   const questProgressKey = realmTerrain === 'river' ? SAFAL_YATRA_PROGRESS_KEY : `safalpath-atlas-${realmTerrain}-${currentUserId}`;
   const [jungleProgress, setJungleProgress] = useState(() => Math.max(0, Math.min(activeRoute.length, Number(localStorage.getItem(questProgressKey)) || 0)));
   const jungleStage = Math.min(jungleProgress, activeRoute.length - 1);
@@ -911,21 +927,30 @@ export default function Arena() {
     else { setShowTravel(false); setShowOpening(true); }
   };
 
+  const getStageBattleStats = (rules, isFinalBoss) => {
+    const rounds = isFinalBoss ? Math.min(11, Math.max(8, rules.rounds + 4)) : rules.rounds;
+    const hp = isFinalBoss ? Math.max(rules.hp + 90, (rounds - 1) * rules.damage) : rules.hp;
+    const lives = isFinalBoss ? Math.min(5, rules.lives + 1) : rules.lives;
+    return { rounds, hp, lives };
+  };
+
   const start = async (skipOpening = false) => {
     if (generatingQuestions || mapMarch) return;
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
     if (mapMarchRef.current) window.clearTimeout(mapMarchRef.current);
     setGeneratingQuestions(true); setQuestionNotice(''); setShowDefeat(false); setShowVictory(false);
     const stage = jungleProgress >= activeRoute.length ? 0 : jungleProgress;
+    const isFinalBoss = stage === activeRoute.length - 1;
     const baseRules = MODES[mode] || MODES.arcade;
     const rules = mode === 'rivalry' ? { ...baseRules, ...dailyModifier } : baseRules;
+    const { rounds: effectiveRounds, hp: effectiveHp, lives: effectiveLives } = getStageBattleStats(rules, isFinalBoss);
     let questions = [];
     let source = 'groq';
     let recent = [];
     try { const stored = JSON.parse(localStorage.getItem(recentQuestionKey) || '[]'); recent = Array.isArray(stored) ? stored.filter((item) => typeof item === 'string').slice(-80) : []; } catch { recent = []; }
     try {
       const { data } = await API.post('/ai/arena-questions', {
-        count: rules.rounds,
+        count: effectiveRounds,
         mode: rules.title,
         modeId: mode,
         questionStyle: rules.questionStyle,
@@ -936,15 +961,15 @@ export default function Arena() {
         degree: user?.degree || '',
         previousQuestions: recent,
       }, { timeout: 30000 });
-      if (!Array.isArray(data.questions) || data.questions.length < rules.rounds) throw new Error('Groq did not return a complete question set.');
-      questions = data.questions.slice(0, rules.rounds).map((item) => ({ q: item.q, options: item.options, answer: item.answer, explanation: item.explanation || '' }));
+      if (!Array.isArray(data.questions) || data.questions.length < effectiveRounds) throw new Error('Groq did not return a complete question set.');
+      questions = data.questions.slice(0, effectiveRounds).map((item) => ({ q: item.q, options: item.options, answer: item.answer, explanation: item.explanation || '' }));
       source = data.source === 'groq' ? 'groq' : 'local';
     } catch {
       source = 'local';
       const used = new Set(recent.map((question) => question.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
       const fresh = shuffle(questionBank).filter((item) => !used.has(item[0].toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
       const fallback = fresh.length ? fresh : shuffle(questionBank);
-      questions = Array.from({ length: rules.rounds }, (_, index) => {
+      questions = Array.from({ length: effectiveRounds }, (_, index) => {
         const formatted = formatQuestionForMode(fallback[index % fallback.length], mode, user?.targetRole || category, activeRoute[stage]?.name || 'Boss');
         return randomizeQuestion(formatted);
       });
@@ -952,8 +977,8 @@ export default function Arena() {
     }
     setQuestionSource(source);
     const maxRounds = questions.length;
-    const hp = rules.hp;
-    setRun({ ...freshRun(), jungleStage: stage, lives: rules.lives, hp, maxHp: hp, seconds: rules.seconds, roundSeconds: rules.seconds, maxRounds, maxLives: rules.lives, damage: rules.damage, multiplier: rules.multiplier, questions });
+    const hp = effectiveHp;
+    setRun({ ...freshRun(), jungleStage: stage, lives: effectiveLives, hp, maxHp: hp, seconds: rules.seconds, roundSeconds: rules.seconds, maxRounds, maxLives: effectiveLives, damage: rules.damage, multiplier: rules.multiplier, questions });
     try { localStorage.setItem(recentQuestionKey, JSON.stringify([...recent, ...questions.map((item) => item.q)].slice(-80))); } catch { /* Storage can be unavailable in private browsing. */ }
     if (stage === 0 && jungleProgress >= activeRoute.length) {
       setJungleProgress(0);
@@ -967,7 +992,7 @@ export default function Arena() {
     setActiveCompanion(null); setSummonCutscene(null);
     const initArmor = stage === activeRoute.length - 1 || mode === 'gauntlet' ? 3 : 2;
     setBossArmor(initArmor); setMaxBossArmor(initArmor); setStaggered(false);
-    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0);
+    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0); setHeroAbilityUsed(false);
     setMistakes([]); setReward('');
     setShowRescueVideo(false);
     setGeneratingQuestions(false);
@@ -1024,7 +1049,7 @@ export default function Arena() {
     setShieldActive(false); setFuryActive(false); setCritLanded(false);
     setActiveCompanion(null); setSummonCutscene(null);
     setBossArmor(2); setMaxBossArmor(2); setStaggered(false);
-    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0);
+    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0); setHeroAbilityUsed(false);
     setMistakes([]); setReward(''); setActive(true);
   };
 
@@ -1150,6 +1175,76 @@ export default function Arena() {
     timeoutRef.current = window.setTimeout(() => setDamagePopup(null), 900);
   };
 
+  const triggerHeroAbility = () => {
+    if (!active || heroAbilityUsed || answerState || koState || shrineOpen || summonCutscene) return;
+    unlockArenaAudio();
+    setHeroAbilityUsed(true);
+
+    let dmg = 20;
+    let bonusPts = 80;
+    let extraTime = 0;
+    let heal = 0;
+    let fxTone = 'crit';
+    let popupText = '';
+
+    if (selectedHeroId === 'king') {
+      dmg = 30;
+      extraTime = 10;
+      const nextArmor = Math.max(0, bossArmor - 1);
+      setBossArmor(nextArmor);
+      if (nextArmor === 0) setStaggered(true);
+      popupText = '⚔️ ROYAL DECREE -30 HP · -1 ARMOR · +10s!';
+    } else if (selectedHeroId === 'mage') {
+      dmg = 20;
+      extraTime = 12;
+      fxTone = 'hit';
+      if (current?.options) {
+        setRemovedOptions((prev) => {
+          if (prev.length >= 2) return prev;
+          const candidates = shuffle(current.options.map((_, idx) => idx).filter((idx) => idx !== current.answer && !prev.includes(idx)));
+          return [...prev, ...candidates.slice(0, 2 - prev.length)];
+        });
+      }
+      popupText = '🔮 CHRONO-NOVA -20 HP · -2 OPTIONS · +12s!';
+    } else if (selectedHeroId === 'assassin') {
+      dmg = 25;
+      bonusPts = 90;
+      setFuryActive(true);
+      setWhetstoneBonus((w) => w + 15);
+      popupText = '🗡️ SHADOW TWIN-SLASH -25 HP · 2× FURY!';
+    } else {
+      dmg = 15;
+      bonusPts = 75;
+      heal = 1;
+      fxTone = 'blocked';
+      setShieldActive(true);
+      popupText = '🛡️ IMMORTAL BULWARK +1 ❤️ · AEGIS SHIELD!';
+    }
+
+    const nextHp = Math.max(0, run.hp - dmg);
+    const nextLives = Math.min(run.maxLives, run.lives + heal);
+    const nextScore = run.score + bonusPts;
+    setBattleFx(fxTone);
+    playArenaSound(fxTone, soundEnabled);
+    setDamagePopup({ id: Date.now(), text: popupText, tone: fxTone === 'blocked' ? 'blocked' : 'crit' });
+    setRun((prev) => ({ ...prev, hp: nextHp, lives: nextLives, score: nextScore, seconds: prev.seconds + extraTime }));
+
+    if (nextHp <= 0) {
+      setKoState('monster-ko');
+      timeoutRef.current = window.setTimeout(() => {
+        setDamagePopup({ id: Date.now() + 1, text: `💥 ${activeHeroMeta.abilityName.toUpperCase()} K.O.!`, tone: 'ko' });
+        timeoutRef.current = window.setTimeout(() => {
+          finish(true, nextScore, Math.max(run.maxCombo || 0, run.combo), nextLives, 0, true);
+        }, 850);
+      }, 550);
+    } else {
+      timeoutRef.current = window.setTimeout(() => {
+        setBattleFx('');
+        setDamagePopup(null);
+      }, 950);
+    }
+  };
+
   const choose = (index) => {
     if (!active || answerState || koState || shrineOpen) return;
     const correct = index === current.answer;
@@ -1265,6 +1360,9 @@ export default function Arena() {
   const scoutDefeats = guardianDefeats[realmTerrain === 'river' ? selectedMapStop : `${realmTerrain}-${selectedMapStop}`] || 0;
   const placeSuffix = activeGuardian?.biome?.includes('cave') || activeGuardian?.biome === 'dwarf' ? 'Stronghold' : activeMapMeta.terrain === 'river' ? 'Arena' : 'Realm';
   const activeModeMeta = MODES[mode] || MODES.arcade;
+  const activeModeWithDaily = mode === 'rivalry' ? { ...activeModeMeta, ...dailyModifier } : activeModeMeta;
+  const isFinalBossNext = jungleProgress === activeRoute.length - 1;
+  const activeStageStats = getStageBattleStats(activeModeWithDaily, isFinalBossNext);
   const currentStageNum = Math.min((run.jungleStage ?? jungleStage) + 1, activeRoute.length);
   const currentStageName = activeGuardian?.stageName || activeMapMeta.title || activeGuardian?.place || 'Realm Arena';
   const selectRealmMap = (mapEntry, openStoryIntro = true) => {
@@ -1309,19 +1407,19 @@ export default function Arena() {
             : '';
 
   return <div className="arena-page space-y-6">
-    {showArenaOverview && <ArenaVideoCutscene type="overview" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowArenaOverview(false); setShowAtlasModal(true); }} onClose={() => setShowArenaOverview(false)} />}
+    {showArenaOverview && <ArenaVideoCutscene heroId={selectedHeroId} type="overview" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowArenaOverview(false); setShowAtlasModal(true); }} onClose={() => setShowArenaOverview(false)} />}
 
-    {showOpening && <ArenaVideoCutscene type="intro" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { if (run.questions.length) { beginTravel(); } else { setShowOpening(false); start(true); } }} onClose={() => setShowOpening(false)} />}
+    {showOpening && <ArenaVideoCutscene heroId={selectedHeroId} type="intro" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { if (run.questions.length) { beginTravel(); } else { setShowOpening(false); start(true); } }} onClose={() => setShowOpening(false)} />}
 
-    {showTravel && <ArenaVideoCutscene type="travel" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={beginBattle} onClose={() => { setShowTravel(false); setActive(true); }} />}
+    {showTravel && <ArenaVideoCutscene heroId={selectedHeroId} type="travel" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={beginBattle} onClose={() => { setShowTravel(false); setActive(true); }} />}
 
-    {previewGuardian && <ArenaVideoCutscene type="travel" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={previewGuardian} heroName={heroDisplayName} stageNum={activeRoute.findIndex((g) => g.name === previewGuardian.name) + 1} stageName={previewGuardian.stageName || previewGuardian.title} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => setPreviewGuardian(null)} onClose={() => setPreviewGuardian(null)} />}
+    {previewGuardian && <ArenaVideoCutscene heroId={selectedHeroId} type="travel" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={previewGuardian} heroName={heroDisplayName} stageNum={activeRoute.findIndex((g) => g.name === previewGuardian.name) + 1} stageName={previewGuardian.stageName || previewGuardian.title} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => setPreviewGuardian(null)} onClose={() => setPreviewGuardian(null)} />}
 
-    {unlockCutscene && <ArenaVideoCutscene type="unlock" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} companion={unlockCutscene.comp} guardian={unlockCutscene.guardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} onClose={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} />}
+    {unlockCutscene && <ArenaVideoCutscene heroId={selectedHeroId} type="unlock" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} companion={unlockCutscene.comp} guardian={unlockCutscene.guardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} onClose={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} />}
 
-    {showRescueVideo && <ArenaVideoCutscene type="rescue" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[activeRoute.length - 1]} heroName={heroDisplayName} stageNum={activeRoute.length} stageName={activeRoute[activeRoute.length - 1]?.stageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowRescueVideo(false); setShowVictory(true); }} onClose={() => { setShowRescueVideo(false); setShowVictory(true); }} />}
+    {showRescueVideo && <ArenaVideoCutscene heroId={selectedHeroId} type="rescue" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[activeRoute.length - 1]} heroName={heroDisplayName} stageNum={activeRoute.length} stageName={activeRoute[activeRoute.length - 1]?.stageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowRescueVideo(false); setShowVictory(true); }} onClose={() => { setShowRescueVideo(false); setShowVictory(true); }} />}
 
-    {summonCutscene && <ArenaVideoCutscene type="summon" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} companion={summonCutscene.comp} impactLabel={summonCutscene.popupText} guardian={activeGuardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={completeSummonCutscene} onClose={completeSummonCutscene} />}
+    {summonCutscene && <ArenaVideoCutscene heroId={selectedHeroId} type="summon" questId={activeQuest} realmTerrain={realmTerrain} relicKind={activeMapMeta.relicKind} finalBossBiome={activeMapMeta.bossBiome} weather={activeWeather} mapStory={activeMapMeta.mapStory} companion={summonCutscene.comp} impactLabel={summonCutscene.popupText} guardian={activeGuardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={completeSummonCutscene} onClose={completeSummonCutscene} />}
 
     {showAtlasModal && (
       <div className="fantasy-atlas-overlay" role="dialog" aria-modal="true" aria-labelledby="fantasy-atlas-title">
@@ -1365,11 +1463,11 @@ export default function Arena() {
 
     {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE · {activeMapMeta.title.toUpperCase()}</span><h2 id="arena-bestiary-title">{activeMapMeta.storyTitle}</h2><p>{activeMapMeta.storyHook}</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{activeRoute.map((guardian, idx) => { const dKey = realmTerrain === 'river' ? idx : `${realmTerrain}-${idx}`; const count = guardianDefeats[dKey] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} questId={activeQuest} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> VS Clash</button></div></div></article>; })}</div></section></div>}
 
-    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (activeMapMeta.victoryStamp || '🏆 REALM RESTORED!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="victory-garland">{realmTerrain === 'river' ? '💐💍' : (activeMapMeta.mapStory?.victoryEmblem || '✨🔥🏆')}</span><span className="victory-queen">{realmTerrain === 'river' ? <QueenSvg size={68}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={72}/>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeRoute[activeRoute.length - 1]?.biome || 'eclipse'} questId={activeQuest} size={62}/></span><span className="victory-crown">{realmTerrain === 'river' ? '👑' : '✨'}</span></> : <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? activeMapMeta.title.toUpperCase() : `STAGE CLEARED · ${activeMapMeta.weatherBadge.toUpperCase()}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? activeMapMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? `${activeMapMeta.victorySummary} (${run.score.toLocaleString()} pts)` : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. Next Battle Stage unlocked.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${activeMapMeta.title}` : 'Advance to Next Stage'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
+    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (activeMapMeta.victoryStamp || '🏆 REALM RESTORED!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><PlayableHeroSvg heroId={selectedHeroId} size={68}/></span><span className="victory-garland">{realmTerrain === 'river' ? '💐💍' : (activeMapMeta.mapStory?.victoryEmblem || '✨🔥🏆')}</span><span className="victory-queen">{realmTerrain === 'river' ? <QueenSvg size={68}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={72}/>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeRoute[activeRoute.length - 1]?.biome || 'eclipse'} questId={activeQuest} size={62}/></span><span className="victory-crown">{realmTerrain === 'river' ? '👑' : '✨'}</span></> : <><span className="victory-king"><PlayableHeroSvg heroId={selectedHeroId} size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? activeMapMeta.title.toUpperCase() : `STAGE CLEARED · ${activeMapMeta.weatherBadge.toUpperCase()}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? activeMapMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? `${activeMapMeta.victorySummary} (${run.score.toLocaleString()} pts)` : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. Next Battle Stage unlocked.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${activeMapMeta.title}` : 'Advance to Next Stage'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
 
     {showDefeat && <div className="arena-defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-defeat-title"><div className="defeat-embers" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 41 + 9) % 100}%`, animationDelay: `${(index % 7) * 0.18}s` }}/>)}</div><section className="arena-defeat-card"><button type="button" className="dragon-victory-close" onClick={() => setShowDefeat(false)} aria-label="Close battle summary">×</button><div className="arena-defeat-scene" aria-hidden="true"><span className="defeat-guardian"><BossMonsterSvg biome={activeRoute[lastOutcome.guardianIndex]?.biome || 'citadel'} questId={activeQuest} size={78}/></span><span className="defeat-broken-shield">💔</span><span className="defeat-slash">⚡</span></div><span className="eyebrow defeat-eyebrow"><Skull size={14}/> STAGE HELD · TRY AGAIN</span><h2 id="arena-defeat-title">{activeRoute[lastOutcome.guardianIndex]?.name} stood strong!</h2><p>The boss countered with {activeRoute[lastOutcome.guardianIndex]?.attack || 'a heavy blow'} ({lastOutcome.remainingHp} vitality left). Your effort still earned leaderboard points and XP.</p><div className="victory-score-strip defeat-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 10} XP</b><small>Effort XP</small></span></div><div className="dragon-victory-actions">{mistakes.length > 0 && <button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</button>}<button type="button" className={mistakes.length > 0 ? 'secondary-button' : 'primary-button'} onClick={() => start(true)}><RotateCcw size={15}/> Rematch {activeRoute[lastOutcome.guardianIndex]?.name}</button><button type="button" className="secondary-button" onClick={() => setShowDefeat(false)}>Back to map</button></div></section></div>}
 
-    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {activeMapMeta.title.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span><h1>{activeMapMeta.storyTitle}</h1><p>{activeMapMeta.storyHook} Choose a Fantasy Map below — each realm brings distinct live weather and its own 7-stage story campaign.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowArenaOverview(true); }}><Compass size={14}/> Arena Guide</button><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> Fantasy Atlas Maps</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Story Intro</button><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Music & SFX On' : 'Audio Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><KingHeroSvg size={94}/><i>{realmTerrain === 'river' ? <CompanionSvg id="garuda" size={38}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={40}/>}</i></div></header>
+    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {activeMapMeta.title.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span><h1>{activeMapMeta.storyTitle}</h1><p>{activeMapMeta.storyHook} Choose a Fantasy Map below — each realm brings distinct live weather and its own 7-stage story campaign.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowArenaOverview(true); }}><Compass size={14}/> Arena Guide</button><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> Fantasy Atlas Maps</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Story Intro</button><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Music & SFX On' : 'Audio Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><PlayableHeroSvg heroId={selectedHeroId} size={94}/><i>{realmTerrain === 'river' ? <CompanionSvg id="garuda" size={38}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={40}/>}</i></div></header>
 
     <div className="adventure-quest-switcher" role="tablist" aria-label="Quick Switch Story Campaign">
       {Object.values(QUEST_CAMPAIGNS).map((campaign) => {
@@ -1458,7 +1556,7 @@ export default function Arena() {
             style={{ left: `${mapMarch ? (mapMarch.atTarget ? mapMarch.toPct : mapMarch.fromPct) : stopPctFor(jungleProgress, activeRoute.length)}%` }}
             aria-hidden="true"
           >
-            <span><KingHeroSvg size={32}/></span>
+            <span><PlayableHeroSvg heroId={selectedHeroId} size={32}/></span>
             <small>YOU</small>
           </div>
           {activeRoute.map((stop, index) => {
@@ -1562,9 +1660,38 @@ export default function Arena() {
         </div>
       </div>
       {mistakes.length > 0 && <details className="arena-review-panel"><summary>Review {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</summary><ol>{mistakes.map((item, index) => <li key={`${index}-${item.q}`}><b>{item.q}</b><p><span>Your answer:</span> {item.chosen}</p><p><span>Best answer:</span> {item.options[item.answer]}</p><small>{item.explanation || EXPLANATIONS[item.q] || 'Review the idea, then try another example on your next trail.'}</small></li>)}</ol><button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice missed questions</button></details>}
+      <div className="hero-roster-picker" role="radiogroup" aria-label="Choose Playable Warrior & Special Ability">
+        <span>SELECT PLAYABLE CHARACTER &amp; SPECIAL ABILITY</span>
+        <div className="hero-roster-grid">
+          {PLAYABLE_HEROES.map((hero) => {
+            const picked = selectedHeroId === hero.id;
+            return (
+              <button
+                key={hero.id}
+                type="button"
+                role="radio"
+                aria-checked={picked}
+                disabled={generatingQuestions || Boolean(mapMarch)}
+                className={`hero-roster-card hero-${hero.id} ${picked ? 'selected' : ''}`}
+                onClick={() => selectPlayableHero(hero.id)}
+              >
+                <div className="hero-roster-avatar">
+                  <PlayableHeroSvg heroId={hero.id} size={46} />
+                </div>
+                <div className="hero-roster-copy">
+                  <small>{hero.role.toUpperCase()}</small>
+                  <b>{hero.name}</b>
+                  <em>{hero.icon} {hero.abilityName}</em>
+                  <span>{hero.abilityDesc}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
       <div className="arena-mode-picker"><span>CHOOSE QUESTION &amp; BATTLE MODE · {trackLabel.toUpperCase()}</span>{Object.entries(MODES).map(([id, option]) => <button type="button" disabled={generatingQuestions} className={`arena-mode-option mode-${id} ${mode === id ? 'selected' : ''}`} key={id} onClick={() => setMode(id)}><em className="mode-style-tag">{option.badge}</em><b>{option.title}</b><small>{id === 'rivalry' ? dailyModifier.detail : option.detail}</small></button>)}</div>
       {questionNotice && <p className="arena-question-source local" role="status">{questionNotice}</p>}
-      <div className="arena-lobby-footer"><span>Stage {jungleStage + 1} · {activeMapMeta.weatherBadge} · {activeModeMeta.title} · Map March → Widescreen VS Clash → Stage Duel</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Preparing {activeModeMeta.title}…</> : mapMarch ? <><Swords size={16}/> Marching along map…</> : <><Sparkles size={16}/>{jungleProgress === activeRoute.length - 1 ? `Challenge Final Boss: ${activeRoute[jungleStage].name}` : jungleProgress >= activeRoute.length ? `Begin New ${activeMapMeta.title}` : `Fight ${activeRoute[jungleStage].name} (Stage ${jungleStage + 1})`}</>}</button></div>
+      <div className="arena-lobby-footer"><span>Stage {jungleStage + 1} · {activeMapMeta.weatherBadge} · {activeModeMeta.title}{isFinalBossNext ? ` · FINAL BOSS SURGE: ${activeStageStats.hp} HP · ${activeStageStats.rounds} Qs · ${activeStageStats.lives} ❤️` : ` · ${activeStageStats.hp} HP · ${activeStageStats.rounds} Qs`}</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Preparing {activeModeMeta.title}…</> : mapMarch ? <><Swords size={16}/> Marching along map…</> : <><Sparkles size={16}/>{jungleProgress === activeRoute.length - 1 ? `Challenge Final Boss: ${activeRoute[jungleStage].name}` : jungleProgress >= activeRoute.length ? `Begin New ${activeMapMeta.title}` : `Fight ${activeRoute[jungleStage].name} (Stage ${jungleStage + 1})`}</>}</button></div>
     </section>
 
     <section className="arena-stats"><article><Trophy/><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></article><article><Sparkles/><b>{best.toLocaleString()}</b><small>Best run</small></article><article><Shield/><b>{wins}</b><small>Victories</small></article><article><Flame/><b>{dailyBest.toLocaleString()}</b><small>Today’s best</small></article></section>
@@ -1649,7 +1776,7 @@ export default function Arena() {
           <div className="duel-hero-side">
             <div className="duel-hero-cluster">
               <div className={`duel-hero-stage ${shieldActive ? 'shielded' : ''} ${furyActive ? 'furied' : ''}`}>
-                <span className="duel-hero-avatar" aria-hidden="true"><KingHeroSvg size={82}/></span>
+                <span className="duel-hero-avatar" aria-hidden="true"><PlayableHeroSvg heroId={selectedHeroId} size={82}/></span>
                 {shieldActive && <i className="duel-hero-shield" aria-hidden="true">🛡️</i>}
                 {furyActive && <i className="duel-hero-fury" aria-hidden="true">⚡</i>}
               </div>
@@ -1685,11 +1812,20 @@ export default function Arena() {
             <span className="arena-combo">{shieldActive ? '🛡️ SHIELD READY' : furyActive ? '⚡ FURY 2×' : whetstoneBonus ? '⚔️ +15 HONED' : run.combo >= 3 ? `🔥 ${run.combo}× CRIT!` : run.combo >= 1 ? `${run.combo}× COMBO` : 'COMBO READY'}</span>
           </div>
           <div className="arena-stance-bar" role="group" aria-label="Battle Stance">
-            <span>STANCE</span>
+            <span>STANCE &amp; HERO POWER</span>
             <div className="stance-pills">
               <button type="button" className={stance === 'valor' ? 'active' : ''} onClick={() => setStance('valor')} disabled={Boolean(answerState)}>⚔️ Valor <small>Balanced</small></button>
               <button type="button" className={stance === 'berserk' ? 'active berserk' : ''} onClick={() => setStance('berserk')} disabled={Boolean(answerState)}>🔥 Berserk <small>+15 DMG · 1.35×</small></button>
               <button type="button" className={stance === 'aegis' ? 'active aegis' : ''} onClick={() => setStance('aegis')} disabled={Boolean(answerState)}>🛡️ Aegis <small>+4s · Shield 2×</small></button>
+              <button
+                type="button"
+                className={`hero-signature-ability-btn hero-${selectedHeroId} ${heroAbilityUsed ? 'used' : 'ready'}`}
+                onClick={triggerHeroAbility}
+                disabled={heroAbilityUsed || Boolean(answerState) || Boolean(koState) || Boolean(summonCutscene)}
+                title={`${activeHeroMeta.abilityName}: ${activeHeroMeta.abilityDesc}`}
+              >
+                {activeHeroMeta.icon} {activeHeroMeta.abilityName} <small>{heroAbilityUsed ? 'USED' : activeHeroMeta.abilityDesc}</small>
+              </button>
             </div>
           </div>
         </div>

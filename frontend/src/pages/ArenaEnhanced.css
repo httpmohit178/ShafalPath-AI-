@@ -6131,3 +6131,142 @@
     transform: scale(0.82);
   }
 }
+
+/* Playable Character Roster & Signature Hero Ability Controls (PC + Mobile) */
+.hero-roster-picker {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.hero-roster-picker > span {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.9px;
+  color: var(--text-muted);
+}
+
+.hero-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hero-roster-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hero-roster-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #f59e0b;
+}
+
+.hero-roster-card.selected {
+  border-color: #f59e0b;
+  background: linear-gradient(145deg, rgba(251, 191, 36, 0.16), rgba(49, 93, 69, 0.14));
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3), 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.hero-roster-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.1));
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.hero-roster-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.hero-roster-copy small {
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: #b45309;
+}
+
+.dark .hero-roster-copy small {
+  color: #fde047;
+}
+
+.hero-roster-copy b {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.hero-roster-copy em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--green);
+}
+
+.dark .hero-roster-copy em {
+  color: #6ee7b7;
+}
+
+.hero-roster-copy span {
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.hero-signature-ability-btn.ready {
+  border-color: #f59e0b !important;
+  background: linear-gradient(120deg, #fffbeb, #fef08a) !important;
+  color: #7c2d12 !important;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.32);
+}
+
+.dark .hero-signature-ability-btn.ready {
+  background: linear-gradient(120deg, #451a03, #78350f) !important;
+  color: #fef08a !important;
+}
+
+.hero-signature-ability-btn.used {
+  opacity: 0.55;
+  filter: grayscale(0.8);
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .hero-roster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .hero-roster-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-height: 540px) and (max-width: 980px), screen and (orientation: landscape) and (max-height: 500px) {
+  .hero-roster-grid {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .hero-roster-card {
+    flex: 0 0 218px;
+    padding: 8px 10px;
+  }
+}
