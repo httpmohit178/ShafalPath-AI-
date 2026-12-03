@@ -38,12 +38,12 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold">Your study + career dashboard</h1>
           <p className="text-sm text-gray-500">{degree} · {role} · Build academic progress and career readiness together.</p>
         </div>
-        <Link to="/resume" className="bg-[#FF6B00] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-600">
+        <Link to="/resume" className="bg-[#FF6B00] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-600 shrink-0">
           Analyze resume
         </Link>
       </div>
@@ -94,7 +94,7 @@ export default function Dashboard() {
       </div>
 
       <div className="bg-white p-6 rounded-2xl border border-gray-100">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
           <h3 className="font-bold text-sm">{user?.activityLog?.length || 1} activities in the last 5 months</h3>
           <span className="text-xs text-[#FF6B00] font-semibold">🔥 {user?.streak?.current || 1} day streak</span>
         </div>

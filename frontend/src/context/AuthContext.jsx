@@ -127,20 +127,70 @@ API.interceptors.response.use((r) => r, (error) => {
     let board = [];
     try { const stored = JSON.parse(localStorage.getItem(key) || '[]'); board = Array.isArray(stored) ? stored : []; } catch { board = []; }
     const method = String(error.config?.method || 'get').toLowerCase();
-    const id = String(local?._id || 'demo-user');
+    const id = String(local?._id || local?.id || 'demo-user');
     const trackKey = `${String(local?.targetRole || 'Open learning').trim().toLowerCase()}|${String(local?.degree || 'Other').trim().toLowerCase()}`;
-    if (method === 'post') {
+    const sortBy = url.includes('sortBy=best') || body.sortBy === 'best' ? 'best' : 'total';
+    let nextUser = local;
+    let xpAwarded = 0;
+    if (method === 'post' && url.includes('/skill-arena/bonus')) {
+      const points = Math.max(1, Math.min(500, Number(body.points) || 50));
       const previous = board.find((entry) => entry.id === id) || {};
-      const stats = { bestScore: Math.max(Number(previous.bestScore || local?.skillArena?.bestScore) || 0, Number(body.score) || 0), wins: (Number(previous.wins ?? local?.skillArena?.wins) || 0) + (body.won ? 1 : 0), attempts: (Number(previous.attempts ?? local?.skillArena?.attempts) || 0) + 1 };
-      const entry = { id, name: local?.name || 'You', targetRole: local?.targetRole || 'Open learning', degree: local?.degree || 'Other', avatar: local?.avatar || '🌱', ...stats, trackKey };
+      const prevBest = Number(previous.bestScore || local?.skillArena?.bestScore) || 0;
+      const prevTotal = Math.max(Number(previous.totalScore || local?.skillArena?.totalScore) || 0, prevBest);
+      const stats = {
+        ...(local?.skillArena || {}),
+        bestScore: prevBest,
+        totalScore: prevTotal + points,
+        wins: Number(previous.wins ?? local?.skillArena?.wins) || 0,
+        attempts: Number(previous.attempts ?? local?.skillArena?.attempts) || 0,
+        winStreak: Number(previous.winStreak ?? local?.skillArena?.winStreak) || 0
+      };
+      xpAwarded = 15;
+      nextUser = saveDemoUser({
+        skillArena: stats,
+        xp: (Number(local?.xp) || 40) + xpAwarded,
+        activityLog: [{ date: new Date().toISOString().slice(0, 10), title: `${body.label || 'Arena Bounty'} · +${points} Arena pts`, score: xpAwarded }, ...(local?.activityLog || [])].slice(0, 100)
+      });
+      const entry = { id, name: nextUser?.name || 'You', targetRole: nextUser?.targetRole || 'Open learning', degree: nextUser?.degree || 'Other', avatar: nextUser?.avatar || '🌱', xp: nextUser?.xp || 40, ...stats, trackKey };
       board = [entry, ...board.filter((item) => item.id !== id)];
-      board.sort((a, b) => b.bestScore - a.bestScore || b.wins - a.wins || a.name.localeCompare(b.name));
       localStorage.setItem(key, JSON.stringify(board));
-      const next = saveDemoUser({ skillArena: stats });
+    } else if (method === 'post') {
+      const score = Number(body.score) || 0;
+      const previous = board.find((entry) => entry.id === id) || {};
+      const prevBest = Number(previous.bestScore || local?.skillArena?.bestScore) || 0;
+      const prevTotal = Math.max(Number(previous.totalScore || local?.skillArena?.totalScore) || 0, prevBest);
+      const winStreak = body.won ? (Number(previous.winStreak ?? local?.skillArena?.winStreak) || 0) + 1 : 0;
+      const stats = {
+        bestScore: Math.max(prevBest, score),
+        totalScore: prevTotal + score,
+        lastScore: score,
+        wins: (Number(previous.wins ?? local?.skillArena?.wins) || 0) + (body.won ? 1 : 0),
+        attempts: (Number(previous.attempts ?? local?.skillArena?.attempts) || 0) + 1,
+        winStreak,
+        bestWinStreak: Math.max(Number(previous.bestWinStreak ?? local?.skillArena?.bestWinStreak) || 0, winStreak)
+      };
+      xpAwarded = body.won ? 25 : (score > 0 ? 10 : 5);
+      nextUser = saveDemoUser({
+        skillArena: stats,
+        xp: (Number(local?.xp) || 40) + xpAwarded,
+        activityLog: [{ date: new Date().toISOString().slice(0, 10), title: `Skill Arena (${body.mode || 'classic'}): ${body.won ? 'Victory' : 'Battle'} · ${score} pts`, score: xpAwarded }, ...(local?.activityLog || [])].slice(0, 100)
+      });
+      const entry = { id, name: nextUser?.name || 'You', targetRole: nextUser?.targetRole || 'Open learning', degree: nextUser?.degree || 'Other', avatar: nextUser?.avatar || '🌱', xp: nextUser?.xp || 40, ...stats, trackKey };
+      board = [entry, ...board.filter((item) => item.id !== id)];
+      localStorage.setItem(key, JSON.stringify(board));
     }
+    const normalizedBoard = board.map((entry) => ({
+      ...entry,
+      bestScore: Number(entry.bestScore) || 0,
+      totalScore: Math.max(Number(entry.totalScore) || 0, Number(entry.bestScore) || 0),
+      winStreak: Number(entry.winStreak) || 0
+    }));
+    normalizedBoard.sort((a, b) => (sortBy === 'best'
+      ? b.bestScore - a.bestScore || b.totalScore - a.totalScore || b.wins - a.wins
+      : b.totalScore - a.totalScore || b.bestScore - a.bestScore || b.wins - a.wins) || a.name.localeCompare(b.name));
     const scope = url.includes('scope=track') || body.scope === 'track' ? 'track' : 'all';
-    const leaderboard = (scope === 'track' ? board.filter((entry) => entry.trackKey === trackKey) : board).slice(0, 15);
-    return ok({ leaderboard, scope });
+    const leaderboard = (scope === 'track' ? normalizedBoard.filter((entry) => entry.trackKey === trackKey) : normalizedBoard).slice(0, 15);
+    return ok({ leaderboard, scope, sortBy, user: nextUser, levelInfo: getDemoLevel(nextUser?.xp || 40), xpAwarded });
   }
   if (localFallback && url.includes('/user/leaderboard')) return ok([{ ...(local || { _id: 'demo-user', name: 'You', xp: 120, streak: { current: 4 } }) }]);
   if (localFallback && url.includes('/ai/coding-challenge')) return ok(makeLocalChallenge(body.previousTitles || [], body.difficulty || 'Easy', body.topic || 'Random topic'));
@@ -224,6 +274,9 @@ API.interceptors.response.use((r) => r, (error) => {
   if (localFallback && url.includes('/user/rewards/spin')) {
     const today = new Date().toISOString().slice(0, 10); const alreadySpun = local?.lastSpinDate === today; const reward = alreadySpun ? local.lastSpinReward : [10, 15, 20, 25, 30, 40, 50, 75][Math.floor(Math.random() * 8)]; const next = alreadySpun ? local : saveDemoUser({ xp: (local?.xp || 40) + reward, lastSpinDate: today, lastSpinReward: reward, activityLog: [{ date: today, title: 'Daily XP spin', score: reward }, ...(local?.activityLog || [])], badges: [...new Set([...(local?.badges || []), 'Lucky Spinner'])] }); return ok({ user: next, levelInfo: getDemoLevel(next.xp), reward, alreadySpun });
   }
+  if (error.response?.status === 401 && !url.includes('/auth/login') && !url.includes('/auth/register')) {
+    window.dispatchEvent(new Event('safalpath:unauthorized'));
+  }
   return Promise.reject(error);
 });
 
@@ -233,35 +286,69 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
+const DEFAULT_LEVEL_INFO = { level: 1, title: 'Fresher', progressPercent: 80, xpToNext: 10 };
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [levelInfo, setLevelInfo] = useState({ level: 1, title: 'Fresher', progressPercent: 80, xpToNext: 10 });
+  const [levelInfo, setLevelInfo] = useState(DEFAULT_LEVEL_INFO);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const token = localStorage.getItem('safalpath_token');
-    if (!token) return setLoading(false);
-    API.get('/auth/me')
-      .then((res) => {
-        setUser(res.data.user);
-        setLevelInfo(res.data.levelInfo);
-      })
-      .catch(() => {
-        localStorage.removeItem('safalpath_token');
-        localStorage.removeItem('safalpath_demo_user');
-      })
-      .finally(() => setLoading(false));
-  }, []);
-
-  const syncUser = (updatedUser, updatedLevel) => {
-    if (updatedUser) setUser(updatedUser);
-    if (updatedLevel) setLevelInfo(updatedLevel);
-  };
 
   const logout = () => {
     localStorage.removeItem('safalpath_token');
     localStorage.removeItem('safalpath_demo_user');
     setUser(null);
+    setLevelInfo(DEFAULT_LEVEL_INFO);
+  };
+
+  useEffect(() => {
+    const onUnauthorized = () => logout();
+    window.addEventListener('safalpath:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('safalpath:unauthorized', onUnauthorized);
+  }, []);
+
+  useEffect(() => {
+    const token = localStorage.getItem('safalpath_token');
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    API.get('/auth/me', { timeout: 10000 })
+      .then((res) => {
+        setUser(res.data.user);
+        setLevelInfo(res.data.levelInfo || getDemoLevel(res.data.user?.xp || 40));
+        try {
+          localStorage.setItem('safalpath_demo_user', JSON.stringify(res.data.user));
+        } catch {
+          /* Ignore storage quota errors */
+        }
+      })
+      .catch((err) => {
+        if (err?.response?.status === 401) {
+          logout();
+          return;
+        }
+        const cached = getDemoUser();
+        if (cached) {
+          const fallbackUser = { ...cached, demoMode: !err?.response };
+          setUser(fallbackUser);
+          setLevelInfo(getDemoLevel(fallbackUser.xp || 40));
+        } else {
+          logout();
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const syncUser = (updatedUser, updatedLevel) => {
+    if (updatedUser) {
+      setUser(updatedUser);
+      try {
+        localStorage.setItem('safalpath_demo_user', JSON.stringify(updatedUser));
+      } catch {
+        /* Ignore storage quota errors */
+      }
+    }
+    if (updatedLevel) setLevelInfo(updatedLevel);
   };
 
   return (

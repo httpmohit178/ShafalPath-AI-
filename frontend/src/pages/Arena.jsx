@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { API, useAuth } from '../context/AuthContext';
-import { BadgeCheck, Flame, Heart, Lightbulb, Loader2, LockKeyhole, MapPin, Medal, RefreshCw, Shield, Sparkles, Swords, Timer, Trophy, Zap } from 'lucide-react';
+import { BadgeCheck, BookOpen, Flame, Heart, Lightbulb, Loader2, LockKeyhole, MapPin, Medal, RefreshCw, RotateCcw, Shield, Skull, Sparkles, Swords, Timer, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
+import { playArenaSound } from '../lib/arenaAudio';
 import './Arena.css';
 import './ArenaJungle.css';
 import './ArenaStory.css';
@@ -11,6 +12,7 @@ import './ArenaReview.css';
 import './ArenaAchievements.css';
 import './ArenaVictory.css';
 import './ArenaMobile.css';
+import './ArenaEnhanced.css';
 
 const BANKS = {
   technology: [
@@ -138,22 +140,24 @@ const questionsForLearner = (user, category) => {
   return [...unique.values()];
 };
 const JUNGLE_ROUTE = [
-  { name: 'Banraksh', title: 'Vindhya Aranya · Forest of Whispers', place: 'ARANYA GATE', biome: 'forest', emoji: '🐅', reward: 'Van Veer' },
-  { name: 'Shilak Raksh', title: 'Garjan Gufa · Echoing Caves', place: 'ANCIENT CAVE', biome: 'cave', emoji: '🦇', reward: 'Gufa Veer' },
-  { name: 'Megh-Kapi', title: 'Jal-Dhara · Elephant Falls', place: 'WATERFALL PASS', biome: 'falls', emoji: '🐘', reward: 'Jal Yatri' },
-  { name: 'Makara', title: 'Neel Sagar Setu · Sapphire Ocean', place: 'OCEAN CROSSING', biome: 'ocean', emoji: '🐊', reward: 'Sagar Saarthi' },
-  { name: 'Jal-Sarp', title: 'Shankha Gufa · Sunken Cavern', place: 'UNDERWATER CAVE', biome: 'cave-water', emoji: '🐢', reward: 'Shankha Shodhak' },
-  { name: 'Agninaag', title: 'Surya Dweep · Island of Dawn', place: 'SUN ISLAND', biome: 'island', emoji: '🦚', reward: 'Dweep Rakshak' },
-  { name: 'Mahashesh', title: 'Rajkumari Durg · Queen’s Citadel', place: 'FINAL BOSS', biome: 'citadel', emoji: '🐉', reward: 'Safal Veer' },
+  { name: 'Banraksh', title: 'Vindhya Aranya · Forest of Whispers', place: 'ARANYA GATE', biome: 'forest', emoji: '🐅', reward: 'Van Veer', attack: 'Prowling Slash', element: 'Forest Fang', lore: 'Swift guardian of the whispering sal trees who tests quick recall under pressure.' },
+  { name: 'Shilak Raksh', title: 'Garjan Gufa · Echoing Caves', place: 'ANCIENT CAVE', biome: 'cave', emoji: '🦇', reward: 'Gufa Veer', attack: 'Sonic Screech', element: 'Shadow Echo', lore: 'Night-winged sentinel lurking in subterranean chambers where hesitation echoes.' },
+  { name: 'Megh-Kapi', title: 'Jal-Dhara · Elephant Falls', place: 'WATERFALL PASS', biome: 'falls', emoji: '🐘', reward: 'Jal Yatri', attack: 'Tidal Stomp', element: 'Cascade Might', lore: 'Colossal protector of the roaring falls who rewards steady, calm problem solving.' },
+  { name: 'Makara', title: 'Neel Sagar Setu · Sapphire Ocean', place: 'OCEAN CROSSING', biome: 'ocean', emoji: '🐊', reward: 'Sagar Saarthi', attack: 'Whirlpool Snap', element: 'Deep Surge', lore: 'Armored river-sea leviathan guarding the sapphire bridge to the outer islands.' },
+  { name: 'Jal-Sarp', title: 'Shankha Gufa · Sunken Cavern', place: 'UNDERWATER CAVE', biome: 'cave-water', emoji: '🐢', reward: 'Shankha Shodhak', attack: 'Abyssal Shell', element: 'Conch Barrier', lore: 'Ancient shelled sage whose defensive shell cracks only under accurate streaks.' },
+  { name: 'Agninaag', title: 'Surya Dweep · Island of Dawn', place: 'SUN ISLAND', biome: 'island', emoji: '🦚', reward: 'Dweep Rakshak', attack: 'Solar Flare', element: 'Dawn Flame', lore: 'Radiant crest-beast of Surya Dweep blazing with sunrise energy.' },
+  { name: 'Mahashesh', title: 'Rajkumari Durg · Queen’s Citadel', place: 'FINAL BOSS', biome: 'citadel', emoji: '🐉', reward: 'Safal Veer', attack: 'Inferno Breath', element: 'Citadel Fire', lore: 'The seven-crowned sky dragon holding the queen atop Rajkumari Durg.' },
 ];
 const SAFAL_YATRA_PROGRESS_KEY = 'safalpath-safar-yatra-progress-v2';
-const freshRun = () => ({ round: 0, lives: 3, hp: 100, combo: 0, score: 0, seconds: 20, questions: [] });
+const SAFAL_DEFEATS_KEY = 'safalpath-guardian-defeats-v1';
+const freshRun = () => ({ round: 0, lives: 3, hp: 100, maxHp: 100, combo: 0, score: 0, seconds: 20, questions: [] });
 const MODES = {
   classic: { title: 'Classic Quest', detail: '5 waves · 20 seconds · balanced boss fight', rounds: 5, seconds: 20, lives: 3, hp: 100, damage: 25, multiplier: 1 },
   blitz: { title: 'Blitz Trial', detail: '5 waves · 12 seconds · double points', rounds: 5, seconds: 12, lives: 3, hp: 100, damage: 25, multiplier: 2 },
   boss: { title: 'Dragon Gauntlet', detail: 'Longer route · tough dragon · prove your mastery', rounds: 8, seconds: 18, lives: 3, hp: 150, damage: 25, multiplier: 1.5 },
   daily: { title: 'Daily Trial', detail: 'New arena rules every day · beat your daily record', rounds: 5, seconds: 15, lives: 3, hp: 100, damage: 25, multiplier: 1.5 },
   treasure: { title: 'Treasure Hunt', detail: '6 waves · find the hidden relic · earn bonus points', rounds: 6, seconds: 18, lives: 4, hp: 120, damage: 20, multiplier: 1.75 },
+  survival: { title: 'Endless Survival', detail: '8 waves · rising combo multiplier · bonus heal on 3-streak', rounds: 8, seconds: 16, lives: 3, hp: 150, damage: 25, multiplier: 1.85 },
 };
 const ARENA_BADGES = [
   { id: 'arena-rookie', title: 'Arena Rookie', detail: 'Defeat your first arena boss.' },
@@ -163,6 +167,12 @@ const ARENA_BADGES = [
   { id: 'untouchable', title: 'Untouchable', detail: 'Win a battle without losing a heart.' },
   { id: 'daily-champion', title: 'Daily Champion', detail: 'Win the rotating Daily Trial.' },
   { id: 'treasure-scout', title: 'Treasure Scout', detail: 'Win a Treasure Hunt and claim the hidden relic.' },
+  { id: 'survivor', title: 'Iron Survivor', detail: 'Conquer Endless Survival mode.' },
+  { id: 'fury-striker', title: 'Fury Striker', detail: 'Unleash a critical hit or Fury strike.' },
+  { id: 'bounty-hunter', title: 'Bounty Hunter', detail: 'Claim a Daily Arena Bounty reward.' },
+  { id: 'relic-finder', title: 'Relic Seeker', detail: 'Unlock a Mystery Relic Chest after battle.' },
+  { id: 'rank-master', title: 'Crown Ascendant', detail: 'Reach 2,000+ Total Arena Points.' },
+  { id: 'perfect-wave', title: 'Flawless Duelist', detail: 'Reach a 4× answer combo in battle.' },
   { id: 'jungle-0', title: 'Van Veer', detail: 'Defeat Banraksh and enter Vindhya Aranya.' },
   { id: 'jungle-1', title: 'Gufa Veer', detail: 'Defeat Shilak Raksh in the echo caves.' },
   { id: 'jungle-2', title: 'Jal Yatri', detail: 'Cross Elephant Falls and defeat Megh-Kapi.' },
@@ -171,40 +181,71 @@ const ARENA_BADGES = [
   { id: 'jungle-5', title: 'Dweep Rakshak', detail: 'Defeat Agninaag on the Island of Dawn.' },
   { id: 'jungle-6', title: 'Safal Veer', detail: 'Defeat Mahashesh and rescue the queen.' },
 ];
+const ARENA_RANKS = [
+  { name: 'Woodland Scout', icon: '🌿', min: 0 },
+  { name: 'Cave Explorer', icon: '🪨', min: 500 },
+  { name: 'Wave Rider', icon: '🌊', min: 1200 },
+  { name: 'Sunblade Knight', icon: '⚔️', min: 2500 },
+  { name: 'Dragon Vanquisher', icon: '🛡️', min: 5000 },
+  { name: 'Maharaja Legend', icon: '👑', min: 10000 },
+];
+const DAILY_BOUNTIES = [
+  { id: 'first-win', title: 'First Blood', detail: 'Defeat any Arena guardian today', reward: 75 },
+  { id: 'combo-3', title: 'Streak Master', detail: 'Reach a 3× combo in a single battle', reward: 100 },
+  { id: 'mode-trial', title: 'Trail Explorer', detail: 'Finish a Blitz, Treasure Hunt, or Survival run', reward: 120 },
+];
 const readArenaBadges = () => { try { const badges = JSON.parse(localStorage.getItem('safalpath-arena-badges') || '[]'); return Array.isArray(badges) ? badges : []; } catch { return []; } };
+const readGuardianDefeats = () => { try { const data = JSON.parse(localStorage.getItem(SAFAL_DEFEATS_KEY) || '{}'); return data && typeof data === 'object' ? data : {}; } catch { return {}; } };
+const readDailyBounties = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '{}'); return data && typeof data === 'object' ? data : {}; } catch { return {}; } };
 const shuffle = (items) => [...items].sort(() => Math.random() - 0.5);
 
 export default function Arena() {
-  const { user } = useAuth();
+  const { user, syncUser } = useAuth();
+  const currentUserId = String(user?._id || user?.id || 'demo-user');
   const category = categoryFor(user);
   const questionBank = useMemo(() => questionsForLearner(user, category), [user?.targetRole, user?.degree, category]);
   const recentQuestionKey = `safalpath-arena-recent-questions-${user?._id || user?.id || user?.email || 'learner'}-${category}`;
   const trackLabel = [user?.targetRole, user?.degree].filter(Boolean).join(' · ') || 'Open learning';
   const [leaderboard, setLeaderboard] = useState([]);
   const [leaderboardScope, setLeaderboardScope] = useState('all');
+  const [leaderboardSort, setLeaderboardSort] = useState('total');
   const [leaderboardRefresh, setLeaderboardRefresh] = useState(0);
   const [leaderboardLoading, setLeaderboardLoading] = useState(true);
   const [leaderboardError, setLeaderboardError] = useState('');
+  const [leaderboardUpdateNote, setLeaderboardUpdateNote] = useState('');
+  const [lastBattleXp, setLastBattleXp] = useState(0);
   const [showOpening, setShowOpening] = useState(false);
+  const [showBestiary, setShowBestiary] = useState(false);
   const [generatingQuestions, setGeneratingQuestions] = useState(false);
   const [questionSource, setQuestionSource] = useState('groq');
   const [questionNotice, setQuestionNotice] = useState('');
   const [run, setRun] = useState(freshRun);
   const [active, setActive] = useState(false);
   const [answerState, setAnswerState] = useState('');
+  const [battleFx, setBattleFx] = useState('');
+  const [koState, setKoState] = useState('');
+  const [damagePopup, setDamagePopup] = useState(null);
   const [best, setBest] = useState(() => Number(localStorage.getItem('safalpath-arena-best')) || 0);
+  const [totalArenaPts, setTotalArenaPts] = useState(() => Math.max(Number(localStorage.getItem('safalpath-arena-total')) || 0, Number(localStorage.getItem('safalpath-arena-best')) || 0));
   const [wins, setWins] = useState(() => Number(localStorage.getItem('safalpath-arena-wins')) || 0);
+  const [guardianDefeats, setGuardianDefeats] = useState(readGuardianDefeats);
   const [reward, setReward] = useState('');
   const [showVictory, setShowVictory] = useState(false);
+  const [showDefeat, setShowDefeat] = useState(false);
+  const [lastOutcome, setLastOutcome] = useState({ score: 0, maxCombo: 0, remainingHp: 0, guardianIndex: 0 });
   const [mode, setMode] = useState('classic');
   const [arenaBadges, setArenaBadges] = useState(readArenaBadges);
   const [newBadges, setNewBadges] = useState([]);
   const [mistakes, setMistakes] = useState([]);
+  const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('safalpath-arena-sound') !== 'off');
   const [jungleProgress, setJungleProgress] = useState(() => Math.max(0, Math.min(JUNGLE_ROUTE.length, Number(localStorage.getItem(SAFAL_YATRA_PROGRESS_KEY)) || 0)));
   const jungleStage = Math.min(jungleProgress, JUNGLE_ROUTE.length - 1);
   const todayKey = new Date().toISOString().slice(0, 10);
   const dailyBestKey = `safalpath-arena-daily-best-${todayKey}`;
+  const dailyBountyKey = `safalpath-arena-bounties-${todayKey}`;
   const [dailyBest, setDailyBest] = useState(() => Number(localStorage.getItem(dailyBestKey)) || 0);
+  const [dailyBounties, setDailyBounties] = useState(() => readDailyBounties(dailyBountyKey));
+  const [relicChest, setRelicChest] = useState(null);
   const dailyModifiers = [
     { name: 'Swift Current', detail: 'Faster rounds · 15 seconds · 1.5× score', seconds: 15, lives: 3, multiplier: 1.5 },
     { name: 'Glass Heart', detail: 'Only two hearts · 18 seconds · 2× score', seconds: 18, lives: 2, multiplier: 2 },
@@ -212,60 +253,186 @@ export default function Arena() {
   ];
   const dayNumber = Math.floor(Date.now() / 86400000);
   const dailyModifier = dailyModifiers[dayNumber % dailyModifiers.length];
-  const [powerups, setPowerups] = useState({ hint: 1, time: 1, shield: 1 });
+  const [powerups, setPowerups] = useState({ hint: 1, time: 1, shield: 1, fury: 1 });
   const [removedOptions, setRemovedOptions] = useState([]);
   const [shieldActive, setShieldActive] = useState(false);
+  const [furyActive, setFuryActive] = useState(false);
+  const [critLanded, setCritLanded] = useState(false);
+  const timeoutRef = useRef(null);
   const questions = run.questions;
   const current = questions[run.round];
+
+  useEffect(() => () => { if (timeoutRef.current) window.clearTimeout(timeoutRef.current); }, []);
+
+  useEffect(() => {
+    const serverBest = Number(user?.skillArena?.bestScore) || 0;
+    const serverTotal = Math.max(Number(user?.skillArena?.totalScore) || 0, serverBest);
+    const serverWins = Number(user?.skillArena?.wins) || 0;
+    setBest(serverBest);
+    setTotalArenaPts(serverTotal);
+    setWins(serverWins);
+    localStorage.setItem('safalpath-arena-best', String(serverBest));
+    localStorage.setItem('safalpath-arena-total', String(serverTotal));
+    localStorage.setItem('safalpath-arena-wins', String(serverWins));
+  }, [currentUserId, user?.skillArena?.bestScore, user?.skillArena?.totalScore, user?.skillArena?.wins]);
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      localStorage.setItem('safalpath-arena-sound', next ? 'on' : 'off');
+      if (next) playArenaSound('powerup', true);
+      return next;
+    });
+  };
 
   useEffect(() => {
     let live = true;
     setLeaderboardLoading(true);
-    API.get(`/user/skill-arena/leaderboard?scope=${leaderboardScope}`)
+    API.get(`/user/skill-arena/leaderboard?scope=${leaderboardScope}&sortBy=${leaderboardSort}`)
       .then(({ data }) => { if (live) { setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []); setLeaderboardError(''); } })
       .catch(() => { if (live) { setLeaderboard([]); setLeaderboardError('Arena rankings need a saved account connection. You can keep playing and retry later.'); } })
       .finally(() => { if (live) setLeaderboardLoading(false); });
     return () => { live = false; };
-  }, [leaderboardScope, leaderboardRefresh]);
+  }, [leaderboardScope, leaderboardSort, leaderboardRefresh]);
 
   const saveArenaRun = (score, won) => {
-    API.post('/user/skill-arena/record', { score, won, mode, category, scope: leaderboardScope })
-      .then(({ data }) => { if (Array.isArray(data.leaderboard)) setLeaderboard(data.leaderboard); })
-      .catch(() => setLeaderboardError('This run was saved locally. Connect the account service to join the shared Arena rankings.'));
+    API.post('/user/skill-arena/record', { score, won, mode, category, scope: leaderboardScope, sortBy: leaderboardSort })
+      .then(({ data }) => {
+        if (Array.isArray(data.leaderboard)) setLeaderboard(data.leaderboard);
+        if (data.user) syncUser(data.user, data.levelInfo);
+        const xpEarned = Number(data.xpAwarded) || (won ? 25 : 10);
+        setLastBattleXp(xpEarned);
+        setLeaderboardError('');
+        setLeaderboardUpdateNote(`+${score.toLocaleString()} Arena pts · +${xpEarned} XP synced to leaderboard!`);
+      })
+      .catch(() => {
+        setLeaderboardError('This run was saved locally. Connect the account service to join the shared Arena rankings.');
+      });
   };
 
-  const finish = (won, score, maxCombo, remainingLives) => {
+  const saveArenaBonus = (points, label) => {
+    setTotalArenaPts((prev) => {
+      const next = prev + points;
+      localStorage.setItem('safalpath-arena-total', String(next));
+      return next;
+    });
+    API.post('/user/skill-arena/bonus', { points, label, scope: leaderboardScope, sortBy: leaderboardSort })
+      .then(({ data }) => {
+        if (Array.isArray(data.leaderboard)) setLeaderboard(data.leaderboard);
+        if (data.user) syncUser(data.user, data.levelInfo);
+        setLeaderboardUpdateNote(`${label}: +${points} Arena pts · +${data.xpAwarded || 15} XP added!`);
+      })
+      .catch(() => {
+        setLeaderboardUpdateNote(`${label}: +${points} Arena pts saved locally!`);
+      });
+  };
+
+  const unlockArenaBadges = (ids = []) => {
+    setArenaBadges((prev) => {
+      const merged = [...new Set([...prev, ...ids])];
+      const added = merged.filter((id) => !prev.includes(id));
+      if (added.length) setNewBadges(added);
+      localStorage.setItem('safalpath-arena-badges', JSON.stringify(merged));
+      return merged;
+    });
+  };
+
+  const claimBounty = (bounty) => {
+    const state = dailyBounties[bounty.id];
+    if (!state?.ready || state?.claimed) return;
+    playArenaSound('victory', soundEnabled);
+    const updated = { ...dailyBounties, [bounty.id]: { ready: true, claimed: true } };
+    setDailyBounties(updated);
+    localStorage.setItem(dailyBountyKey, JSON.stringify(updated));
+    saveArenaBonus(bounty.reward, `Daily Bounty · ${bounty.title}`);
+    unlockArenaBadges(['bounty-hunter', ...(totalArenaPts + bounty.reward >= 2000 ? ['rank-master'] : [])]);
+  };
+
+  const openMysteryChest = () => {
+    if (!relicChest || relicChest.opened) return;
+    playArenaSound('crit', soundEnabled);
+    const bonus = relicChest.points;
+    setRelicChest((prev) => ({ ...prev, opened: true }));
+    saveArenaBonus(bonus, 'Mystery Relic Chest');
+    unlockArenaBadges(['relic-finder', ...(totalArenaPts + bonus >= 2000 ? ['rank-master'] : [])]);
+  };
+
+  const finish = (won, score, maxCombo, remainingLives, remainingHp = 0, usedCrit = false) => {
     setActive(false);
-    if (run.reviewMode) { setReward(won ? 'Rematch complete · missed concepts cleared' : 'Rematch finished · review the answers and try again'); return; }
+    setKoState('');
+    setBattleFx('');
+    if (run.reviewMode) {
+      setReward(won ? 'Rematch complete · missed concepts cleared' : 'Rematch finished · review the answers and try again');
+      if (won) playArenaSound('victory', soundEnabled);
+      return;
+    }
+    const nextTotal = totalArenaPts + score;
+    setTotalArenaPts(nextTotal);
+    localStorage.setItem('safalpath-arena-total', String(nextTotal));
     if (score > best) { setBest(score); localStorage.setItem('safalpath-arena-best', String(score)); }
     if (mode === 'daily' && score > dailyBest) { setDailyBest(score); localStorage.setItem(dailyBestKey, String(score)); }
     saveArenaRun(score, won);
+
+    const nextBounties = { ...dailyBounties };
+    if (won) nextBounties['first-win'] = { ...(nextBounties['first-win'] || {}), ready: true };
+    if (maxCombo >= 3) nextBounties['combo-3'] = { ...(nextBounties['combo-3'] || {}), ready: true };
+    if (['blitz', 'treasure', 'survival'].includes(mode)) nextBounties['mode-trial'] = { ...(nextBounties['mode-trial'] || {}), ready: true };
+    setDailyBounties(nextBounties);
+    localStorage.setItem(dailyBountyKey, JSON.stringify(nextBounties));
+
+    const routeStage = Math.min(run.jungleStage ?? jungleStage, JUNGLE_ROUTE.length - 1);
+    const stars = !won ? 0 : remainingLives >= run.maxLives ? 3 : remainingLives >= run.maxLives - 1 ? 2 : 1;
+    setLastOutcome({ score, maxCombo, remainingHp, guardianIndex: routeStage, stars });
     let clearedRouteStage = null;
     if (won) {
+      playArenaSound('victory', soundEnabled);
       const next = wins + 1; setWins(next); localStorage.setItem('safalpath-arena-wins', String(next));
-      const routeStage = Math.min(run.jungleStage ?? jungleStage, JUNGLE_ROUTE.length - 1);
       clearedRouteStage = routeStage;
       const nextProgress = Math.min(JUNGLE_ROUTE.length, routeStage + 1);
       setJungleProgress(nextProgress); localStorage.setItem(SAFAL_YATRA_PROGRESS_KEY, String(nextProgress));
+      const updatedDefeats = { ...guardianDefeats, [routeStage]: (guardianDefeats[routeStage] || 0) + 1 };
+      setGuardianDefeats(updatedDefeats);
+      localStorage.setItem(SAFAL_DEFEATS_KEY, JSON.stringify(updatedDefeats));
       setReward(routeStage === JUNGLE_ROUTE.length - 1 ? 'The queen is free · Safal Veer' : `${JUNGLE_ROUTE[routeStage].name} defeated · ${JUNGLE_ROUTE[routeStage].reward}`);
+      const chestRoll = mode === 'treasure' || maxCombo >= 3 || Math.random() < 0.55;
+      setRelicChest(chestRoll ? { points: [50, 75, 100][Math.floor(Math.random() * 3)], opened: false } : null);
+      setShowDefeat(false);
       setShowVictory(true);
+    } else {
+      playArenaSound('defeat', soundEnabled);
+      setRelicChest(null);
+      setReward(`${JUNGLE_ROUTE[routeStage].name} held the line · +${score} pts saved to leaderboard`);
+      setShowVictory(false);
+      setShowDefeat(true);
     }
-    else setReward('Battle complete · your best run is saved');
     const earned = new Set(arenaBadges);
     if (won) earned.add('arena-rookie');
     if (won && mode === 'boss') earned.add('dragon-slayer');
     if (won && mode === 'daily') earned.add('daily-champion');
     if (won && mode === 'treasure') earned.add('treasure-scout');
+    if (won && mode === 'survival') earned.add('survivor');
+    if (usedCrit || critLanded || maxCombo >= 3) earned.add('fury-striker');
     if (maxCombo >= 3) earned.add('combo-champion');
+    if (maxCombo >= 4) earned.add('perfect-wave');
+    if (nextTotal >= 2000) earned.add('rank-master');
     if (mode === 'blitz' && score >= 500) earned.add('speed-demon');
     if (won && remainingLives === run.maxLives) earned.add('untouchable');
     if (won && clearedRouteStage !== null) earned.add(`jungle-${clearedRouteStage}`);
-    const updated = [...earned]; setNewBadges(updated.filter((id) => !arenaBadges.includes(id))); setArenaBadges(updated); localStorage.setItem('safalpath-arena-badges', JSON.stringify(updated));
+    const updated = [...earned];
+    setNewBadges(updated.filter((id) => !arenaBadges.includes(id)));
+    setArenaBadges(updated);
+    localStorage.setItem('safalpath-arena-badges', JSON.stringify(updated));
   };
-  const randomizeQuestion = ({ q, options, answer }) => { const ordered = shuffle(options.map((text, index) => ({ text, correct: index === answer }))); return { q, options: ordered.map((item) => item.text), answer: ordered.findIndex((item) => item.correct) }; };
-  const start = async () => {
+
+  const randomizeQuestion = ({ q, options, answer, explanation = '' }) => {
+    const ordered = shuffle(options.map((text, index) => ({ text, correct: index === answer })));
+    return { q, options: ordered.map((item) => item.text), answer: ordered.findIndex((item) => item.correct), explanation };
+  };
+
+  const start = async (skipOpening = false) => {
     if (generatingQuestions) return;
-    setGeneratingQuestions(true); setQuestionNotice('');
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    setGeneratingQuestions(true); setQuestionNotice(''); setShowDefeat(false); setShowVictory(false);
     const stage = jungleProgress >= JUNGLE_ROUTE.length ? 0 : jungleProgress;
     const rules = mode === 'daily' ? { ...MODES.daily, ...dailyModifier } : MODES[mode];
     let questions = [];
@@ -281,7 +448,7 @@ export default function Arena() {
       if (!Array.isArray(data.questions) || data.questions.length < rules.rounds) throw new Error('Groq did not return a complete question set.');
       questions = data.questions.slice(0, rules.rounds).map((item) => ({ q: item.q, options: item.options, answer: item.answer, explanation: item.explanation || '' }));
       source = data.source === 'groq' ? 'groq' : 'local';
-    } catch (error) {
+    } catch {
       source = 'local';
       const used = new Set(recent.map((question) => question.toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
       const fresh = shuffle(questionBank).filter((item) => !used.has(item[0].toLocaleLowerCase().replace(/\s+/g, ' ').trim()));
@@ -291,73 +458,233 @@ export default function Arena() {
     }
     setQuestionSource(source);
     const maxRounds = questions.length;
-    const hp = mode === 'boss' ? maxRounds * rules.damage : rules.hp;
+    const hp = mode === 'boss' || mode === 'survival' ? maxRounds * rules.damage : rules.hp;
     setRun({ ...freshRun(), jungleStage: stage, lives: rules.lives, hp, maxHp: hp, seconds: rules.seconds, roundSeconds: rules.seconds, maxRounds, maxLives: rules.lives, damage: rules.damage, multiplier: rules.multiplier, questions });
     try { localStorage.setItem(recentQuestionKey, JSON.stringify([...recent, ...questions.map((item) => item.q)].slice(-80))); } catch { /* Storage can be unavailable in private browsing. */ }
     if (stage === 0 && jungleProgress >= JUNGLE_ROUTE.length) { setJungleProgress(0); localStorage.setItem(SAFAL_YATRA_PROGRESS_KEY, '0'); }
-    setAnswerState(''); setRemovedOptions([]); setPowerups({ hint: 1, time: 1, shield: 1 }); setShieldActive(false); setMistakes([]); setReward(''); setActive(false); setShowOpening(true); setGeneratingQuestions(false);
+    setAnswerState(''); setBattleFx(''); setKoState(''); setDamagePopup(null);
+    setRemovedOptions([]); setPowerups({ hint: 1, time: 1, shield: 1, fury: 1 });
+    setShieldActive(false); setFuryActive(false); setCritLanded(false);
+    setMistakes([]); setReward('');
+    if (skipOpening) { setShowOpening(false); setActive(true); }
+    else { setActive(false); setShowOpening(true); }
+    setGeneratingQuestions(false);
   };
-  const beginBattle = () => { setShowOpening(false); setActive(true); };
-  const startReview = () => { if (!mistakes.length) return; const questions = mistakes.map((item) => randomizeQuestion(item)); const maxRounds = questions.length; const hp = maxRounds * 25; setMode('classic'); setRun({ ...freshRun(), jungleStage, lives: 3, hp, maxHp: hp, seconds: 30, roundSeconds: 30, maxRounds, maxLives: 3, damage: 25, multiplier: 1, reviewMode: true, questions }); setAnswerState(''); setRemovedOptions([]); setPowerups({ hint: 1, time: 1, shield: 1 }); setShieldActive(false); setMistakes([]); setReward(''); setActive(true); };
+
+  const beginBattle = () => { playArenaSound('powerup', soundEnabled); setShowOpening(false); setActive(true); };
+
+  const startReview = () => {
+    if (!mistakes.length) return;
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    const questions = mistakes.map((item) => randomizeQuestion(item));
+    const maxRounds = questions.length;
+    const hp = maxRounds * 25;
+    setMode('classic');
+    setShowDefeat(false); setShowVictory(false);
+    setRun({ ...freshRun(), jungleStage, lives: 3, hp, maxHp: hp, seconds: 30, roundSeconds: 30, maxRounds, maxLives: 3, damage: 25, multiplier: 1, reviewMode: true, questions });
+    setAnswerState(''); setBattleFx(''); setKoState(''); setDamagePopup(null);
+    setRemovedOptions([]); setPowerups({ hint: 1, time: 1, shield: 1, fury: 1 });
+    setShieldActive(false); setFuryActive(false); setCritLanded(false);
+    setMistakes([]); setReward(''); setActive(true);
+  };
+
   const usePowerup = (type) => {
-    if (!active || answerState || !powerups[type]) return;
+    if (!active || answerState || koState || !powerups[type]) return;
+    if (type === 'shield' && shieldActive) return;
+    if (type === 'fury' && furyActive) return;
+    playArenaSound('powerup', soundEnabled);
     setPowerups((items) => ({ ...items, [type]: items[type] - 1 }));
     if (type === 'hint') setRemovedOptions(shuffle(current.options.map((_, index) => index).filter((index) => index !== current.answer)).slice(0, 2));
     if (type === 'time') setRun((prev) => ({ ...prev, seconds: prev.seconds + 10 }));
     if (type === 'shield') setShieldActive(true);
+    if (type === 'fury') setFuryActive(true);
   };
+
   const choose = (index) => {
-    if (!active || answerState) return;
+    if (!active || answerState || koState) return;
     const correct = index === current.answer;
-    if (!correct) setMistakes((items) => [...items, { q: current.q, options: current.options, answer: current.answer, chosen: index < 0 ? 'Time expired' : current.options[index] }]);
-    setAnswerState(correct ? 'correct' : shieldActive ? 'blocked' : 'wrong');
-    const combo = correct ? run.combo + 1 : 0;
-    const score = run.score + (correct ? Math.round((100 + Math.min(run.combo, 4) * 25) * run.multiplier) : 0);
-    const maxCombo = Math.max(run.maxCombo || 0, combo);
-    const hp = Math.max(0, run.hp - (correct ? run.damage : 0));
+    if (!correct) setMistakes((items) => [...items, { q: current.q, options: current.options, answer: current.answer, chosen: index < 0 ? 'Time expired' : current.options[index], explanation: current.explanation || EXPLANATIONS[current.q] || '' }]);
     const shieldBlocked = !correct && shieldActive;
-    const lives = run.lives - (correct || shieldBlocked ? 0 : 1);
-    window.setTimeout(() => {
-      const round = run.round + 1;
-      setShieldActive((activeShield) => activeShield && !shieldBlocked);
-      setRemovedOptions([]);
-      if (hp <= 0 || round >= run.maxRounds || lives <= 0) { setRun((prev) => ({ ...prev, round, hp, lives, combo, maxCombo, score })); finish(hp <= 0, score, maxCombo, lives); }
-      else { setRun((prev) => ({ ...prev, round, hp, lives, combo, maxCombo, score, seconds: run.roundSeconds })); setAnswerState(''); }
-    }, 650);
+    const nextCombo = correct ? run.combo + 1 : 0;
+    const isCrit = correct && (furyActive || nextCombo >= 3);
+    if (isCrit) setCritLanded(true);
+    const dmgMultiplier = furyActive ? 2 : 1;
+    const critBonusDmg = nextCombo >= 3 ? 10 : 0;
+    const totalDamage = correct ? run.damage * dmgMultiplier + critBonusDmg : 0;
+    const hp = Math.max(0, run.hp - totalDamage);
+    const furyScoreMult = furyActive ? 1.5 : 1;
+    const survivalScale = mode === 'survival' ? 1 + Math.min(nextCombo, 5) * 0.15 : 1;
+    const gainedPts = correct ? Math.round((100 + Math.min(run.combo, 4) * 25) * run.multiplier * furyScoreMult * survivalScale) : 0;
+    const score = run.score + gainedPts;
+    const maxCombo = Math.max(run.maxCombo || 0, nextCombo);
+    const bonusLife = mode === 'survival' && correct && nextCombo > 0 && nextCombo % 3 === 0 && run.lives < run.maxLives ? 1 : 0;
+    const lives = Math.min(run.maxLives, run.lives - (correct || shieldBlocked ? 0 : 1) + bonusLife);
+
+    setAnswerState(correct ? 'correct' : shieldBlocked ? 'blocked' : 'wrong');
+    if (correct) {
+      setBattleFx(isCrit ? 'crit' : 'hit');
+      setDamagePopup({ id: Date.now(), text: isCrit ? `⚡ CRIT -${totalDamage} HP!` : `-${totalDamage} HP`, tone: isCrit ? 'crit' : 'hit' });
+      playArenaSound(isCrit ? 'crit' : 'hit', soundEnabled);
+    } else if (shieldBlocked) {
+      setBattleFx('blocked');
+      setDamagePopup({ id: Date.now(), text: '🛡️ BLOCKED!', tone: 'blocked' });
+      playArenaSound('blocked', soundEnabled);
+    } else {
+      setBattleFx('lunge');
+      setDamagePopup({ id: Date.now(), text: index < 0 ? '⌛ TIME OUT · -1 ❤️' : '💥 -1 ❤️', tone: 'wrong' });
+      playArenaSound('wrong', soundEnabled);
+    }
+
+    const round = run.round + 1;
+    const battleOver = hp <= 0 || round >= run.maxRounds || lives <= 0;
+    const won = hp <= 0;
+
+    if (battleOver) {
+      setRun((prev) => ({ ...prev, hp, lives, combo: nextCombo, maxCombo, score }));
+      timeoutRef.current = window.setTimeout(() => {
+        setKoState(won ? 'monster-ko' : 'player-ko');
+        setDamagePopup({ id: Date.now() + 1, text: won ? '💥 GUARDIAN DEFEATED!' : '💔 OVERWHELMED!', tone: won ? 'ko' : 'wrong' });
+        timeoutRef.current = window.setTimeout(() => {
+          setRun((prev) => ({ ...prev, round, hp, lives, combo: nextCombo, maxCombo, score }));
+          finish(won, score, maxCombo, lives, hp, critLanded || isCrit);
+        }, 900);
+      }, 650);
+    } else {
+      timeoutRef.current = window.setTimeout(() => {
+        setShieldActive((activeShield) => activeShield && !shieldBlocked);
+        if (correct && furyActive) setFuryActive(false);
+        setRemovedOptions([]);
+        setBattleFx('');
+        setDamagePopup(null);
+        setRun((prev) => ({ ...prev, round, hp, lives, combo: nextCombo, maxCombo, score, seconds: run.roundSeconds }));
+        setAnswerState('');
+      }, 800);
+    }
   };
+
   useEffect(() => {
-    if (!active || answerState) return undefined;
+    if (!active || answerState || koState) return undefined;
     if (run.seconds === 0) { choose(-1); return undefined; }
     const timer = window.setInterval(() => setRun((prev) => ({ ...prev, seconds: Math.max(0, prev.seconds - 1) })), 1000);
     return () => window.clearInterval(timer);
-  }, [active, answerState, run.round, run.seconds]);
+  }, [active, answerState, koState, run.round, run.seconds]);
+
+  const activeGuardian = JUNGLE_ROUTE[run.jungleStage] || JUNGLE_ROUTE[jungleStage];
+  const hpPercent = run.maxHp ? Math.max(0, Math.round((run.hp / run.maxHp) * 100)) : 0;
+  const isEnraged = active && hpPercent > 0 && hpPercent <= 45;
+  const isFinalWave = active && run.round + 1 === run.maxRounds;
+  const yourRankIndex = leaderboard.findIndex((entry) => String(entry.id || entry._id) === currentUserId);
+  const currentRankIdx = ARENA_RANKS.reduce((bestIdx, tier, idx) => (totalArenaPts >= tier.min ? idx : bestIdx), 0);
+  const currentRank = ARENA_RANKS[currentRankIdx];
+  const nextRank = ARENA_RANKS[currentRankIdx + 1] || null;
+  const rankProgress = nextRank ? Math.min(100, Math.max(0, Math.round(((totalArenaPts - currentRank.min) / (nextRank.min - currentRank.min)) * 100))) : 100;
+  const claimedBounties = DAILY_BOUNTIES.filter((b) => dailyBounties[b.id]?.claimed).length;
 
   return <div className="arena-page space-y-6">
     {showOpening && <div className="safar-opening-overlay" role="dialog" aria-modal="true" aria-labelledby="safar-opening-title"><section className="safar-opening-card"><div className="safar-opening-scene" aria-hidden="true"><span className="capture-moon">☾</span><span className="capture-dragon">🐉</span><span className="captured-queen">👸</span><span className="capture-cage">✧ ⛓ ✧</span><span className="king-journey">🤴</span><span className="king-horse">🐎</span><span className="king-boat">⛵</span><span className="opening-peacock">🦚</span><span className="opening-parrot">🦜</span></div><div className="safar-opening-copy"><span className="eyebrow"><Swords size={14}/> SAFAL YATRA · QUEST {Math.min(run.jungleStage + 1, JUNGLE_ROUTE.length)} OF {JUNGLE_ROUTE.length}</span><h2 id="safar-opening-title">The dragon has captured the queen!</h2><p>Mahashesh has taken the queen to Rajkumari Durg. The king begins his journey at <b>{JUNGLE_ROUTE[run.jungleStage]?.title}</b>. Solve your {trackLabel} questions, defeat <b>{JUNGLE_ROUTE[run.jungleStage]?.name}</b>, and clear the path to her.</p><div className="safar-opening-mantra">Safal Shakti · Gyaan Deep · Vijay Utsav</div><div className="safar-opening-actions"><button type="button" className="primary-button" onClick={beginBattle}><Swords size={16}/> Ride out with the king</button><button type="button" className="secondary-button" onClick={() => setShowOpening(false)}>Return to the quest map</button></div></div></section></div>}
-    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 34 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.09}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene" aria-hidden="true">{run.jungleStage === JUNGLE_ROUTE.length - 1 ? <><span className="victory-king">🤴</span><span className="victory-queen">👸</span><span className="victory-dragon">🐉</span><span className="victory-crown">👑</span></> : <span className="jungle-victory-monster">{JUNGLE_ROUTE[run.jungleStage]?.emoji || '🌿'}</span>}<span className="victory-firework">✦</span></div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === JUNGLE_ROUTE.length - 1 ? 'MAHASHESH DEFEATED · VIJAY UTSAV' : 'GUARDIAN DEFEATED · SAFAL YATRA'}</span><h2 id="dragon-victory-title">{run.jungleStage === JUNGLE_ROUTE.length - 1 ? 'The king has rescued the queen!' : `${JUNGLE_ROUTE[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === JUNGLE_ROUTE.length - 1 ? `The king and queen reunite after your ${run.score.toLocaleString()}-point journey. Safal Yatra is complete!` : `${JUNGLE_ROUTE[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. The next jungle path is now open.`}</p><div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(); }}><Swords size={15}/>{jungleProgress >= JUNGLE_ROUTE.length ? 'Start a new jungle run' : 'Continue along the route'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See my battle report</button></div></section></div>}
-    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> SAFAL YATRA · BHARAT EXPEDITION</span><h1>Cross forests, caves, and oceans. Rescue the queen.</h1><p>Travel Safal Yatra through Indian-inspired forests, echo caves, waterfalls, and ocean islands. Win each knowledge battle to defeat its guardian and unlock the next destination.</p><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><span>🌴</span><i>🦜</i></div></header>
-    <section className="jungle-route theme-card" aria-label="Jungle quest route"><header><div><span className="eyebrow"><MapPin size={14}/> YOUR QUEST MAP</span><h2>{jungleProgress >= JUNGLE_ROUTE.length ? 'Vijay Utsav · the queen is safe!' : `Safal Yatra · ${jungleProgress}/${JUNGLE_ROUTE.length} guardians defeated`}</h2><p>{jungleProgress >= JUNGLE_ROUTE.length ? 'You completed Safal Yatra. Start again to explore the route once more.' : 'Defeat the guardian at each stop to open the next part of the route.'}</p></div><span className="jungle-map-compass" aria-hidden="true">N<br/>✦</span></header><div className="safar-wildlife" aria-hidden="true"><i className="wildlife-peacock">🦚</i><i className="wildlife-elephant">🐘</i><i className="wildlife-monkey">🐒</i><i className="wildlife-parrot">🦜</i><i className="wildlife-turtle">🐢</i><i className="wildlife-dolphin">🐬</i></div><div className="jungle-route-path">{JUNGLE_ROUTE.map((stop, index) => { const cleared = index < jungleProgress; const currentStop = index === jungleStage && jungleProgress < JUNGLE_ROUTE.length; return <article key={stop.name} className={`jungle-stop ${stop.biome} ${cleared ? 'cleared' : ''} ${currentStop ? 'current' : ''} ${index === JUNGLE_ROUTE.length - 1 ? 'boss-stop' : ''}`}><span className="jungle-stop-marker" aria-hidden="true">{cleared ? '✓' : stop.emoji}</span><span className="jungle-stop-copy"><small>{cleared ? 'PATH CLEARED' : currentStop ? 'CURRENT ENCOUNTER' : stop.place}</small><b>{stop.name}</b><em>{stop.title}</em></span>{currentStop && !active && <button type="button" className="jungle-stop-action" onClick={start}>{jungleProgress === JUNGLE_ROUTE.length - 1 ? 'Face the dragon' : 'Enter this path'} <Swords size={14}/></button>}{index < JUNGLE_ROUTE.length - 1 && <i className="jungle-vine-link" aria-hidden="true"/>}</article>; })}<div className="safar-king-traveller" style={{ left: (jungleProgress >= JUNGLE_ROUTE.length ? 84 : 5 + (jungleStage / (JUNGLE_ROUTE.length - 1)) * 78) + "%" }} aria-label="The king travels along the Safal Yatra route"><span>🤴</span><small>THE KING</small></div><div className={`jungle-queen ${jungleProgress >= JUNGLE_ROUTE.length ? 'rescued' : ''}`} aria-label={jungleProgress >= JUNGLE_ROUTE.length ? 'Queen rescued' : 'Queen waiting at the final island'}>{jungleProgress >= JUNGLE_ROUTE.length ? '👸✨' : '👸'}<small>{jungleProgress >= JUNGLE_ROUTE.length ? 'RESCUED!' : 'RESCUE THE QUEEN'}</small></div></div></section>
-    <section className="arena-stats"><article><Trophy/><b>{best}</b><small>Personal best</small></article><article><Shield/><b>{wins}</b><small>Victories</small></article><article><Flame/><b>{Math.min(wins, 7)}</b><small>Battle rank</small></article><article><Sparkles/><b>{dailyBest}</b><small>Today’s best</small></article></section>
-    <section className="skill-arena-leaderboard theme-card" aria-labelledby="skill-arena-leaderboard-title"><header><div><span className="eyebrow"><Medal size={14}/> SKILL UP ARENA · LEADERBOARD</span><h2 id="skill-arena-leaderboard-title">Challenge the champions.</h2><p>Rankings are separate from your SafalPath XP leaderboard. Scores use your best Arena battle.</p></div><Trophy className="skill-arena-trophy" size={27}/></header><div className="skill-arena-rank-tabs" role="group" aria-label="Choose leaderboard"><button type="button" className={leaderboardScope === 'all' ? 'selected' : ''} aria-pressed={leaderboardScope === 'all'} onClick={() => setLeaderboardScope('all')}>Arena Masters</button><button type="button" className={leaderboardScope === 'track' ? 'selected' : ''} aria-pressed={leaderboardScope === 'track'} onClick={() => setLeaderboardScope('track')}>My role + degree</button></div>{leaderboardLoading ? <p className="skill-arena-rank-empty" role="status">Loading Arena rankings…</p> : leaderboardError ? <p className="skill-arena-rank-error" role="status">{leaderboardError}</p> : leaderboard.length === 0 ? <p className="skill-arena-rank-empty">No Arena scores in this board yet. Defeat your first guardian to claim a place.</p> : <ol className="skill-arena-rank-list">{leaderboard.map((entry,index) => <li key={entry.id || entry._id || `${entry.name}-${index}`} className={(entry.id || entry._id) === user?._id ? 'is-you' : ''}><span className="skill-arena-rank-number">{index < 3 ? ['🥇','🥈','🥉'][index] : index + 1}</span><span className="skill-arena-rank-avatar" aria-hidden="true">{entry.avatar || '🌱'}</span><span className="skill-arena-rank-person"><b>{entry.name}{(entry.id || entry._id) === user?._id ? ' · you' : ''}</b><small>{entry.targetRole || 'Open learning'} · {entry.degree || 'Other'}</small></span><span className="skill-arena-rank-score"><b>{entry.bestScore}</b><small>best pts · {entry.wins || 0} wins</small></span></li>)}</ol>}{!leaderboardLoading && leaderboardError && <button type="button" className="skill-arena-rank-retry" onClick={() => setLeaderboardRefresh((n) => n + 1)}>Retry rankings</button>}<small className="skill-arena-track-label">Your path: {trackLabel}</small></section>
+
+    {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE</span><h2 id="arena-bestiary-title">Safal Yatra Bestiary</h2><p>Inspect each guardian’s biome, signature strike, lore, and how many times you have defeated them.</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{JUNGLE_ROUTE.map((guardian, idx) => { const count = guardianDefeats[idx] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><span>{guardian.emoji}</span>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span></div></div></article>; })}</div></section></div>}
+
+    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">DEFEATED</span>{run.jungleStage === JUNGLE_ROUTE.length - 1 ? <><span className="victory-king">🤴</span><span className="victory-queen">👸</span><span className="victory-dragon">🐉</span><span className="victory-crown">👑</span></> : <><span className="victory-king">🤴</span><span className="jungle-victory-monster">{JUNGLE_ROUTE[run.jungleStage]?.emoji || '🌿'}</span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === JUNGLE_ROUTE.length - 1 ? 'MAHASHESH DEFEATED · VIJAY UTSAV' : 'GUARDIAN DEFEATED · SAFAL YATRA'}</span><h2 id="dragon-victory-title">{run.jungleStage === JUNGLE_ROUTE.length - 1 ? 'The king has rescued the queen!' : `${JUNGLE_ROUTE[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === JUNGLE_ROUTE.length - 1 ? `The king and queen reunite after your ${run.score.toLocaleString()}-point journey. Safal Yatra is complete!` : `${JUNGLE_ROUTE[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. The next jungle path is now open.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : '🧰'}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= JUNGLE_ROUTE.length ? 'Start a new jungle run' : 'Continue along the route'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
+
+    {showDefeat && <div className="arena-defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-defeat-title"><div className="defeat-embers" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 41 + 9) % 100}%`, animationDelay: `${(index % 7) * 0.18}s` }}/>)}</div><section className="arena-defeat-card"><button type="button" className="dragon-victory-close" onClick={() => setShowDefeat(false)} aria-label="Close battle summary">×</button><div className="arena-defeat-scene" aria-hidden="true"><span className="defeat-guardian">{JUNGLE_ROUTE[lastOutcome.guardianIndex]?.emoji || '🐉'}</span><span className="defeat-broken-shield">💔</span><span className="defeat-slash">⚡</span></div><span className="eyebrow defeat-eyebrow"><Skull size={14}/> GUARDIAN HELD THE PASS · TRY AGAIN</span><h2 id="arena-defeat-title">{JUNGLE_ROUTE[lastOutcome.guardianIndex]?.name} stood strong!</h2><p>The guardian countered with {JUNGLE_ROUTE[lastOutcome.guardianIndex]?.attack || 'a heavy blow'} ({lastOutcome.remainingHp} vitality left). Your effort still earned leaderboard points and XP.</p><div className="victory-score-strip defeat-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 10} XP</b><small>Effort XP</small></span></div><div className="dragon-victory-actions">{mistakes.length > 0 && <button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</button>}<button type="button" className={mistakes.length > 0 ? 'secondary-button' : 'primary-button'} onClick={() => start(true)}><RotateCcw size={15}/> Rematch {JUNGLE_ROUTE[lastOutcome.guardianIndex]?.name}</button><button type="button" className="secondary-button" onClick={() => setShowDefeat(false)}>Back to camp</button></div></section></div>}
+
+    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> SAFAL YATRA · BHARAT EXPEDITION</span><h1>Cross forests, caves, and oceans. Rescue the queen.</h1><p>Travel Safal Yatra through Indian-inspired forests, echo caves, waterfalls, and ocean islands. Win each knowledge battle to defeat its guardian and unlock the next destination.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'SFX On' : 'SFX Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><span>🌴</span><i>🦜</i></div></header>
+
+    <section className="jungle-route theme-card" aria-label="Jungle quest route"><header><div><span className="eyebrow"><MapPin size={14}/> YOUR QUEST MAP</span><h2>{jungleProgress >= JUNGLE_ROUTE.length ? 'Vijay Utsav · the queen is safe!' : `Safal Yatra · ${jungleProgress}/${JUNGLE_ROUTE.length} guardians defeated`}</h2><p>{jungleProgress >= JUNGLE_ROUTE.length ? 'You completed Safal Yatra. Start again to explore the route once more.' : 'Defeat the guardian at each stop to open the next part of the route.'}</p></div><span className="jungle-map-compass" aria-hidden="true">N<br/>✦</span></header><div className="safar-wildlife" aria-hidden="true"><i className="wildlife-peacock">🦚</i><i className="wildlife-elephant">🐘</i><i className="wildlife-monkey">🐒</i><i className="wildlife-parrot">🦜</i><i className="wildlife-turtle">🐢</i><i className="wildlife-dolphin">🐬</i></div><div className="jungle-route-scroll"><div className="jungle-route-path">{JUNGLE_ROUTE.map((stop, index) => { const cleared = index < jungleProgress; const currentStop = index === jungleStage && jungleProgress < JUNGLE_ROUTE.length; return <article key={stop.name} className={`jungle-stop ${stop.biome} ${cleared ? 'cleared' : ''} ${currentStop ? 'current' : ''} ${index === JUNGLE_ROUTE.length - 1 ? 'boss-stop' : ''}`}><button type="button" className="jungle-stop-marker" onClick={() => setShowBestiary(true)} title={`Inspect ${stop.name} in Bestiary`} aria-label={`Inspect ${stop.name}`}>{cleared ? '✓' : stop.emoji}</button><span className="jungle-stop-copy"><small>{cleared ? 'PATH CLEARED' : currentStop ? 'CURRENT ENCOUNTER' : stop.place}</small><b>{stop.name}</b><em>{stop.title}</em></span>{currentStop && !active && <button type="button" className="jungle-stop-action" onClick={() => start(false)}>{jungleProgress === JUNGLE_ROUTE.length - 1 ? 'Face the dragon' : 'Enter this path'} <Swords size={14}/></button>}{index < JUNGLE_ROUTE.length - 1 && <i className="jungle-vine-link" aria-hidden="true"/>}</article>; })}<div className="safar-king-traveller" style={{ left: (jungleProgress >= JUNGLE_ROUTE.length ? 84 : 5 + (jungleStage / (JUNGLE_ROUTE.length - 1)) * 78) + "%" }} aria-label="The king travels along the Safal Yatra route"><span>🤴</span><small>THE KING</small></div><div className={`jungle-queen ${jungleProgress >= JUNGLE_ROUTE.length ? 'rescued' : ''}`} aria-label={jungleProgress >= JUNGLE_ROUTE.length ? 'Queen rescued' : 'Queen waiting at the final island'}>{jungleProgress >= JUNGLE_ROUTE.length ? '👸✨' : '👸'}<small>{jungleProgress >= JUNGLE_ROUTE.length ? 'RESCUED!' : 'RESCUE THE QUEEN'}</small></div></div></div></section>
+
+    <section className="arena-stats"><article><Trophy/><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></article><article><Sparkles/><b>{best.toLocaleString()}</b><small>Best run</small></article><article><Shield/><b>{wins}</b><small>Victories</small></article><article><Flame/><b>{dailyBest.toLocaleString()}</b><small>Today’s best</small></article></section>
+
+    <section className="arena-rank-banner theme-card" aria-label="Warrior rank progression">
+      <div className="arena-rank-crest"><span>{currentRank.icon}</span></div>
+      <div className="arena-rank-copy">
+        <div><small>ARENA WARRIOR RANK</small><b>{currentRank.name}</b></div>
+        <div className="arena-rank-bar"><i style={{ width: `${rankProgress}%` }}/></div>
+        <small>{nextRank ? `${(nextRank.min - totalArenaPts).toLocaleString()} pts to ${nextRank.icon} ${nextRank.name}` : 'Maximum Arena rank achieved!'}</small>
+      </div>
+      <div className="arena-rank-streak"><b>🔥 {user?.skillArena?.winStreak || 0}</b><small>Win streak</small></div>
+    </section>
+
+    <section className="arena-bounties-card theme-card" aria-label="Daily Arena Bounties">
+      <header><div><span className="eyebrow"><Sparkles size={13}/> DAILY ARENA BOUNTIES</span><h2>Complete missions for bonus leaderboard points.</h2></div><span className="arena-achievement-count">{claimedBounties}/{DAILY_BOUNTIES.length} claimed</span></header>
+      <div className="arena-bounties-grid">
+        {DAILY_BOUNTIES.map((bounty) => {
+          const state = dailyBounties[bounty.id] || {};
+          return <article key={bounty.id} className={`bounty-item ${state.claimed ? 'claimed' : state.ready ? 'ready' : ''}`}>
+            <div><b>{bounty.title}</b><small>{bounty.detail}</small></div>
+            {state.claimed ? <span className="bounty-done">✓ Claimed</span> : state.ready ? <button type="button" className="bounty-claim-btn" onClick={() => claimBounty(bounty)}>Claim +{bounty.reward} pts</button> : <span className="bounty-reward">+{bounty.reward} pts</span>}
+          </article>;
+        })}
+      </div>
+    </section>
+
+    <section className="skill-arena-leaderboard theme-card" aria-labelledby="skill-arena-leaderboard-title"><header><div><span className="eyebrow"><Medal size={14}/> SKILL UP ARENA · LEADERBOARD</span><h2 id="skill-arena-leaderboard-title">Challenge the champions.</h2><p>Every battle updates your cumulative Arena points and awards profile XP. Toggle between total points and single-run high scores.</p></div><button type="button" className="arena-rank-refresh-btn" onClick={() => setLeaderboardRefresh((n) => n + 1)} aria-label="Refresh Arena leaderboard"><RefreshCw size={15} className={leaderboardLoading ? 'arena-ai-loading' : ''}/></button></header>{leaderboardUpdateNote && <div className="arena-leaderboard-updated" role="status"><Sparkles size={14}/><span>{leaderboardUpdateNote}</span></div>}<div className="arena-leaderboard-controls"><div className="skill-arena-rank-tabs" role="group" aria-label="Choose leaderboard scope"><button type="button" className={leaderboardScope === 'all' ? 'selected' : ''} aria-pressed={leaderboardScope === 'all'} onClick={() => setLeaderboardScope('all')}>Arena Masters</button><button type="button" className={leaderboardScope === 'track' ? 'selected' : ''} aria-pressed={leaderboardScope === 'track'} onClick={() => setLeaderboardScope('track')}>My role + degree</button></div><div className="skill-arena-rank-tabs" role="group" aria-label="Sort leaderboard by"><button type="button" className={leaderboardSort === 'total' ? 'selected' : ''} aria-pressed={leaderboardSort === 'total'} onClick={() => setLeaderboardSort('total')}>Total points</button><button type="button" className={leaderboardSort === 'best' ? 'selected' : ''} aria-pressed={leaderboardSort === 'best'} onClick={() => setLeaderboardSort('best')}>Best run</button></div></div>{leaderboardLoading ? <p className="skill-arena-rank-empty" role="status">Loading Arena rankings…</p> : leaderboardError ? <p className="skill-arena-rank-error" role="status">{leaderboardError}</p> : leaderboard.length === 0 ? <p className="skill-arena-rank-empty">No Arena scores in this board yet. Battle your first guardian to claim a place.</p> : <ol className="skill-arena-rank-list">{leaderboard.map((entry, index) => { const entryId = String(entry.id || entry._id || ''); const isYou = entryId === currentUserId; const shownScore = leaderboardSort === 'best' ? (entry.bestScore || 0) : (entry.totalScore || entry.bestScore || 0); return <li key={entryId || `${entry.name}-${index}`} className={isYou ? 'is-you' : ''}><span className="skill-arena-rank-number">{index < 3 ? ['🥇','🥈','🥉'][index] : index + 1}</span><span className="skill-arena-rank-avatar" aria-hidden="true">{entry.avatar || '🌱'}</span><span className="skill-arena-rank-person"><b>{entry.name}{isYou ? ' · you' : ''}</b><small>{entry.targetRole || 'Open learning'} · {entry.degree || 'Other'}{entry.winStreak >= 2 ? ` · 🔥 ${entry.winStreak} streak` : ''}</small></span><span className="skill-arena-rank-score"><b>{shownScore.toLocaleString()} pts</b><small>{leaderboardSort === 'best' ? `total ${(entry.totalScore || entry.bestScore || 0).toLocaleString()} · ` : `best ${(entry.bestScore || 0).toLocaleString()} · `}{entry.wins || 0} wins</small></span></li>; })}</ol>}{!leaderboardLoading && leaderboardError && <button type="button" className="skill-arena-rank-retry" onClick={() => setLeaderboardRefresh((n) => n + 1)}>Retry rankings</button>}<small className="skill-arena-track-label">Your path: {trackLabel}</small></section>
+
     <section className="arena-achievement-board theme-card"><header><div><span className="eyebrow"><Medal size={13}/> ARENA QUEST BOARD</span><h2>Earn your battle titles.</h2><p>Achievements save on this device and unlock as your play style improves.</p></div><span className="arena-achievement-count">{arenaBadges.length}/{ARENA_BADGES.length} unlocked</span></header><div className="arena-achievement-grid">{ARENA_BADGES.map((badge) => { const unlocked = arenaBadges.includes(badge.id); return <article key={badge.id} className={unlocked ? 'unlocked' : ''}>{unlocked ? <BadgeCheck size={19}/> : <LockKeyhole size={18}/>}<span><b>{badge.title}</b><small>{badge.detail}</small></span>{newBadges.includes(badge.id) && <i>NEW</i>}</article>; })}</div></section>
-    {!active ? <section className={`arena-lobby theme-card ${mode === 'treasure' ? 'treasure-hunt-lobby' : ''}`}>
-      <div className="arena-monster-card jungle-encounter-card">
-        <span className="arena-monster" aria-hidden="true">{mode === 'treasure' ? '🧰' : jungleProgress >= JUNGLE_ROUTE.length ? '👑' : JUNGLE_ROUTE[jungleStage].emoji}</span>
-        <div><span className="eyebrow">{reward ? 'LATEST ENCOUNTER' : 'GUARDIAN AHEAD'}</span>
+
+    {!active ? <section className={`arena-lobby theme-card ${mode === 'treasure' ? 'treasure-hunt-lobby' : ''} ${mode === 'survival' ? 'survival-lobby' : ''}`}>
+      <div className={`arena-monster-card jungle-encounter-card biome-${JUNGLE_ROUTE[jungleStage].biome}`}>
+        <div className="arena-monster-stage">
+          <span className="arena-monster" aria-hidden="true">{mode === 'treasure' ? '🧰' : jungleProgress >= JUNGLE_ROUTE.length ? '👑' : JUNGLE_ROUTE[jungleStage].emoji}</span>
+          <i className="monster-floor-shadow" aria-hidden="true"/>
+        </div>
+        <div><span className="eyebrow">{reward ? 'LATEST ENCOUNTER' : `GUARDIAN AHEAD · ${JUNGLE_ROUTE[jungleStage].element.toUpperCase()}`}</span>
           <h2>{jungleProgress >= JUNGLE_ROUTE.length ? 'The path is yours, Safal Veer!' : JUNGLE_ROUTE[jungleStage].name}</h2>
-          <p>{reward || (mode === 'treasure' ? `Hidden relic trail · answer six role and degree-based riddles to uncover the treasure. You have an extra heart and earn bonus points.` : `${JUNGLE_ROUTE[jungleStage].title}. Choose a battle style, answer correctly to drain the guardian’s vitality, and keep your hearts safe.`)}</p>
+          <p>{reward || (mode === 'treasure' ? 'Hidden relic trail · answer six role and degree-based riddles to uncover the treasure. You have an extra heart and earn bonus points.' : `${JUNGLE_ROUTE[jungleStage].title}. ${JUNGLE_ROUTE[jungleStage].lore}`)}</p>
           {reward && <b className="arena-reward"><Sparkles size={15}/> Safal Yatra reward · {reward}</b>}
         </div>
       </div>
-      {mistakes.length > 0 && <details className="arena-review-panel"><summary>Review {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</summary><ol>{mistakes.map((item, index) => <li key={`${index}-${item.q}`}><b>{item.q}</b><p><span>Your answer:</span> {item.chosen}</p><p><span>Best answer:</span> {item.options[item.answer]}</p><small>{EXPLANATIONS[item.q] || 'Review the idea, then try another example on your next trail.'}</small></li>)}</ol><button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice missed questions</button></details>}
+      {mistakes.length > 0 && <details className="arena-review-panel"><summary>Review {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</summary><ol>{mistakes.map((item, index) => <li key={`${index}-${item.q}`}><b>{item.q}</b><p><span>Your answer:</span> {item.chosen}</p><p><span>Best answer:</span> {item.options[item.answer]}</p><small>{item.explanation || EXPLANATIONS[item.q] || 'Review the idea, then try another example on your next trail.'}</small></li>)}</ol><button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice missed questions</button></details>}
       <div className="arena-mode-picker"><span>CHOOSE YOUR BATTLE · QUESTIONS PERSONALIZED FOR {trackLabel.toUpperCase()}</span>{Object.entries(MODES).map(([id, option]) => <button type="button" disabled={generatingQuestions} className={`arena-mode-option mode-${id} ${mode === id ? 'selected' : ''}`} key={id} onClick={() => setMode(id)}><b>{option.title}</b><small>{id === 'daily' ? dailyModifier.detail : option.detail}</small></button>)}</div>
       {questionNotice && <p className="arena-question-source local" role="status">{questionNotice}</p>}
-      <div className="arena-lobby-footer"><span>Safal Yatra · Groq AI creates a fresh role + degree quiz for every round</span><button type="button" className="primary-button" onClick={start} disabled={generatingQuestions}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Aria is creating fresh questions…</> : <><Sparkles size={16}/>{jungleProgress === JUNGLE_ROUTE.length - 1 ? 'Challenge Mahashesh' : jungleProgress >= JUNGLE_ROUTE.length ? 'Begin a new Safal Yatra' : `Enter ${JUNGLE_ROUTE[jungleStage].name}’s territory`}</>}</button></div>
-    </section> : <section className={`arena-battle theme-card ${mode === 'treasure' ? 'treasure-hunt-battle' : ''}`}>
+      <div className="arena-lobby-footer"><span>Safal Yatra · Groq AI creates a fresh role + degree quiz for every round</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Aria is creating fresh questions…</> : <><Sparkles size={16}/>{jungleProgress === JUNGLE_ROUTE.length - 1 ? 'Challenge Mahashesh' : jungleProgress >= JUNGLE_ROUTE.length ? 'Begin a new Safal Yatra' : `Enter ${JUNGLE_ROUTE[jungleStage].name}’s territory`}</>}</button></div>
+    </section> : <section className={`arena-battle theme-card ${mode === 'treasure' ? 'treasure-hunt-battle' : ''} ${mode === 'survival' ? 'survival-battle' : ''} ${battleFx ? `fx-${battleFx}` : ''} ${koState ? `ko-${koState}` : ''} ${isEnraged ? 'monster-enraged' : ''}`}>
       <div className="arena-battle-top"><span>TRAIL WAVE {run.round + 1} / {run.maxRounds}</span><span className={run.seconds <= 5 ? 'arena-time urgent' : 'arena-time'}><Zap size={15}/>{run.seconds}s</span><span className="arena-hearts" aria-label={`${run.lives} hearts remaining`}>{Array.from({ length: run.maxLives }, (_, i) => <Heart key={i} size={18} fill={i < run.lives ? 'currentColor' : 'none'} className={i < run.lives ? 'alive' : ''}/>)}</span></div>
-      <div className="arena-enemy jungle-battle-enemy"><span className="arena-enemy-avatar" aria-hidden="true">{JUNGLE_ROUTE[run.jungleStage]?.emoji || '🐉'}</span><div><b>{run.hp <= 50 ? `${JUNGLE_ROUTE[run.jungleStage]?.name} is weakening!` : JUNGLE_ROUTE[run.jungleStage]?.name}</b><small>{JUNGLE_ROUTE[run.jungleStage]?.title}</small><div className="arena-health" role="progressbar" aria-label="Guardian vitality" aria-valuenow={Math.max(0, Math.round(run.hp / run.maxHp * 100))} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${run.hp / run.maxHp * 100}%` }}/></div><small>{run.hp} / {run.maxHp} vitality</small></div><span className="arena-combo">{shieldActive ? '🛡️ SHIELD READY' : run.combo >= 2 ? `⚡ ${run.combo} COMBO` : `${run.score} pts`}</span></div>
-      <div className="arena-powerups"><span>SAFAL SHAKTI</span><button type="button" onClick={() => usePowerup('hint')} disabled={!powerups.hint || Boolean(answerState)}><Lightbulb size={15}/> Hint <small>{powerups.hint}</small></button><button type="button" onClick={() => usePowerup('time')} disabled={!powerups.time || Boolean(answerState)}><Timer size={15}/> +10 sec <small>{powerups.time}</small></button><button type="button" onClick={() => usePowerup('shield')} disabled={!powerups.shield || Boolean(answerState) || shieldActive}><Shield size={15}/> Shield <small>{powerups.shield}</small></button></div>
-      <article className="arena-question"><span>WAVE {run.round + 1} · {trackLabel.toUpperCase()} TRIAL <i className={`arena-question-source-tag ${questionSource}`}>{questionSource === 'groq' ? '✦ GROQ AI' : 'LOCAL PRACTICE'}</i></span><h2>{current?.q}</h2><div className="arena-options">{current?.options.map((option, index) => <button type="button" key={`${run.round}-${option}`} className={`${answerState && index === current.answer ? 'correct' : answerState === 'wrong' && index !== current.answer ? 'dimmed' : ''} ${removedOptions.includes(index) ? 'removed' : ''}`} onClick={() => choose(index)} disabled={Boolean(answerState) || removedOptions.includes(index)}><i>{String.fromCharCode(65 + index)}</i>{removedOptions.includes(index) ? 'Removed by hint' : option}</button>)}</div>{answerState && <><p className={`arena-feedback ${answerState}`} role="status">{answerState === 'correct' ? `Direct hit! ${JUNGLE_ROUTE[run.jungleStage]?.name} loses ${run.damage} vitality.` : answerState === 'blocked' ? 'Safal Shakti shield blocked the hit. Your heart is safe.' : 'The guardian strikes back. Keep going!'}</p>{current?.explanation && <p className="arena-question-explanation">{current.explanation}</p>}</>}</article>
+
+      <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'}`}>
+        <div className="arena-ambient-particles" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
+        <div className="duel-hero-side">
+          <div className={`duel-hero-stage ${shieldActive ? 'shielded' : ''} ${furyActive ? 'furied' : ''}`}>
+            <span className="duel-hero-avatar" aria-hidden="true">{user?.avatar || '🤴'}</span>
+            {shieldActive && <i className="duel-hero-shield" aria-hidden="true">🛡️</i>}
+            {furyActive && <i className="duel-hero-fury" aria-hidden="true">⚡</i>}
+          </div>
+          <small>{user?.name?.split(' ')[0] || 'You'} · {run.score} pts</small>
+        </div>
+
+        <div className="duel-clash-lane" aria-hidden="true">
+          <span className="duel-vs-badge">{isFinalWave ? 'FINAL WAVE' : 'VS'}</span>
+          {(battleFx === 'hit' || battleFx === 'crit') && <i className={`duel-projectile to-monster ${battleFx === 'crit' ? 'crit' : ''}`}>{battleFx === 'crit' ? '⚡🔥' : '⚔️'}</i>}
+          {(battleFx === 'lunge' || battleFx === 'blocked') && <i className="duel-projectile to-hero">{battleFx === 'blocked' ? '🛡️' : '💥'}</i>}
+        </div>
+
+        <div className="duel-monster-side">
+          <div className="arena-enemy-stage">
+            <span className="arena-enemy-avatar" aria-hidden="true">{activeGuardian?.emoji || '🐉'}</span>
+            <i className="monster-aura" aria-hidden="true"/>
+            <i className="monster-slash-fx" aria-hidden="true"/>
+            <i className="monster-shield-fx" aria-hidden="true"/>
+            {damagePopup && <span key={damagePopup.id} className={`arena-damage-popup tone-${damagePopup.tone}`}>{damagePopup.text}</span>}
+          </div>
+          <small>{koState === 'monster-ko' ? 'KO!' : isEnraged ? '🔥 ENRAGED' : activeGuardian?.name}</small>
+        </div>
+      </div>
+
+      <div className="arena-enemy jungle-battle-enemy compact-bar">
+        <div>
+          <b>{koState === 'monster-ko' ? `${activeGuardian?.name} DEFEATED!` : isEnraged ? `${activeGuardian?.name} is enraged!` : activeGuardian?.name}</b>
+          <small>{activeGuardian?.title}{furyActive ? ' · ⚡ FURY CHARGED (2× DMG)' : ''}</small>
+          <div className="arena-health" role="progressbar" aria-label="Guardian vitality" aria-valuenow={hpPercent} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${hpPercent}%` }}/></div>
+          <small>{run.hp} / {run.maxHp} vitality{isEnraged ? ' · 🔥 Low HP' : ''}</small>
+        </div>
+        <div className="arena-combo-meter" aria-label={`Combo ${run.combo}`}>
+          <div className="combo-pips">{[1, 2, 3, 4, 5].map((pip) => <i key={pip} className={run.combo >= pip ? 'lit' : ''}/>)}</div>
+          <span className="arena-combo">{shieldActive ? '🛡️ SHIELD READY' : furyActive ? '⚡ FURY 2×' : run.combo >= 3 ? `🔥 ${run.combo}× CRIT!` : run.combo >= 1 ? `${run.combo}× COMBO` : 'READY'}</span>
+        </div>
+      </div>
+
+      <div className="arena-powerups"><span>SAFAL SHAKTI</span><button type="button" onClick={() => usePowerup('hint')} disabled={!powerups.hint || Boolean(answerState) || Boolean(koState)}><Lightbulb size={15}/> Hint <small>{powerups.hint}</small></button><button type="button" onClick={() => usePowerup('time')} disabled={!powerups.time || Boolean(answerState) || Boolean(koState)}><Timer size={15}/> +10 sec <small>{powerups.time}</small></button><button type="button" onClick={() => usePowerup('shield')} disabled={!powerups.shield || Boolean(answerState) || Boolean(koState) || shieldActive}><Shield size={15}/> Shield <small>{powerups.shield}</small></button><button type="button" onClick={() => usePowerup('fury')} disabled={!powerups.fury || Boolean(answerState) || Boolean(koState) || furyActive}><Zap size={15}/> Fury 2× <small>{powerups.fury}</small></button></div>
+      <article className="arena-question"><span>WAVE {run.round + 1} · {trackLabel.toUpperCase()} TRIAL <i className={`arena-question-source-tag ${questionSource}`}>{questionSource === 'groq' ? '✦ GROQ AI' : 'LOCAL PRACTICE'}</i></span><h2>{current?.q}</h2><div className="arena-options">{current?.options.map((option, index) => <button type="button" key={`${run.round}-${option}`} className={`${answerState && index === current.answer ? 'correct' : answerState === 'wrong' && index !== current.answer ? 'dimmed' : ''} ${removedOptions.includes(index) ? 'removed' : ''}`} onClick={() => choose(index)} disabled={Boolean(answerState) || Boolean(koState) || removedOptions.includes(index)}><i>{String.fromCharCode(65 + index)}</i>{removedOptions.includes(index) ? 'Removed by hint' : option}</button>)}</div>{answerState && <><p className={`arena-feedback ${answerState}`} role="status">{answerState === 'correct' ? `${battleFx === 'crit' ? 'CRITICAL HIT! ' : 'Direct hit! '}${activeGuardian?.name} loses vitality.` : answerState === 'blocked' ? `Safal Shakti shield blocked ${activeGuardian?.attack || 'the hit'}. Your heart is safe.` : `${activeGuardian?.name} unleashes ${activeGuardian?.attack || 'a strike'}! Keep going!`}</p>{current?.explanation && <p className="arena-question-explanation">{current.explanation}</p>}</>}</article>
     </section>}
   </div>;
 }

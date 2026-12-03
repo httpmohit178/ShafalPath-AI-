@@ -75,6 +75,7 @@ export default function App() {
             <Route path="/project-studio" element={<ProjectStudio />} />
             <Route path="/rewards" element={<Rewards />} />
           </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

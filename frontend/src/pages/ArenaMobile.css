@@ -15,54 +15,55 @@
 @keyframes treasure-chest{from{transform:translateY(2px) rotate(-2deg);box-shadow:0 0 0 #e6c25200}to{transform:translateY(-5px) rotate(2deg);box-shadow:0 0 19px #e6c25278}}
 @keyframes treasure-relic{from{transform:translateY(1px) scale(.96);filter:drop-shadow(0 0 3px #f3c84d)}to{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 14px #f3c84d)}}
 @media(max-width:700px){
-  .arena-page{gap:14px!important;padding-bottom:max(16px,env(safe-area-inset-bottom))}
-  .arena-hero{gap:8px;padding:18px 16px;min-height:170px;border-radius:18px}
-  .arena-hero>div:first-child{min-width:0;max-width:calc(100% - 62px)}
-  .arena-hero h1{font-size:clamp(22px,6vw,29px);line-height:1.12;overflow-wrap:anywhere}
+  .arena-page{gap:14px!important;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .arena-hero{flex-direction:row;align-items:flex-start;gap:10px;padding:16px 14px;min-height:160px;border-radius:18px}
+  .arena-hero>div:first-child{min-width:0;flex:1;max-width:100%}
+  .arena-hero h1{font-size:clamp(21px,5.8vw,28px);line-height:1.14;overflow-wrap:anywhere}
   .arena-hero p{font-size:11px;line-height:1.55}
-  .arena-track{max-width:100%;font-size:9px;line-height:1.35;white-space:normal}
-  .arena-hero-figure{width:64px;height:64px;flex:none;margin:0 2px 0 0}
-  .arena-hero-figure>span{font-size:38px}
-  .arena-hero-figure i{font-size:20px}
+  .arena-track{max-width:100%;font-size:9.5px;line-height:1.35;white-space:normal}
+  .arena-hero-figure,.jungle-hero-figure{position:static!important;width:62px;height:62px;flex:none;margin:0;align-self:flex-start}
+  .arena-hero-figure>span,.jungle-hero-figure span{font-size:34px}
+  .arena-hero-figure i,.jungle-hero-figure i{font-size:18px}
   .jungle-route{overflow:hidden;padding:14px 12px}
   .jungle-route>header{align-items:flex-start;gap:8px}
   .jungle-route>header h2{font-size:clamp(17px,5vw,20px);line-height:1.2}
-  .jungle-route>header p{font-size:10px;line-height:1.5}
+  .jungle-route>header p{font-size:10.5px;line-height:1.5}
   .jungle-map-compass{flex:none}
-  .jungle-route-path{box-sizing:border-box;width:100%;min-height:230px;margin:12px 0 0;padding:16px 8px 12px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding-inline:12px}
+  .jungle-route-path{box-sizing:border-box;min-width:640px;width:100%;min-height:226px;margin:10px 0 0!important;padding:16px 8px 12px;overflow:visible!important}
   .jungle-route-path:before{left:25px;right:20px}
-  .jungle-stop{scroll-snap-align:center}
   .jungle-stop-marker{width:52px;height:52px}
-  .jungle-stop.boss-stop .jungle-stop-marker{width:60px;height:60px}
+  .jungle-stop.boss-stop .jungle-stop-marker{width:58px;height:58px}
   .jungle-stop-copy{max-width:86px;white-space:normal}
-  .jungle-stop-copy b{font-size:9px}
-  .jungle-stop-copy em{font-size:7px;line-height:1.3}
-  .jungle-stop-action{max-width:100%;padding:7px 8px;font-size:8px;white-space:nowrap}
+  .jungle-stop-copy b{font-size:9.5px}
+  .jungle-stop-copy em{font-size:7.5px;line-height:1.3}
+  .jungle-stop-action{max-width:100%;padding:7px 9px;font-size:8.5px;white-space:nowrap}
   .safar-king-traveller{top:129px}
   .jungle-queen{right:4px;bottom:0}
   .arena-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .arena-stats article{min-width:0;padding:10px}
   .skill-arena-leaderboard,.arena-achievement-board,.arena-lobby,.arena-battle{min-width:0;max-width:100%;padding:14px;border-radius:16px}
   .skill-arena-leaderboard>header,.arena-achievement-board>header{align-items:flex-start}
+  .arena-leaderboard-controls{flex-direction:column;align-items:stretch}
+  .skill-arena-rank-tabs{flex-wrap:wrap}
+  .skill-arena-rank-tabs button{flex:1;text-align:center;min-height:36px}
   .arena-achievement-grid{grid-template-columns:1fr!important}
   .arena-mode-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .arena-mode-picker button{min-width:0;min-height:82px;padding:10px 30px 10px 10px}
-  .arena-mode-picker button>b{font-size:10px;line-height:1.3}
-  .arena-mode-picker button>small{font-size:8px;line-height:1.4}
+  .arena-mode-picker button{min-width:0;min-height:82px;padding:10px 28px 10px 10px}
+  .arena-mode-picker button>b{font-size:10.5px;line-height:1.3}
+  .arena-mode-picker button>small{font-size:8.5px;line-height:1.4}
   .arena-lobby-footer{align-items:stretch}
   .arena-lobby-footer button{justify-content:center;min-height:44px}
-  .arena-battle-top{gap:8px;padding:12px 10px;font-size:8px;letter-spacing:.35px}
-  .arena-enemy{gap:9px;margin:10px;padding:10px}
-  .arena-enemy-avatar{font-size:30px}
+  .arena-battle-top{gap:8px;padding:12px 10px;font-size:9px;letter-spacing:.35px}
+  .arena-enemy{gap:10px;margin:10px;padding:10px}
   .arena-enemy>div{min-width:0}
   .arena-enemy>div>b{font-size:14px}
-  .arena-combo{font-size:8px;white-space:normal;text-align:right}
-  .arena-powerups{flex-wrap:wrap;gap:6px}
-  .arena-powerups button{min-height:40px}
+  .arena-combo{font-size:9px;white-space:normal;text-align:right}
+  .arena-powerups{margin:0 10px;flex-wrap:wrap;gap:6px}
+  .arena-powerups button{min-height:40px;flex:1 1 42%;justify-content:center}
   .arena-question{padding:15px 12px 18px}
   .arena-question h2{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
   .arena-options{grid-template-columns:minmax(0,1fr)}
-  .arena-options button{min-height:48px;font-size:12px;overflow-wrap:anywhere}
+  .arena-options button{min-height:48px;font-size:12.5px;overflow-wrap:anywhere}
   .dragon-victory-card,.safar-opening-card{width:min(100%,560px);max-height:calc(100dvh - 20px);overflow-y:auto;border-radius:20px}
   .safar-opening-overlay,.dragon-victory-overlay{box-sizing:border-box;align-items:center;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
   .safar-opening-scene{height:160px}
@@ -70,13 +71,12 @@
   .safar-opening-actions{flex-direction:column}
   .safar-opening-actions button,.dragon-victory-actions button{justify-content:center;width:100%;min-height:44px}
 }
-@media(max-width:390px){
-  .arena-hero-figure{width:54px;height:54px}
-  .arena-hero-figure>span{font-size:32px}
+@media(max-width:380px){
+  .arena-hero-figure,.jungle-hero-figure{width:50px;height:50px}
+  .arena-hero-figure>span,.jungle-hero-figure span{font-size:28px}
   .arena-mode-picker{grid-template-columns:minmax(0,1fr)}
   .arena-mode-picker button{min-height:62px}
   .arena-battle-top{flex-wrap:wrap}
   .arena-hearts{gap:3px}
-  .jungle-route-path{grid-template-columns:repeat(7,minmax(82px,1fr))}
 }
 @media(prefers-reduced-motion:reduce){.arena-mode-option.mode-treasure:after,.treasure-hunt-lobby .arena-monster,.treasure-hunt-battle .arena-enemy-avatar{animation:none!important}}

@@ -43,9 +43,11 @@ const PAGE_TITLES = {
   '/jd-matcher': 'Job Description Matcher',
   '/dsa': 'DSA Problem Recommender',
   '/coding': 'Live DSA Arena',
+  '/arena': 'Skill Up Arena',
   '/assessment': 'Protected Assessment',
   '/interview': 'AI Mock Interviewer',
   '/roadmap': 'Placement Roadmap',
+  '/notes': 'Notes & Quick References',
   '/rewards': 'XP & Badges',
 };
 
@@ -56,19 +58,19 @@ export default function Topbar({ navigationHidden = false, onToggleNavigation = 
   const title = PAGE_TITLES[location.pathname] || 'SafalPath Workspace';
 
   return (
-    <header className="workspace-topbar w-full px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between theme-card">
-      <div className="flex items-center gap-3">
-        <button type="button" className="nav-toggle-button" onClick={onToggleNavigation} aria-label={navigationHidden ? 'Show navigation' : 'Hide navigation'} aria-expanded={!navigationHidden} aria-controls="primary-navigation" title={navigationHidden ? 'Show navigation' : 'Hide navigation'}>{navigationHidden ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}<span>{navigationHidden ? 'Show menu' : 'Hide menu'}</span></button>
-        <Link to="/dashboard" className="font-extrabold text-lg tracking-tight text-orange-500">
+    <header className="workspace-topbar w-full px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 theme-card">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <button type="button" className="nav-toggle-button shrink-0" onClick={onToggleNavigation} aria-label={navigationHidden ? 'Show navigation' : 'Hide navigation'} aria-expanded={!navigationHidden} aria-controls="primary-navigation" title={navigationHidden ? 'Show navigation' : 'Hide navigation'}>{navigationHidden ? <PanelLeftOpen size={17}/> : <PanelLeftClose size={17}/>}<span>{navigationHidden ? 'Show menu' : 'Hide menu'}</span></button>
+        <Link to="/dashboard" className="hidden sm:inline font-extrabold text-lg tracking-tight text-orange-500 shrink-0">
           SafalPath
         </Link>
-        <span className="opacity-30">/</span>
-        <h2 className="text-sm font-bold">{title}</h2>
+        <span className="hidden sm:inline opacity-30">/</span>
+        <h2 className="text-sm font-bold truncate">{title}</h2>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {user && (
-          <><div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-orange-500/10 text-orange-500 text-xs font-bold"><Flame className="w-3.5 h-3.5" /><span>{user.xp || 0} XP</span></div><Link to="/rewards" className="user-avatar-chip" title="Profile, avatar, and rewards"><span>{user.avatar || '🌱'}</span><small>{user.name?.split(' ')[0] || 'Profile'}</small></Link><button type="button" onClick={() => { logout(); navigate('/login', { replace: true }); }} className="logout-button" aria-label="Log out"><LogOut size={15}/><span>Log out</span></button></>
+          <><div className="topbar-xp-chip flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-orange-500/10 text-orange-500 text-xs font-bold"><Flame className="w-3.5 h-3.5 shrink-0" /><span>{user.xp || 0} XP</span></div><Link to="/rewards" className="user-avatar-chip" title="Profile, avatar, and rewards"><span>{user.avatar || '🌱'}</span><small>{user.name?.split(' ')[0] || 'Profile'}</small></Link><button type="button" onClick={() => { logout(); navigate('/login', { replace: true }); }} className="logout-button" aria-label="Log out"><LogOut size={15}/><span>Log out</span></button></>
         )}
         <ThemeToggle />
       </div>

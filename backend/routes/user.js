@@ -347,46 +347,111 @@ router.post('/rewards/spin', auth, async (req, res) => {
 });
 
 const arenaTrackKey = (user) => `${String(user.targetRole || 'Open learning').trim().toLowerCase()}|${String(user.degree || 'Other').trim().toLowerCase()}`;
-const getArenaLeaderboard = async (scope, user) => {
-  const filter = { 'skillArena.bestScore': { $gt: 0 } };
+const getArenaLeaderboard = async (scope, user, sortBy = 'total') => {
+  const filter = { $or: [{ 'skillArena.totalScore': { $gt: 0 } }, { 'skillArena.bestScore': { $gt: 0 } }] };
   if (scope === 'track') filter['skillArena.trackKey'] = arenaTrackKey(user);
-  const users = await User.find(filter).sort({ 'skillArena.bestScore': -1, 'skillArena.wins': -1, name: 1 }).limit(15).select('name targetRole degree avatar skillArena').lean();
-  return users.map((entry) => ({ id: String(entry._id), name: entry.name, targetRole: entry.targetRole, degree: entry.degree, avatar: entry.avatar, bestScore: entry.skillArena?.bestScore || 0, wins: entry.skillArena?.wins || 0, attempts: entry.skillArena?.attempts || 0 }));
+  const sortOrder = sortBy === 'best'
+    ? { 'skillArena.bestScore': -1, 'skillArena.wins': -1, name: 1 }
+    : { 'skillArena.totalScore': -1, 'skillArena.bestScore': -1, 'skillArena.wins': -1, name: 1 };
+  const users = await User.find(filter).sort(sortOrder).limit(15).select('name targetRole degree avatar xp skillArena').lean();
+  const mapped = users.map((entry) => {
+    const bestScore = Number(entry.skillArena?.bestScore) || 0;
+    const totalScore = Math.max(Number(entry.skillArena?.totalScore) || 0, bestScore);
+    return {
+      id: String(entry._id),
+      name: entry.name,
+      targetRole: entry.targetRole,
+      degree: entry.degree,
+      avatar: entry.avatar,
+      xp: entry.xp || 0,
+      bestScore,
+      totalScore,
+      wins: entry.skillArena?.wins || 0,
+      attempts: entry.skillArena?.attempts || 0,
+      winStreak: entry.skillArena?.winStreak || 0,
+      bestWinStreak: entry.skillArena?.bestWinStreak || 0,
+      lastMode: entry.skillArena?.lastMode || ''
+    };
+  });
+  mapped.sort((a, b) => (sortBy === 'best'
+    ? b.bestScore - a.bestScore || b.totalScore - a.totalScore || b.wins - a.wins
+    : b.totalScore - a.totalScore || b.bestScore - a.bestScore || b.wins - a.wins) || a.name.localeCompare(b.name));
+  return mapped;
 };
 
 router.post('/skill-arena/record', auth, async (req, res) => {
   try {
     const score = Number(req.body.score);
-    const modes = ['classic', 'blitz', 'boss', 'daily'];
+    const modes = ['classic', 'blitz', 'boss', 'daily', 'treasure', 'survival'];
     const categories = ['technology', 'business', 'science', 'humanities', 'design', 'engineering'];
     if (!Number.isInteger(score) || score < 0 || score > 100000 || typeof req.body.won !== 'boolean' || !modes.includes(req.body.mode) || !categories.includes(req.body.category)) return res.status(400).json({ error: 'Skill Up Arena result is invalid.' });
     const user = req.user;
     const stats = user.skillArena?.toObject ? user.skillArena.toObject() : { ...(user.skillArena || {}) };
-    stats.bestScore = Math.max(Number(stats.bestScore) || 0, score);
+    const previousBest = Number(stats.bestScore) || 0;
+    const previousTotal = Math.max(Number(stats.totalScore) || 0, previousBest);
+    stats.totalScore = previousTotal + score;
+    stats.bestScore = Math.max(previousBest, score);
+    stats.lastScore = score;
     stats.wins = (Number(stats.wins) || 0) + (req.body.won ? 1 : 0);
     stats.attempts = (Number(stats.attempts) || 0) + 1;
+    stats.winStreak = req.body.won ? (Number(stats.winStreak) || 0) + 1 : 0;
+    stats.bestWinStreak = Math.max(Number(stats.bestWinStreak) || 0, stats.winStreak);
     stats.trackKey = arenaTrackKey(user);
     stats.lastMode = req.body.mode;
     stats.lastCategory = req.body.category;
     stats.updatedAt = new Date();
     user.skillArena = stats;
+    const xpAwarded = req.body.won ? 25 : (score > 0 ? 10 : 5);
+    user.xp = (Number(user.xp) || 0) + xpAwarded;
+    user.activityLog.unshift({
+      date: todayKey(),
+      title: `Skill Arena (${req.body.mode}): ${req.body.won ? 'Victory' : 'Battle'} · ${score} pts`,
+      score: xpAwarded
+    });
+    user.activityLog = user.activityLog.slice(0, 100);
     recordDailyActivity(user);
     await user.save();
     const scope = req.body.scope === 'track' ? 'track' : 'all';
-    res.json({ leaderboard: await getArenaLeaderboard(scope, user), scope });
+    const sortBy = req.body.sortBy === 'best' ? 'best' : 'total';
+    res.json({ leaderboard: await getArenaLeaderboard(scope, user, sortBy), scope, sortBy, user, levelInfo: user.getLevelInfo(), xpAwarded, stats });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/skill-arena/bonus', auth, async (req, res) => {
+  try {
+    const points = Number(req.body.points);
+    const label = String(req.body.label || 'Arena Bounty').trim().slice(0, 80);
+    if (!Number.isInteger(points) || points < 1 || points > 500) return res.status(400).json({ error: 'Arena bonus points are invalid.' });
+    const user = req.user;
+    const stats = user.skillArena?.toObject ? user.skillArena.toObject() : { ...(user.skillArena || {}) };
+    const previousTotal = Math.max(Number(stats.totalScore) || 0, Number(stats.bestScore) || 0);
+    stats.totalScore = previousTotal + points;
+    stats.trackKey = arenaTrackKey(user);
+    stats.updatedAt = new Date();
+    user.skillArena = stats;
+    const xpAwarded = 15;
+    user.xp = (Number(user.xp) || 0) + xpAwarded;
+    user.activityLog.unshift({ date: todayKey(), title: `${label} · +${points} Arena pts`, score: xpAwarded });
+    user.activityLog = user.activityLog.slice(0, 100);
+    recordDailyActivity(user);
+    await user.save();
+    const scope = req.body.scope === 'track' ? 'track' : 'all';
+    const sortBy = req.body.sortBy === 'best' ? 'best' : 'total';
+    res.json({ leaderboard: await getArenaLeaderboard(scope, user, sortBy), scope, sortBy, user, levelInfo: user.getLevelInfo(), xpAwarded, stats });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 router.get('/skill-arena/leaderboard', auth, async (req, res) => {
   try {
     const scope = req.query.scope === 'track' ? 'track' : 'all';
-    res.json({ leaderboard: await getArenaLeaderboard(scope, req.user), scope });
+    const sortBy = req.query.sortBy === 'best' ? 'best' : 'total';
+    res.json({ leaderboard: await getArenaLeaderboard(scope, req.user, sortBy), scope, sortBy });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 router.get('/leaderboard', auth, async (req, res) => {
   try {
-    const topUsers = await User.find().sort({ xp: -1 }).limit(10).select('name xp streak avatar');
+    const topUsers = await User.find().sort({ xp: -1 }).limit(10).select('name xp streak avatar targetRole skillArena');
     res.json(topUsers);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
