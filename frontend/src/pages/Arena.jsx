@@ -137,7 +137,7 @@ const questionsForLearner = (user, category) => {
   const degree = String(user?.degree || '');
   const roleQuestions = ROLE_QUESTIONS.find((entry) => entry.match.test(role))?.items || [];
   const degreeQuestions = DEGREE_QUESTIONS.find((entry) => entry.match.test(degree))?.items || [];
-  const unique = new Map([...BANKS[category], ...roleQuestions, ...degreeQuestions].map((item) => [item[0], item]));
+  const unique = new Map([...roleQuestions, ...degreeQuestions, ...BANKS[category]].map((item) => [item[0], item]));
   return [...unique.values()];
 };
 const JUNGLE_ROUTE = [
@@ -190,14 +190,14 @@ const QUEST_CAMPAIGNS = {
 };
 const SAFAL_YATRA_PROGRESS_KEY = 'safalpath-safar-yatra-progress-v2';
 const SAFAL_DEFEATS_KEY = 'safalpath-guardian-defeats-v1';
-const freshRun = () => ({ round: 0, lives: 3, hp: 100, maxHp: 100, combo: 0, score: 0, seconds: 20, questions: [] });
+const freshRun = () => ({ round: 0, lives: 3, hp: 100, maxHp: 100, combo: 0, score: 0, seconds: 45, questions: [] });
 const MODES = {
-  classic: { title: 'Classic Quest', detail: '5 waves · 20 seconds · balanced boss fight', rounds: 5, seconds: 20, lives: 3, hp: 100, damage: 25, multiplier: 1 },
-  blitz: { title: 'Blitz Trial', detail: '5 waves · 12 seconds · double points', rounds: 5, seconds: 12, lives: 3, hp: 100, damage: 25, multiplier: 2 },
-  boss: { title: 'Dragon Gauntlet', detail: 'Longer route · tough dragon · prove your mastery', rounds: 8, seconds: 18, lives: 3, hp: 150, damage: 25, multiplier: 1.5 },
-  daily: { title: 'Daily Trial', detail: 'New arena rules every day · beat your daily record', rounds: 5, seconds: 15, lives: 3, hp: 100, damage: 25, multiplier: 1.5 },
-  treasure: { title: 'Treasure Hunt', detail: '6 waves · find the hidden relic · earn bonus points', rounds: 6, seconds: 18, lives: 4, hp: 120, damage: 20, multiplier: 1.75 },
-  survival: { title: 'Endless Survival', detail: '8 waves · rising combo multiplier · bonus heal on 3-streak', rounds: 8, seconds: 16, lives: 3, hp: 150, damage: 25, multiplier: 1.85 },
+  classic: { title: 'Classic Quest', detail: '5 waves · 45 seconds · balanced creature duel', rounds: 5, seconds: 45, lives: 3, hp: 100, damage: 25, multiplier: 1 },
+  blitz: { title: 'Blitz Trial', detail: '5 waves · 45 seconds · double points', rounds: 5, seconds: 45, lives: 3, hp: 100, damage: 25, multiplier: 2 },
+  boss: { title: 'Dragon Gauntlet', detail: '8 waves · 45 seconds · prove your mastery', rounds: 8, seconds: 45, lives: 3, hp: 150, damage: 25, multiplier: 1.5 },
+  daily: { title: 'Daily Trial', detail: '5 waves · 45 seconds · beat your daily record', rounds: 5, seconds: 45, lives: 3, hp: 100, damage: 25, multiplier: 1.5 },
+  treasure: { title: 'Treasure Hunt', detail: '6 waves · 45 seconds · extra heart & relic bonus', rounds: 6, seconds: 45, lives: 4, hp: 120, damage: 25, multiplier: 1.75 },
+  survival: { title: 'Endless Survival', detail: '8 waves · 45 seconds · rising combo & heal on 3-streak', rounds: 8, seconds: 45, lives: 3, hp: 150, damage: 25, multiplier: 1.85 },
 };
 const ARENA_BADGES = [
   { id: 'arena-rookie', title: 'Arena Rookie', detail: 'Defeat your first arena boss.' },
@@ -237,13 +237,16 @@ const DAILY_BOUNTIES = [
   { id: 'mode-trial', title: 'Trail Explorer', detail: 'Finish a Blitz, Treasure Hunt, or Survival run', reward: 120 },
 ];
 const COMPANIONS = [
-  { id: 'wolf', name: 'Vanya', role: 'Forest Spirit', effect: '-20 HP Pounce + 100 pts' },
-  { id: 'garuda', name: 'Garuda', role: 'Sky Hawk', effect: '-15 HP + Remove 2 options' },
-  { id: 'dolphin', name: 'Nila', role: 'Ocean Spirit', effect: 'Shield + Heal 1 Heart' },
-  { id: 'phoenix', name: 'Surya', role: 'Sun Phoenix', effect: 'Fury 2× · -15 HP · +10s' },
+  { id: 'wolf', name: 'Vanya', role: 'Forest Spirit', effect: '-20 HP Pounce + 100 pts', unlockOrder: 0 },
+  { id: 'garuda', name: 'Garuda', role: 'Sky Storm Hawk', effect: '-15 HP + Remove 2 options', unlockOrder: 1 },
+  { id: 'dolphin', name: 'Nila', role: 'Ocean Serpent', effect: 'Shield + Heal 1 Heart', unlockOrder: 2 },
+  { id: 'phoenix', name: 'Surya', role: 'Solar Phoenix', effect: 'Fury 2× · -15 HP · +10s', unlockOrder: 3 },
+  { id: 'vajra', name: 'Vajra', role: 'Volt Sabre-Tiger', effect: '-30 HP + Shatter Boss Armor!', unlockOrder: 4 },
+  { id: 'leviathan', name: 'Himadri', role: 'Glacial Sea-Drake', effect: '+1 ❤️ · Shatter Armor + 150 pts', unlockOrder: 5 },
 ];
 const readArenaBadges = () => { try { const badges = JSON.parse(localStorage.getItem('safalpath-arena-badges') || '[]'); return Array.isArray(badges) ? badges : []; } catch { return []; } };
 const readUsedCompanions = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(data) ? data : []; } catch { return []; } };
+const readUnlockedCompanions = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '["wolf"]'); return Array.isArray(data) && data.length ? data : ['wolf']; } catch { return ['wolf']; } };
 const readGuardianDefeats = () => { try { const data = JSON.parse(localStorage.getItem(SAFAL_DEFEATS_KEY) || '{}'); return data && typeof data === 'object' ? data : {}; } catch { return {}; } };
 const readDailyBounties = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '{}'); return data && typeof data === 'object' ? data : {}; } catch { return {}; } };
 const shuffle = (items) => [...items].sort(() => Math.random() - 0.5);
@@ -313,17 +316,20 @@ export default function Arena() {
   const [dailyBounties, setDailyBounties] = useState(() => readDailyBounties(dailyBountyKey));
   const [relicChest, setRelicChest] = useState(null);
   const dailyModifiers = [
-    { name: 'Swift Current', detail: 'Faster rounds · 15 seconds · 1.5× score', seconds: 15, lives: 3, multiplier: 1.5 },
-    { name: 'Glass Heart', detail: 'Only two hearts · 18 seconds · 2× score', seconds: 18, lives: 2, multiplier: 2 },
-    { name: 'Second Wind', detail: 'Four hearts · 12 seconds · 1× score', seconds: 12, lives: 4, multiplier: 1 },
+    { name: 'Swift Current', detail: 'Combo tide · 45 seconds · 1.5× score', seconds: 45, lives: 3, multiplier: 1.5 },
+    { name: 'Glass Heart', detail: 'Two hearts · 45 seconds · 2× score', seconds: 45, lives: 2, multiplier: 2 },
+    { name: 'Second Wind', detail: 'Four hearts · 45 seconds · steady climb', seconds: 45, lives: 4, multiplier: 1 },
   ];
   const dayNumber = Math.floor(Date.now() / 86400000);
   const dailyModifier = dailyModifiers[dayNumber % dailyModifiers.length];
   const usedCompanionsKey = `safalpath-arena-used-companions-${currentUserId}-${activeQuest}`;
+  const unlockedCompanionsKey = `safalpath-unlocked-companions-${currentUserId}`;
   const [removedOptions, setRemovedOptions] = useState([]);
   const [shieldActive, setShieldActive] = useState(false);
   const [furyActive, setFuryActive] = useState(false);
   const [critLanded, setCritLanded] = useState(false);
+  const [unlockedCompanions, setUnlockedCompanions] = useState(() => readUnlockedCompanions(unlockedCompanionsKey));
+  const [unlockCutscene, setUnlockCutscene] = useState(null);
   const [usedCompanions, setUsedCompanions] = useState(() => readUsedCompanions(usedCompanionsKey));
   const [activeCompanion, setActiveCompanion] = useState(null);
   const [summonCutscene, setSummonCutscene] = useState(null);
@@ -345,12 +351,12 @@ export default function Arena() {
 
   useEffect(() => {
     const battleGuardian = activeRoute[run.jungleStage] || activeRoute[jungleStage];
-    if (active && !summonCutscene && soundEnabled) {
+    if (active && !summonCutscene && !unlockCutscene && soundEnabled) {
       startArenaMusic(battleGuardian?.biome || 'forest', true);
-    } else if (!showOpening && !showTravel && !showRescueVideo && !previewGuardian && !summonCutscene) {
+    } else if (!showOpening && !showTravel && !showRescueVideo && !previewGuardian && !summonCutscene && !unlockCutscene) {
       stopArenaMusic();
     }
-  }, [active, activeRoute, soundEnabled, run.jungleStage, jungleStage, showOpening, showTravel, showRescueVideo, previewGuardian, summonCutscene]);
+  }, [active, activeRoute, soundEnabled, run.jungleStage, jungleStage, showOpening, showTravel, showRescueVideo, previewGuardian, summonCutscene, unlockCutscene]);
 
   useEffect(() => {
     const serverBest = Number(user?.skillArena?.bestScore) || 0;
@@ -364,7 +370,8 @@ export default function Arena() {
     localStorage.setItem('safalpath-arena-wins', String(serverWins));
     setJungleProgress(Math.max(0, Math.min(activeRoute.length, Number(localStorage.getItem(questProgressKey)) || 0)));
     setUsedCompanions(readUsedCompanions(usedCompanionsKey));
-  }, [currentUserId, activeQuest, questProgressKey, activeRoute.length, usedCompanionsKey, user?.skillArena?.bestScore, user?.skillArena?.totalScore, user?.skillArena?.wins]);
+    setUnlockedCompanions(readUnlockedCompanions(unlockedCompanionsKey));
+  }, [currentUserId, activeQuest, questProgressKey, activeRoute.length, usedCompanionsKey, unlockedCompanionsKey, user?.skillArena?.bestScore, user?.skillArena?.totalScore, user?.skillArena?.wins]);
 
   const toggleSound = () => {
     unlockArenaAudio();
@@ -490,7 +497,16 @@ export default function Arena() {
       const chestRoll = mode === 'treasure' || maxCombo >= 3 || Math.random() < 0.55;
       setRelicChest(chestRoll ? { points: [50, 75, 100][Math.floor(Math.random() * 3)], opened: false } : null);
       setShowDefeat(false);
-      if (routeStage === activeRoute.length - 1) {
+      const nextCreature = COMPANIONS.find((c) => !unlockedCompanions.includes(c.id));
+      const isFinalRouteStage = routeStage === activeRoute.length - 1;
+      if (nextCreature) {
+        const mergedUnlocked = [...unlockedCompanions, nextCreature.id];
+        setUnlockedCompanions(mergedUnlocked);
+        try { localStorage.setItem(unlockedCompanionsKey, JSON.stringify(mergedUnlocked)); } catch { /* ignore */ }
+        setUnlockCutscene({ comp: nextCreature, guardian: activeRoute[routeStage], isFinalRouteStage });
+        setShowRescueVideo(false);
+        setShowVictory(false);
+      } else if (isFinalRouteStage) {
         setShowRescueVideo(true);
         setShowVictory(false);
       } else {
@@ -557,7 +573,7 @@ export default function Arena() {
     }
     setQuestionSource(source);
     const maxRounds = questions.length;
-    const hp = mode === 'boss' || mode === 'survival' ? maxRounds * rules.damage : rules.hp;
+    const hp = rules.hp;
     setRun({ ...freshRun(), jungleStage: stage, lives: rules.lives, hp, maxHp: hp, seconds: rules.seconds, roundSeconds: rules.seconds, maxRounds, maxLives: rules.lives, damage: rules.damage, multiplier: rules.multiplier, questions });
     try { localStorage.setItem(recentQuestionKey, JSON.stringify([...recent, ...questions.map((item) => item.q)].slice(-80))); } catch { /* Storage can be unavailable in private browsing. */ }
     if (stage === 0 && jungleProgress >= activeRoute.length) {
@@ -601,7 +617,7 @@ export default function Arena() {
     const hp = maxRounds * 25;
     setMode('classic');
     setShowDefeat(false); setShowVictory(false); setShowRescueVideo(false);
-    setRun({ ...freshRun(), jungleStage, lives: 3, hp, maxHp: hp, seconds: 30, roundSeconds: 30, maxRounds, maxLives: 3, damage: 25, multiplier: 1, reviewMode: true, questions });
+    setRun({ ...freshRun(), jungleStage, lives: 3, hp, maxHp: hp, seconds: 45, roundSeconds: 45, maxRounds, maxLives: 3, damage: 25, multiplier: 1, reviewMode: true, questions });
     setAnswerState(''); setBattleFx(''); setKoState(''); setDamagePopup(null);
     setRemovedOptions([]);
     setShieldActive(false); setFuryActive(false); setCritLanded(false);
@@ -612,7 +628,7 @@ export default function Arena() {
   };
 
   const summonCompanion = (comp) => {
-    if (!active || answerState || koState || summonCutscene || usedCompanions.includes(comp.id)) return;
+    if (!active || answerState || koState || summonCutscene || !unlockedCompanions.includes(comp.id) || usedCompanions.includes(comp.id)) return;
     unlockArenaAudio();
     const updatedUsed = [...new Set([...usedCompanions, comp.id])];
     setUsedCompanions(updatedUsed);
@@ -629,6 +645,7 @@ export default function Arena() {
     let removeOptions = false;
     let grantShield = false;
     let grantFury = false;
+    let shatterArmor = false;
 
     if (comp.id === 'wolf') {
       dmg = 20;
@@ -651,9 +668,21 @@ export default function Arena() {
       bonusTime = 10;
       grantFury = true;
       popupText = '🔥 SURYA FLARE -15 HP · 2× · +10s!';
+    } else if (comp.id === 'vajra') {
+      dmg = 30;
+      bonusPts = 120;
+      shatterArmor = true;
+      popupText = '⚡ VAJRA THUNDER -30 HP · ARMOR SHATTERED!';
+    } else if (comp.id === 'leviathan') {
+      dmg = 15;
+      heal = 1;
+      bonusPts = 150;
+      shatterArmor = true;
+      popupText = '❄️ HIMADRI FROST +1 ❤️ · SHATTER!';
+      fxTone = 'blocked';
     }
 
-    setSummonCutscene({ comp, dmg, bonusPts, heal, bonusTime, popupText, fxTone, removeOptions, grantShield, grantFury });
+    setSummonCutscene({ comp, dmg, bonusPts, heal, bonusTime, popupText, fxTone, removeOptions, grantShield, grantFury, shatterArmor });
   };
 
   const completeSummonCutscene = () => {
@@ -661,9 +690,10 @@ export default function Arena() {
     setSummonCutscene(null);
     if (!payload) return;
 
-    const { dmg, bonusPts, heal, bonusTime, popupText, fxTone, removeOptions, grantShield, grantFury } = payload;
+    const { dmg, bonusPts, heal, bonusTime, popupText, fxTone, removeOptions, grantShield, grantFury, shatterArmor } = payload;
     if (grantShield) setShieldActive(true);
     if (grantFury) setFuryActive(true);
+    if (shatterArmor) { setBossArmor(0); setStaggered(true); }
     if (removeOptions && current?.options) {
       setRemovedOptions((prev) => {
         if (prev.length >= 2) return prev;
@@ -733,7 +763,8 @@ export default function Arena() {
     const rawDamage = correct ? run.damage * dmgMultiplier + critBonusDmg + stanceBonusDmg + whetstoneBonus : 0;
     const staggerMult = staggered && correct ? 1.5 : 1;
     const totalDamage = Math.round(rawDamage * staggerMult);
-    const hp = Math.max(0, run.hp - totalDamage);
+    const allClearFinisher = correct && run.round + 1 >= run.maxRounds && mistakes.length === 0;
+    const hp = allClearFinisher ? 0 : Math.max(0, run.hp - totalDamage);
     const furyScoreMult = furyActive ? 1.5 : 1;
     const stanceScoreMult = stance === 'berserk' ? 1.35 : 1;
     const staggerPts = staggered && correct ? 150 : 0;
@@ -854,6 +885,8 @@ export default function Arena() {
     {showTravel && <ArenaVideoCutscene type="travel" questId={activeQuest} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={beginBattle} onClose={() => { setShowTravel(false); setActive(true); }} />}
 
     {previewGuardian && <ArenaVideoCutscene type="travel" questId={activeQuest} guardian={previewGuardian} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => setPreviewGuardian(null)} onClose={() => setPreviewGuardian(null)} />}
+
+    {unlockCutscene && <ArenaVideoCutscene type="unlock" questId={activeQuest} companion={unlockCutscene.comp} guardian={unlockCutscene.guardian} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} onClose={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} />}
 
     {showRescueVideo && <ArenaVideoCutscene type="rescue" questId={activeQuest} guardian={activeRoute[activeRoute.length - 1]} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowRescueVideo(false); setShowVictory(true); }} onClose={() => { setShowRescueVideo(false); setShowVictory(true); }} />}
 
@@ -1159,22 +1192,23 @@ export default function Arena() {
         )}
 
         <div className="arena-companions">
-          <span>POKÉMON SPIRIT SUMMONS · ONCE PER EXPEDITION ({COMPANIONS.length - usedCompanions.length}/{COMPANIONS.length} READY)</span>
+          <span>POKÉMON SPIRIT SUMMONS · ONCE PER EXPEDITION ({COMPANIONS.filter((c) => unlockedCompanions.includes(c.id) && !usedCompanions.includes(c.id)).length}/{unlockedCompanions.length} UNLOCKED READY)</span>
           <div className="companion-summon-row">
             {COMPANIONS.map((comp) => {
+              const isUnlocked = unlockedCompanions.includes(comp.id);
               const used = usedCompanions.includes(comp.id);
               return (
                 <button
                   type="button"
                   key={comp.id}
-                  className={`companion-btn ${used ? 'used' : ''} ${activeCompanion?.id === comp.id ? 'active-ally' : ''}`}
-                  disabled={used || Boolean(answerState) || Boolean(koState) || Boolean(summonCutscene)}
+                  className={`companion-btn ${!isUnlocked ? 'locked-creature' : used ? 'used' : ''} ${activeCompanion?.id === comp.id ? 'active-ally' : ''}`}
+                  disabled={!isUnlocked || used || Boolean(answerState) || Boolean(koState) || Boolean(summonCutscene)}
                   onClick={() => summonCompanion(comp)}
-                  title={used ? `${comp.name} already summoned and resting until next expedition` : comp.effect}
+                  title={!isUnlocked ? `Defeat Monster #${comp.unlockOrder} to unlock ${comp.name}!` : used ? `${comp.name} already summoned and resting until next expedition` : comp.effect}
                 >
                   <CompanionSvg id={comp.id} size={28}/>
-                  <span><b>{comp.name}</b><small>{used ? 'Expended · Resting' : comp.effect}</small></span>
-                  {used && <i className="companion-used-seal">USED</i>}
+                  <span><b>{comp.name}</b><small>{!isUnlocked ? `🔒 Defeat Boss #${comp.unlockOrder}` : used ? 'Expended · Resting' : comp.effect}</small></span>
+                  {!isUnlocked ? <i className="companion-lock-seal">LOCKED</i> : used ? <i className="companion-used-seal">USED</i> : null}
                 </button>
               );
             })}

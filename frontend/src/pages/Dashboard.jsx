@@ -124,9 +124,9 @@ export default function Dashboard() {
         <h3 className="font-bold text-sm mb-3 flex items-center gap-2"><Trophy size={16} className="text-[#FF6B00]" /> Recent activity</h3>
         <div className="space-y-2">
           {(user?.activityLog || []).slice(0, 5).map((act, i) => (
-            <div key={i} className="flex justify-between text-sm py-2 border-b border-gray-50 last:border-0">
-              <span>{act.title}</span>
-              <span className="text-gray-400 text-xs">{act.score} · {act.date}</span>
+            <div key={i} className="flex flex-wrap justify-between gap-2 text-sm py-2 border-b border-gray-50 last:border-0">
+              <span className="min-w-0 break-words">{act.title}</span>
+              <span className="text-gray-400 text-xs shrink-0">{act.score} · {act.date}</span>
             </div>
           ))}
         </div>

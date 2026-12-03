@@ -8,6 +8,7 @@ const DURATION_MS = {
   travel: 3900,
   rescue: 7400,
   summon: 3600,
+  unlock: 4400,
 };
 
 const COMPANION_THEMES = {
@@ -15,7 +16,68 @@ const COMPANION_THEMES = {
   garuda: { primary: '#fbbf24', secondary: '#fef08a', glow: 'rgba(251, 191, 36, 0.36)' },
   dolphin: { primary: '#38bdf8', secondary: '#a5f3fc', glow: 'rgba(56, 189, 248, 0.36)' },
   phoenix: { primary: '#fb7185', secondary: '#fdba74', glow: 'rgba(249, 115, 22, 0.4)' },
+  vajra: { primary: '#facc15', secondary: '#c084fc', glow: 'rgba(192, 132, 252, 0.42)' },
+  leviathan: { primary: '#22d3ee', secondary: '#93c5fd', glow: 'rgba(34, 211, 238, 0.42)' },
 };
+
+function drawUnlockShowcase(ctx, w, h, t, progress, companionId) {
+  const theme = COMPANION_THEMES[companionId] || COMPANION_THEMES.garuda;
+  const cx = w * 0.5;
+  const cy = h * 0.52;
+
+  const radBg = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(w, h) * 0.65);
+  radBg.addColorStop(0, theme.glow);
+  radBg.addColorStop(0.55, 'rgba(10, 18, 38, 0.68)');
+  radBg.addColorStop(1, 'rgba(4, 8, 20, 0.96)');
+  ctx.fillStyle = radBg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Rotating triple portal summon mandala
+  ctx.save();
+  ctx.translate(cx, cy);
+  const rBase = Math.min(w, h) * (0.2 + Math.min(progress, 0.45) * 0.35);
+  ctx.rotate(t * 1.9);
+  ctx.strokeStyle = theme.secondary;
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 6]);
+  ctx.beginPath();
+  ctx.arc(0, 0, rBase, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.rotate(-t * 3.5);
+  ctx.strokeStyle = theme.primary;
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([5, 9]);
+  ctx.beginPath();
+  ctx.arc(0, 0, rBase * 0.72, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Burst flash when creature emerges (0.40 -> 0.58)
+  if (progress >= 0.4 && progress <= 0.62) {
+    const f = 1 - Math.abs(progress - 0.45) / 0.17;
+    if (f > 0) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.82, f).toFixed(2)})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  // Radiating star-aura sparks after unlock
+  if (progress >= 0.42) {
+    const imp = (progress - 0.42) / 0.58;
+    ctx.save();
+    for (let k = 0; k < 20; k += 1) {
+      const ang = (k / 20) * Math.PI * 2 + t * 0.6;
+      const dist = rBase * 0.5 + imp * Math.min(w, h) * 0.38;
+      ctx.fillStyle = k % 2 === 0 ? theme.secondary : theme.primary;
+      ctx.globalAlpha = Math.max(0.15, 1 - imp * 0.7);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
 
 function drawSummonClash(ctx, w, h, t, progress, companionId) {
   const theme = COMPANION_THEMES[companionId] || COMPANION_THEMES.wolf;
@@ -478,17 +540,66 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
 
   // Intro Scene 1: Dragon breath / Quest II Kraken ocean storm & treasure raid; Scene 2: Summon Mandala
   if (type === 'intro') {
+    // Drifting storm clouds & dramatic horizon pirate ship silhouette (Quest II)
+    ctx.save();
+    for (let cl = 0; cl < 4; cl += 1) {
+      const cx = ((cl * (w * 0.32) + t * 22) % (w + 180)) - 90;
+      const cy = h * (0.14 + (cl % 2) * 0.08);
+      ctx.fillStyle = questId === 'pirate-seas' ? 'rgba(15, 42, 72, 0.55)' : 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 62, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 28, cy - 6, 40, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (questId === 'pirate-seas') {
+      // Sailing pirate ship hull & billowing sails bobbing on ocean swell
+      const shipX = w * 0.16 + Math.sin(t * 0.8) * 14;
+      const shipY = h * 0.67 + Math.sin(t * 2.2) * 5;
+      ctx.fillStyle = 'rgba(12, 18, 32, 0.86)';
+      ctx.beginPath();
+      ctx.moveTo(shipX - 38, shipY);
+      ctx.lineTo(shipX + 42, shipY);
+      ctx.lineTo(shipX + 26, shipY + 18);
+      ctx.lineTo(shipX - 24, shipY + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(shipX - 2, shipY - 46, 4, 46);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(shipX + 2, shipY - 42);
+      ctx.quadraticCurveTo(shipX + 28, shipY - 26, shipX + 2, shipY - 10);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Subtle flash-cut transitions between Story Acts
+    if (Math.abs(progress - 0.42) < 0.025 || Math.abs(progress - 0.74) < 0.025) {
+      ctx.fillStyle = 'rgba(255, 248, 220, 0.28)';
+      ctx.fillRect(0, 0, w, h);
+    }
+
     if (progress >= 0.14 && progress < 0.44) {
       const beamT = (progress - 0.14) / 0.3;
       if (questId === 'pirate-seas') {
-        // Churning pirate whirlpool rings & aqua-crimson kraken tide surges
+        // Lightning bolt + churning pirate whirlpool tide surges
+        if (Math.sin(t * 8.5) > 0.78) {
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.9)';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.68, 0);
+          ctx.lineTo(w * 0.64, h * 0.25);
+          ctx.lineTo(w * 0.7, h * 0.42);
+          ctx.lineTo(w * 0.62, h * 0.64);
+          ctx.stroke();
+        }
         for (let sh = 0; sh < 7; sh += 1) {
           const ang = -Math.PI * 0.85 + (sh / 6) * Math.PI * 0.7;
           const sx = w * 0.52 + Math.cos(ang) * (beamT * w * 0.46);
           const sy = h * 0.44 + Math.sin(ang) * (beamT * h * 0.32);
           ctx.fillStyle = sh % 2 === 0 ? '#38bdf8' : '#fbbf24';
           ctx.beginPath();
-          ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 4.6, 0, Math.PI * 2);
           ctx.fill();
         }
       } else {
@@ -621,9 +732,12 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
   ctx.fillStyle = mistGrad;
   ctx.fillRect(0, h * 0.62, w, h * 0.38);
 
-  // Summon Creature Fullscreen Clash VFX
+  // Summon Creature Fullscreen Clash VFX or Unlock Showcase
   if (type === 'summon') {
     drawSummonClash(ctx, w, h, t, progress, companionId);
+  }
+  if (type === 'unlock') {
+    drawUnlockShowcase(ctx, w, h, t, progress, companionId);
   }
 
   // Rescue Fireworks + Glowing Marigold Petals
@@ -893,6 +1007,7 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
 export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, questId = 'queen-rescue' }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
+  const mapSizeRef = useRef({ w: 720, h: 280, dpr: 1 });
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -902,8 +1017,10 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
     const syncSize = () => {
       const rect = wrap.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        canvas.width = Math.round(rect.width);
-        canvas.height = Math.round(rect.height);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        mapSizeRef.current = { w: rect.width, h: rect.height, dpr };
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
       }
     };
     syncSize();
@@ -916,103 +1033,172 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
     const render = (now) => {
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        const w = canvas.width;
-        const h = canvas.height;
+        const { w, h, dpr } = mapSizeRef.current;
         const t = now * 0.001;
         const isPirate = questId === 'pirate-seas';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
         if (isPirate) {
-          // Ocean pirate waves, island reefs & treasure route glints
+          // Animated ocean currents & gleaming sea wave swells
           ctx.save();
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
-          ctx.lineWidth = 1.6;
-          for (let s = 0; s < 5; s += 1) {
-            const wy = h * (0.2 + s * 0.16);
+          for (let s = 0; s < 6; s += 1) {
+            const wy = h * (0.16 + s * 0.14);
+            ctx.strokeStyle = s % 2 === 0 ? 'rgba(56, 189, 248, 0.3)' : 'rgba(165, 243, 252, 0.18)';
+            ctx.lineWidth = s % 2 === 0 ? 1.9 : 1.2;
             ctx.beginPath();
-            for (let x = 0; x <= w; x += 24) {
-              const y = wy + Math.sin(x * 0.025 + t * 2.2 + s) * 6;
+            for (let x = 0; x <= w; x += 18) {
+              const y = wy + Math.sin(x * 0.025 + t * 2.5 + s) * 6.5;
               if (x === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
             ctx.stroke();
           }
-          for (let i = 0; i < 16; i += 1) {
+
+          // Animated Pirate Galleon sailing along horizon swells
+          const shipX = ((t * 24) % (w + 120)) - 60;
+          const shipY = h * 0.23 + Math.sin(t * 2.2) * 3.5;
+          ctx.fillStyle = 'rgba(224, 242, 254, 0.22)';
+          ctx.beginPath();
+          ctx.moveTo(shipX - 15, shipY);
+          ctx.lineTo(shipX + 16, shipY);
+          ctx.lineTo(shipX + 10, shipY + 7);
+          ctx.lineTo(shipX - 9, shipY + 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillRect(shipX - 1, shipY - 18, 2.2, 18);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(shipX + 1, shipY - 17);
+          ctx.quadraticCurveTo(shipX + 13, shipY - 10, shipX + 1, shipY - 3);
+          ctx.closePath();
+          ctx.fill();
+
+          // Rotating Abyssal Whirlpool near stage 5
+          ctx.save();
+          ctx.translate(w * 0.68, h * 0.65);
+          ctx.rotate(-t * 1.4);
+          for (let r = 1; r <= 3; r += 1) {
+            ctx.strokeStyle = `rgba(34, 211, 238, ${(0.28 - r * 0.06).toFixed(2)})`;
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([10, 6]);
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 12, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          for (let i = 0; i < 20; i += 1) {
             const sx = (i * 81 + 21) % w;
             const sy = (i * 43 + 15) % h;
-            ctx.fillStyle = i % 2 === 0 ? 'rgba(125, 211, 252, 0.42)' : 'rgba(253, 224, 71, 0.38)';
-            ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t * 2 + i));
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(125, 211, 252, 0.5)' : 'rgba(253, 224, 71, 0.45)';
+            ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.4 + i));
             ctx.beginPath();
-            ctx.arc(sx, sy, (i % 2) + 1.2, 0, Math.PI * 2);
+            ctx.arc(sx, sy, (i % 2) + 1.3, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
           ctx.globalAlpha = 1;
         } else {
-          // Soft topographic contour rings for forest fantasy cartography
+          // Animated emerald valley contours, drifting mist & golden fireflies
           ctx.save();
-          ctx.strokeStyle = 'rgba(118, 148, 102, 0.14)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = 'rgba(118, 148, 102, 0.18)';
+          ctx.lineWidth = 1.3;
           for (let r = 0; r < 3; r += 1) {
             ctx.beginPath();
-            ctx.ellipse(w * (0.16 + r * 0.34), h * (0.72 - r * 0.14), w * 0.22, h * 0.34, 0.12 * r, 0, Math.PI * 2);
+            ctx.ellipse(w * (0.16 + r * 0.34), h * (0.72 - r * 0.14), w * 0.22 + Math.sin(t + r) * 6, h * 0.34, 0.12 * r, 0, Math.PI * 2);
             ctx.stroke();
+          }
+          // Drifting jungle clouds
+          for (let c = 0; c < 3; c += 1) {
+            const cx = ((t * 16 + c * (w * 0.38)) % (w + 140)) - 70;
+            const cy = h * (0.16 + c * 0.1);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 44, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
 
           // Ocean shimmer zone in center-right (Falls / Sagara Makara region)
           const seaX = w * 0.48;
           const seaW = w * 0.28;
-          for (let i = 0; i < 4; i += 1) {
-            const wy = h * (0.45 + i * 0.11);
-            const wx = seaX + Math.sin(t * 1.8 + i) * 10;
-            ctx.fillStyle = 'rgba(72, 184, 204, 0.13)';
-            ctx.fillRect(wx, wy, seaW * (0.55 - i * 0.08), 2.5);
+          for (let i = 0; i < 5; i += 1) {
+            const wy = h * (0.42 + i * 0.1);
+            const wx = seaX + Math.sin(t * 2.1 + i) * 12;
+            ctx.fillStyle = 'rgba(72, 184, 204, 0.2)';
+            ctx.fillRect(wx, wy, seaW * (0.58 - i * 0.08), 2.8);
           }
+
+          // Rising forest fireflies
+          for (let f = 0; f < 16; f += 1) {
+            const fx = ((f * 67 + Math.sin(t * 1.4 + f) * 18) % w + w) % w;
+            const fy = h - ((t * 18 + f * 31) % h);
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.55)';
+            ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(t * 3 + f));
+            ctx.beginPath();
+            ctx.arc(fx, fy, (f % 2) + 1.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
         }
 
         // Gliding birds / sea-gulls across upper expedition sky
         ctx.save();
-        ctx.strokeStyle = isPirate ? 'rgba(186, 230, 253, 0.55)' : 'rgba(72, 102, 74, 0.42)';
-        ctx.lineWidth = 1.4;
-        for (let b = 0; b < 4; b += 1) {
-          const bx = ((b * (w * 0.28) + t * 22) % (w + 40)) - 20;
-          const by = h * (0.12 + (b % 2) * 0.09) + Math.sin(t * 2.5 + b) * 4;
-          const flap = Math.sin(t * 5.2 + b) * 3;
+        ctx.strokeStyle = isPirate ? 'rgba(186, 230, 253, 0.65)' : 'rgba(72, 102, 74, 0.5)';
+        ctx.lineWidth = 1.6;
+        for (let b = 0; b < 5; b += 1) {
+          const bx = ((b * (w * 0.22) + t * 28) % (w + 40)) - 20;
+          const by = h * (0.11 + (b % 2) * 0.08) + Math.sin(t * 2.8 + b) * 5;
+          const flap = Math.sin(t * 6.0 + b) * 3.5;
           ctx.beginPath();
-          ctx.moveTo(bx - 6, by + flap);
-          ctx.quadraticCurveTo(bx - 2, by - 3, bx, by);
-          ctx.quadraticCurveTo(bx + 2, by - 3, bx + 6, by + flap);
+          ctx.moveTo(bx - 7, by + flap);
+          ctx.quadraticCurveTo(bx - 2, by - 3.5, bx, by);
+          ctx.quadraticCurveTo(bx + 2, by - 3.5, bx + 7, by + flap);
           ctx.stroke();
         }
         ctx.restore();
 
-        // Final boss aura embers on far right frontier
+        // Swirling danger vortex + embers behind final frontier boss
         if (progress < totalStops) {
-          const emberX = w * 0.88;
-          for (let e = 0; e < 12; e += 1) {
-            const ex = emberX + Math.sin(t * 2 + e * 1.3) * 28;
-            const ey = h - ((t * (26 + (e % 3) * 10) + e * 24) % (h * 0.72));
+          const emberX = w * 0.89;
+          ctx.save();
+          ctx.translate(emberX, h * 0.45);
+          ctx.rotate(t * 1.2);
+          ctx.strokeStyle = isPirate ? 'rgba(56, 189, 248, 0.3)' : 'rgba(249, 115, 22, 0.28)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 26, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          for (let e = 0; e < 16; e += 1) {
+            const ex = emberX + Math.sin(t * 2.4 + e * 1.3) * 32;
+            const ey = h - ((t * (30 + (e % 3) * 12) + e * 22) % (h * 0.78));
             ctx.fillStyle = isPirate
-              ? (e % 2 === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(244, 63, 94, 0.45)')
-              : (e % 2 === 0 ? 'rgba(249, 115, 22, 0.45)' : 'rgba(253, 224, 71, 0.42)');
+              ? (e % 2 === 0 ? 'rgba(56, 189, 248, 0.65)' : 'rgba(244, 63, 94, 0.55)')
+              : (e % 2 === 0 ? 'rgba(249, 115, 22, 0.55)' : 'rgba(253, 224, 71, 0.52)');
             ctx.beginPath();
-            ctx.arc(ex, ey, (e % 2) + 1.3, 0, Math.PI * 2);
+            ctx.arc(ex, ey, (e % 2) + 1.5, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Moving golden light pulse traveling toward activeStage
-        const ratio = Math.min(1, Math.max(0.06, (activeStage + 0.5) / totalStops));
-        const pulseX = w * (0.06 + (((t * 0.22) % ratio) * 0.84));
-        const pulseY = h * 0.56 + Math.sin(pulseX * 0.025) * 14;
-        const glow = ctx.createRadialGradient(pulseX, pulseY, 1, pulseX, pulseY, 14);
-        glow.addColorStop(0, isPirate ? 'rgba(103, 232, 249, 0.85)' : 'rgba(255, 232, 130, 0.75)');
-        glow.addColorStop(1, 'rgba(255, 232, 130, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(pulseX, pulseY, 14, 0, Math.PI * 2);
-        ctx.fill();
+        // Triple racing expedition route pulse orbs traveling toward activeStage
+        const ratio = Math.min(1, Math.max(0.08, (activeStage + 0.5) / totalStops));
+        for (let p = 0; p < 3; p += 1) {
+          const prog = ((t * 0.26 + p * 0.33) % ratio);
+          const pulseX = w * (0.06 + prog * 0.84);
+          const pulseY = h * 0.55 + Math.sin(pulseX * 0.025) * 15;
+          const glow = ctx.createRadialGradient(pulseX, pulseY, 1, pulseX, pulseY, 16);
+          glow.addColorStop(0, isPirate ? 'rgba(103, 232, 249, 0.92)' : 'rgba(255, 232, 130, 0.88)');
+          glow.addColorStop(1, 'rgba(255, 232, 130, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(pulseX, pulseY, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       if (!reducedMotion) rafId = window.requestAnimationFrame(render);
     };
@@ -1070,6 +1256,7 @@ export default function ArenaVideoCutscene({
     setPlaying(true);
     unlockArenaAudio();
     if (type === 'rescue') playArenaSound('victory', soundEnabled);
+    else if (type === 'unlock') playArenaSound('summon', soundEnabled);
     else if (type === 'summon') {
       playArenaSound('summon', soundEnabled);
       playArenaSound(`summon-${companionId}`, soundEnabled);
@@ -1123,6 +1310,10 @@ export default function ArenaVideoCutscene({
       if (type === 'intro' && p >= 0.42 && !summonPlayedRef.current) {
         summonPlayedRef.current = true;
         playArenaSound('summon', soundEnabled);
+      }
+      if (type === 'unlock' && p >= 0.42 && !impactPlayedRef.current) {
+        impactPlayedRef.current = true;
+        playArenaSound('victory', soundEnabled);
       }
       if (type === 'summon' && p >= 0.62 && !impactPlayedRef.current) {
         impactPlayedRef.current = true;
@@ -1240,6 +1431,16 @@ export default function ArenaVideoCutscene({
       sceneTitle = progress < 0.68 ? `Crossing ${guardian?.title || 'the wild trail'}...` : `Blade drawn — ${guardian?.name || 'Guardian'} blocks the pass!`;
       caption = `The King and his companion creatures clash forward toward ${guardian?.name || 'the guardian'}.`;
     }
+  } else if (type === 'unlock') {
+    if (progress < 0.42) {
+      eyebrow = 'DEFEATED GUARDIAN SEAL SHATTERED!';
+      sceneTitle = `A dormant spirit emerges from ${guardian?.name || 'the fallen guardian'}’s core...`;
+      caption = 'Victory awakens a new Pokémon-style ally ready to fight beside you in future battles.';
+    } else {
+      eyebrow = '★ NEW POWER-UP CREATURE UNLOCKED! ★';
+      sceneTitle = `${companion?.name || 'Spirit Ally'} — ${companion?.role || 'Elemental Partner'} joined your team!`;
+      caption = `Special Summon Move: ${companion?.effect || 'Elemental finisher power-up'}. Use it once per expedition!`;
+    }
   } else if (type === 'summon') {
     if (progress < 0.34) {
       eyebrow = `SUMMON RITUAL · ${(companion?.name || 'SPIRIT ALLY').toUpperCase()}`;
@@ -1335,20 +1536,20 @@ export default function ArenaVideoCutscene({
                   {questId === 'pirate-seas' ? <ArenaIconSvg kind="chest" size={60} /> : <QueenSvg size={60} />}
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
-                <div className="actor-boss-swoop" style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
-                  <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={86} />
+                <div className={`actor-boss-swoop ${progress >= 0.14 && progress < 0.44 ? 'roaring' : ''}`} style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
+                  <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={88} />
                 </div>
               </>
             )}
 
             {type === 'travel' && (
               <>
-                <div className="actor-travel-party" style={{ left: `${6 + progress * 44}%` }}>
-                  <KingHeroSvg size={74} />
-                  <CompanionSvg id={biome === 'ocean' || biome === 'cave-water' ? 'dolphin' : biome === 'cave' ? 'garuda' : biome === 'island' ? 'phoenix' : 'wolf'} size={48} className="cutscene-bounce-2" />
+                <div className={`actor-travel-party ${progress > 0.66 ? 'clashing' : ''}`} style={{ left: `${6 + progress * 44}%` }}>
+                  <KingHeroSvg size={76} />
+                  <CompanionSvg id={biome === 'ocean' || biome === 'cave-water' ? 'dolphin' : biome === 'cave' ? 'garuda' : biome === 'island' ? 'phoenix' : 'wolf'} size={50} className="cutscene-bounce-2" />
                 </div>
-                <div className="actor-travel-boss">
-                  <BossMonsterSvg biome={biome} questId={questId} size={74} />
+                <div className={`actor-travel-boss ${progress > 0.66 ? 'clashing' : ''}`}>
+                  <BossMonsterSvg biome={biome} questId={questId} size={78} />
                 </div>
               </>
             )}
@@ -1375,6 +1576,28 @@ export default function ArenaVideoCutscene({
               </>
             )}
 
+            {type === 'unlock' && (
+              <div className="actor-unlock-showcase">
+                <div className="unlock-hero-corner">
+                  <KingHeroSvg size={64} />
+                </div>
+                <div className={`actor-unlock-creature ${progress >= 0.42 ? 'revealed' : 'summoning'}`}>
+                  <span className="unlock-portal-halo" />
+                  <CompanionSvg id={companionId} size={118} className="cutscene-bounce-2" />
+                </div>
+                {progress >= 0.45 && (
+                  <div className="summon-impact-banner">
+                    ★ {companion?.name?.toUpperCase() || 'NEW CREATURE'} UNLOCKED! ★
+                  </div>
+                )}
+              </div>
+            )}
+
+            {type === 'unlock' && (
+              <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
+                <Sparkles size={16} /> Claim {companion?.name || 'Creature'} &amp; Continue
+              </button>
+            )}
             {type === 'rescue' && (
               <>
                 <div className="actor-rescue-king" style={{ left: `${10 + Math.min(progress * 1.4, 1) * 20}%` }}>
@@ -1401,7 +1624,7 @@ export default function ArenaVideoCutscene({
 
           {/* Video Timeline Overlay */}
           <div className="arena-video-hud">
-            <span className="video-live-pill">{type === 'summon' ? '⚡ FULLSCREEN SUMMON FINISHER' : '▶ ANIMATED CUTSCENE'}</span>
+            <span className="video-live-pill">{type === 'unlock' ? '★ NEW CREATURE UNLOCKED' : type === 'summon' ? '⚡ FULLSCREEN SUMMON FINISHER' : '▶ ANIMATED CUTSCENE'}</span>
             <div className="video-hud-btns">
               {onToggleSound && (
                 <button type="button" onClick={() => { unlockArenaAudio(); onToggleSound(); }} aria-label={soundEnabled ? 'Mute music and SFX' : 'Enable music and SFX'} title={soundEnabled ? 'Mute music & SFX' : 'Enable music & SFX'}>
@@ -1444,6 +1667,28 @@ export default function ArenaVideoCutscene({
             {type === 'summon' && (
               <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
                 <FastForward size={15} /> Back to Questions
+              </button>
+            )}
+            {type === 'unlock' && (
+              <div className="actor-unlock-showcase">
+                <div className="unlock-hero-corner">
+                  <KingHeroSvg size={64} />
+                </div>
+                <div className={`actor-unlock-creature ${progress >= 0.42 ? 'revealed' : 'summoning'}`}>
+                  <span className="unlock-portal-halo" />
+                  <CompanionSvg id={companionId} size={118} className="cutscene-bounce-2" />
+                </div>
+                {progress >= 0.45 && (
+                  <div className="summon-impact-banner">
+                    ★ {companion?.name?.toUpperCase() || 'NEW CREATURE'} UNLOCKED! ★
+                  </div>
+                )}
+              </div>
+            )}
+
+            {type === 'unlock' && (
+              <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
+                <Sparkles size={16} /> Claim {companion?.name || 'Creature'} &amp; Continue
               </button>
             )}
             {type === 'rescue' && (

@@ -4342,3 +4342,203 @@
     animation: none !important;
   }
 }
+
+
+/* === Animated Winding Map Road, Cutscene Choreography & Mobile Portrait Polish === */
+.jungle-route-path:before {
+  background-size: 200% 100% !important;
+  animation: roadPathFlow 4.5s linear infinite;
+}
+
+.jungle-vine-link {
+  animation: vineSway 2.4s ease-in-out infinite alternate;
+}
+
+.jungle-stop:nth-child(even) .jungle-vine-link {
+  animation-delay: 0.4s;
+}
+
+.actor-boss-swoop.roaring {
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 24px #f59e0b) !important;
+}
+
+.actor-travel-party.clashing {
+  transform: translateX(18px) scale(1.12);
+  filter: drop-shadow(0 0 18px #fde047);
+  transition: transform 0.22s ease;
+}
+
+.actor-travel-boss.clashing {
+  animation: bossAttackLungeStrong 0.55s ease-in-out infinite alternate !important;
+}
+
+@keyframes roadPathFlow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: -200% 0%; }
+}
+
+@keyframes vineSway {
+  from { transform: rotate(-16deg) translateY(0); }
+  to { transform: rotate(-10deg) translateY(-3px); }
+}
+
+/* Mobile Portrait Optimization (Zero Rotation, Comfortable Taps, No Overflow) */
+@media (max-width: 680px) {
+  .arena-battle.is-fullscreen-battle .arena-options {
+    grid-template-columns: 1fr !important;
+    gap: 8px;
+  }
+  .arena-battle.is-fullscreen-battle .arena-options button {
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 13px;
+    touch-action: manipulation;
+  }
+  .arena-battle.is-fullscreen-battle .arena-question h2 {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .arena-battle.is-fullscreen-battle .arena-companions .companion-summon-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .arena-battle-tactics-strip {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .arena-combo-meter {
+    justify-items: start;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .tekken-hud-bar {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+  }
+  .adventure-scout-panel {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'badge'
+      'copy'
+      'actions'
+      'dots';
+    text-align: center;
+    padding: 12px;
+  }
+  .scout-actions {
+    justify-content: center;
+  }
+  .scout-actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jungle-route-path:before,
+  .jungle-vine-link,
+  .actor-travel-boss.clashing {
+    animation: none !important;
+  }
+}
+
+
+/* === 6-Creature Progression Grid & New Pokémon Creature Unlock Showcase === */
+.companion-summon-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.companion-btn.locked-creature {
+  opacity: 0.55;
+  filter: grayscale(0.95);
+  border-style: dashed;
+  padding-right: 48px;
+  background: rgba(15, 23, 42, 0.08);
+  cursor: not-allowed;
+}
+
+.dark .companion-btn.locked-creature {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.companion-lock-seal {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 2px 5px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 5px;
+  background: rgba(51, 65, 85, 0.16);
+  color: #475569;
+  font-size: 7px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+}
+
+.dark .companion-lock-seal {
+  color: #cbd5e1;
+  background: rgba(100, 116, 139, 0.25);
+}
+
+.actor-unlock-showcase {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.unlock-hero-corner {
+  position: absolute;
+  left: 6%;
+  bottom: 12%;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+}
+
+.actor-unlock-creature {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 0.55s cubic-bezier(0.18, 1.45, 0.35, 1), filter 0.45s ease;
+}
+
+.actor-unlock-creature.summoning {
+  transform: scale(0.55);
+  filter: brightness(0.25) contrast(1.6) drop-shadow(0 0 24px #fde047);
+}
+
+.actor-unlock-creature.revealed {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.72));
+}
+
+.unlock-portal-halo {
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  border: 3px dashed rgba(253, 224, 71, 0.75);
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.55), inset 0 0 28px rgba(250, 204, 21, 0.35);
+  animation: bossHaloSpin 6s linear infinite;
+}
+
+@media (max-width: 680px) {
+  .companion-summon-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .unlock-hero-corner {
+    transform: scale(0.75);
+    transform-origin: bottom left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlock-portal-halo {
+    animation: none !important;
+  }
+}

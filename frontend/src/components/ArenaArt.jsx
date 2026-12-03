@@ -189,6 +189,55 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
       </svg>
     );
   }
+  if (id === 'vajra') {
+    return (
+      <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="vajraBolt" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#fef9c3" />
+            <stop offset="52%" stopColor="#facc15" />
+            <stop offset="100%" stopColor="#7e22ce" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="50" cy="87" rx="24" ry="5" fill="rgba(250,204,21,0.34)" />
+        <path className="svg-boss-claw-l" d="M18 46 L30 38 M15 54 L28 48" stroke="#fde047" strokeWidth="3" strokeLinecap="round" />
+        <path className="svg-boss-claw-r" d="M82 46 L70 38 M85 54 L72 48" stroke="#fde047" strokeWidth="3" strokeLinecap="round" />
+        <path d="M26 36 L20 12 L42 28 Z" fill="#a855f7" stroke="#fde047" strokeWidth="1.6" />
+        <path d="M74 36 L80 12 L58 28 Z" fill="#a855f7" stroke="#fde047" strokeWidth="1.6" />
+        <circle cx="50" cy="52" r="24" fill="url(#vajraBolt)" stroke="#fef08a" strokeWidth="2" />
+        <path d="M52 28 L44 43 L52 43 L47 58 L59 41 L51 41 Z" fill="#ffffff" opacity="0.88" />
+        <circle cx="40" cy="48" r="2.8" fill="#1e1b4b" />
+        <circle cx="60" cy="48" r="2.8" fill="#1e1b4b" />
+        <circle cx="40.6" cy="47.2" r="1" fill="#fde047" />
+        <circle cx="60.6" cy="47.2" r="1" fill="#fde047" />
+        <path d="M43 62 L47 68 L53 68 L57 62" stroke="#1e1b4b" strokeWidth="2" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
+  if (id === 'leviathan') {
+    return (
+      <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="frostScale" cx="42%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#ecfeff" />
+            <stop offset="55%" stopColor="#22d3ee" />
+            <stop offset="100%" stopColor="#1e3a8a" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="50" cy="87" rx="25" ry="5" fill="rgba(34,211,238,0.34)" />
+        <path className="svg-wing-l" d="M30 48 L12 30 L18 58 Z" fill="#38bdf8" stroke="#cffafe" strokeWidth="1.5" />
+        <path className="svg-wing-r" d="M70 48 L88 30 L82 58 Z" fill="#38bdf8" stroke="#cffafe" strokeWidth="1.5" />
+        <path d="M38 28 L50 10 L62 28 Z" fill="#a5f3fc" stroke="#0284c7" strokeWidth="1.6" />
+        <circle cx="50" cy="54" r="23" fill="url(#frostScale)" stroke="#cffafe" strokeWidth="2" />
+        <circle className="svg-boss-core" cx="50" cy="39" r="4" fill="#e0f2fe" />
+        <circle cx="41" cy="51" r="2.8" fill="#0f172a" />
+        <circle cx="59" cy="51" r="2.8" fill="#0f172a" />
+        <circle cx="41.5" cy="50.3" r="1" fill="#67e8f9" />
+        <circle cx="59.5" cy="50.3" r="1" fill="#67e8f9" />
+        <path d="M40 64 Q50 72 60 64" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
   // Default: Vanya Spirit Wolf
   return (
     <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">

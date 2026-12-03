@@ -43,7 +43,7 @@ export default function JdMatcher() {
 
       {result && (
         <div className="bg-white p-6 rounded-3xl border border-gray-100 space-y-4">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-2">
             <h3 className="font-bold text-lg">Job Match Score</h3>
             <span className="text-3xl font-extrabold text-[#FF6B00]">{result.matchPercent}%</span>
           </div>

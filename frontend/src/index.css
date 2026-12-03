@@ -545,3 +545,384 @@ html.dark .leader-row.is-you {
     justify-content: center;
   }
 }
+
+/* Global mobile & small-screen polish across every feature */
+.coding-workspace > *,
+.builder-layout > *,
+.result-columns > *,
+.gap-grid > *,
+.notes-grid > *,
+.study-library-grid > *,
+.job-sites-grid > *,
+.application-checklist > *,
+.semester-summary-grid > *,
+.room-stage > *,
+.aria-quest-progress > *,
+.final-boss-card > *,
+.readiness-card > *,
+.template-options > *,
+.assessment-stat-grid > *,
+.weekly-grid > *,
+.badge-grid > *,
+.arena-honors-grid > *,
+.premium-avatar-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.corrected-resume pre,
+.example-case,
+.console-output,
+.resume-paper,
+.gap-grid article,
+.result-section li,
+.note-card h2,
+.note-card p,
+.study-note-card h3,
+.study-note-card p,
+.arena-review-panel li,
+.assessment-question h1,
+.assessment-question h2,
+.assessment-options button {
+  overflow-wrap: anywhere;
+}
+
+.room-bar .icon-button {
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  min-height: 36px;
+}
+
+.is-taking-assessment {
+  z-index: 1100;
+}
+
+@media screen and (max-width: 720px) {
+  .workspace-content {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: visible;
+    scrollbar-gutter: auto;
+  }
+  .workspace-main {
+    min-height: auto;
+    padding: 16px 14px max(92px, calc(76px + env(safe-area-inset-bottom))) !important;
+  }
+  .workspace-sidebar nav {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .workspace-sidebar nav::-webkit-scrollbar {
+    display: none;
+  }
+  .workspace-sidebar nav a {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .resume-heading-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .resume-heading-row > div:last-child {
+    width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .resume-heading-row > div:last-child > a {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .notes-kind-tabs {
+    flex-wrap: wrap;
+  }
+  .notes-kind-tabs button {
+    min-height: 38px;
+  }
+  .semester-card > header > label:first-child input {
+    min-width: 0;
+    width: 100%;
+  }
+  .problem-picker {
+    align-items: stretch;
+  }
+  .problem-picker > label {
+    width: 100%;
+  }
+  .problem-picker select {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+  .challenge-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .challenge-controls select {
+    max-width: none;
+    width: 100%;
+  }
+  .problem-picker .generate-button,
+  .problem-picker .protected-mode-button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+    margin-left: 0;
+  }
+  .ocean-map {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+}
+
+@media screen and (max-width: 580px) {
+  .resume-paper {
+    padding: 18px 15px;
+    min-height: auto;
+    border-radius: 12px;
+  }
+  .builder-form,
+  .resume-form,
+  .result-section,
+  .quest-section,
+  .note-editor {
+    padding: 16px 14px;
+  }
+  .builder-actions > * {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .ats-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 15px;
+  }
+  .corrected-header > div:last-child {
+    width: 100%;
+  }
+  .corrected-header .secondary-button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .interview-complete {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+  .interview-complete .primary-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .answer-form > .primary-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex: none;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+  }
+  .editor-toolbar button,
+  .editor-toolbar .run-button,
+  .editor-toolbar .submit-solution-button {
+    min-height: 38px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .console-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .editor-panel > textarea {
+    height: 220px;
+    font-size: 12px;
+  }
+  .note-editor-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .note-editor-actions {
+    flex-wrap: wrap;
+  }
+  .note-editor-actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .subject-prep-card > summary {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .roadmap-controls select,
+  .roadmap-role-input {
+    min-width: 0;
+    width: 100%;
+  }
+  .roadmap-step-heading {
+    flex-wrap: wrap;
+  }
+  .final-boss-copy form > .primary-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .leader-row {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .leader-row > span,
+  .quest-row > span:nth-child(2) {
+    min-width: 0;
+  }
+  .saarthi-widget {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+  }
+  .saarthi-launcher {
+    padding: 11px 14px;
+    font-size: 11.5px;
+  }
+  .saarthi-panel {
+    width: calc(100vw - 24px);
+    max-width: 390px;
+    height: min(560px, calc(100dvh - 86px));
+    border-radius: 18px;
+  }
+  .saarthi-compose input {
+    font-size: 13px;
+    min-height: 42px;
+  }
+  .saarthi-compose button {
+    width: 42px;
+    min-height: 42px;
+  }
+}
+
+@media screen and (max-width: 460px) {
+  .workspace-topbar {
+    padding: 10px 12px !important;
+  }
+  .logout-button span {
+    display: none;
+  }
+  .logout-button {
+    min-width: 38px;
+    min-height: 38px;
+    justify-content: center;
+    padding: 7px;
+  }
+  .topbar-xp-chip {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .user-avatar-chip small {
+    display: none;
+  }
+  .hero-copy h1 {
+    font-size: clamp(32px, 9.5vw, 44px);
+    letter-spacing: -1.4px;
+  }
+  .hero-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-float.bottom {
+    left: 8px;
+    bottom: 12px;
+    padding: 10px 12px;
+  }
+  .hero-float.top {
+    right: 8px;
+    top: 12px;
+    padding: 10px 12px;
+  }
+  .auth-page {
+    padding: 64px 14px 24px;
+  }
+  .auth-back {
+    top: 16px;
+    left: 16px;
+  }
+  .auth-card {
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+  .auth-card h1 {
+    font-size: 28px;
+  }
+  .template-options {
+    grid-template-columns: 1fr;
+  }
+  .readiness-summary {
+    grid-template-columns: 1fr;
+  }
+  .readiness-score,
+  .readiness-summary > .primary-button {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .readiness-summary > .primary-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .aria-dashboard-cta {
+    margin-left: 0;
+    width: 100%;
+  }
+  .semester-dashboard-card > b {
+    margin-left: 0;
+  }
+  .subject-prep-checks {
+    grid-template-columns: 1fr;
+  }
+  .course-table-head,
+  .course-row {
+    grid-template-columns: minmax(0, 1fr) 52px 72px 34px;
+    gap: 4px;
+  }
+  .course-row input {
+    font-size: 11px;
+    min-height: 36px;
+    padding: 6px;
+  }
+  .course-row > button,
+  .term-remove {
+    width: 34px;
+    height: 34px;
+  }
+  .rewards-page .level-hero {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .level-hero h2 {
+    font-size: 22px;
+  }
+  .saarthi-prompts {
+    grid-template-columns: 1fr;
+  }
+  .challenge-controls {
+    grid-template-columns: 1fr;
+  }
+  .assessment-options button {
+    min-height: 48px;
+    padding: 11px 12px;
+  }
+  .assessment-controls > button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+}
