@@ -4,64 +4,271 @@ import { BossMonsterSvg, CompanionSvg, KingHeroSvg, QueenSvg } from './ArenaArt'
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
 
 const DURATION_MS = {
-  intro: 8200,
-  travel: 3800,
-  rescue: 7200,
+  intro: 8400,
+  travel: 3900,
+  rescue: 7400,
+  summon: 3600,
 };
+
+const COMPANION_THEMES = {
+  wolf: { primary: '#4ade80', secondary: '#fde047', glow: 'rgba(74, 222, 128, 0.35)' },
+  garuda: { primary: '#fbbf24', secondary: '#fef08a', glow: 'rgba(251, 191, 36, 0.36)' },
+  dolphin: { primary: '#38bdf8', secondary: '#a5f3fc', glow: 'rgba(56, 189, 248, 0.36)' },
+  phoenix: { primary: '#fb7185', secondary: '#fdba74', glow: 'rgba(249, 115, 22, 0.4)' },
+};
+
+function drawSummonClash(ctx, w, h, t, progress, companionId) {
+  const theme = COMPANION_THEMES[companionId] || COMPANION_THEMES.wolf;
+  const cxLeft = w * 0.23;
+  const cyLeft = h * 0.62;
+  const cxRight = w * 0.77;
+  const cyRight = h * 0.56;
+
+  // Dramatic full-screen dark vignette backdrop behind heroes
+  const clashGrad = ctx.createLinearGradient(0, 0, w, 0);
+  clashGrad.addColorStop(0, theme.glow);
+  clashGrad.addColorStop(0.5, 'rgba(6, 10, 22, 0.45)');
+  clashGrad.addColorStop(1, 'rgba(220, 38, 38, 0.24)');
+  ctx.fillStyle = clashGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Phase 1 & 2: Rotating Golden + Elemental Summoning Mandala
+  if (progress < 0.72) {
+    const fade = progress < 0.55 ? 1 : Math.max(0, 1 - (progress - 0.55) / 0.17);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(cxLeft, cyLeft);
+    ctx.rotate(t * 2.2);
+    const radius = Math.min(w, h) * (0.18 + Math.min(progress, 0.3) * 0.3);
+    ctx.strokeStyle = theme.secondary;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.rotate(-t * 4.1);
+    ctx.strokeStyle = theme.primary;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 8]);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Phase 2: Anime Speedlines & Elemental Charge Streak (0.28 -> 0.85)
+  if (progress >= 0.25 && progress <= 0.88) {
+    const speedFade = progress < 0.65 ? 0.65 : Math.max(0, 0.65 * (1 - (progress - 0.65) / 0.23));
+    ctx.save();
+    ctx.strokeStyle = theme.secondary;
+    ctx.globalAlpha = speedFade * 0.55;
+    for (let i = 0; i < 16; i += 1) {
+      const ly = ((i * h) / 16) + Math.sin(t * 12 + i) * 6;
+      const lx = ((t * 950 + i * 97) % (w + 180)) - 180;
+      ctx.lineWidth = (i % 3) + 1;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + 140, ly);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Creature Signature Visuals (0.30 -> 0.92)
+  const strikeT = Math.max(0, Math.min(1, (progress - 0.3) / 0.36));
+  if (progress >= 0.28) {
+    if (companionId === 'dolphin') {
+      // Tidal wave crest + radiant aqua barrier around the King
+      const shieldR = Math.min(w, h) * (0.16 + Math.sin(t * 7) * 0.015);
+      const aura = ctx.createRadialGradient(w * 0.19, cyLeft, 6, w * 0.19, cyLeft, shieldR * 1.45);
+      aura.addColorStop(0, 'rgba(165, 243, 252, 0.55)');
+      aura.addColorStop(0.65, 'rgba(56, 189, 248, 0.28)');
+      aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(w * 0.19, cyLeft, shieldR * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const boltX = cxLeft + (cxRight - cxLeft) * strikeT;
+      const boltY = cyLeft + (cyRight - cyLeft) * strikeT - Math.sin(strikeT * Math.PI) * (h * 0.14);
+      const orbR = Math.min(w, h) * 0.1;
+      const orb = ctx.createRadialGradient(boltX, boltY, 2, boltX, boltY, orbR * 2.2);
+      orb.addColorStop(0, '#ffffff');
+      orb.addColorStop(0.35, theme.secondary);
+      orb.addColorStop(0.75, theme.primary);
+      orb.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = orb;
+      ctx.beginPath();
+      ctx.arc(boltX, boltY, orbR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Phase 3: Ultimate Impact Shockwave & Slashes against Monster (0.62 -> 1.0)
+  if (progress >= 0.62) {
+    const imp = Math.min(1, (progress - 0.62) / 0.38);
+    const hitX = companionId === 'dolphin' ? w * 0.2 : cxRight;
+    const hitY = companionId === 'dolphin' ? cyLeft : cyRight;
+
+    if (imp < 0.26) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${((0.26 - imp) * 2.2).toFixed(2)})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    const waveR = imp * Math.max(w, h) * 0.42;
+    ctx.save();
+    ctx.strokeStyle = theme.secondary;
+    ctx.lineWidth = Math.max(1.5, 6 * (1 - imp));
+    ctx.globalAlpha = 1 - imp;
+    ctx.beginPath();
+    ctx.arc(hitX, hitY, waveR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Triple claw/blade slashes on monster
+    if (companionId !== 'dolphin') {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3.5;
+      for (let s = -1; s <= 1; s += 1) {
+        const span = Math.min(w, h) * 0.17 * Math.min(1, imp * 2.4);
+        ctx.beginPath();
+        ctx.moveTo(hitX - span + s * 18, hitY - span);
+        ctx.lineTo(hitX + span + s * 18, hitY + span);
+        ctx.stroke();
+      }
+    }
+
+    // Radial sparks
+    for (let k = 0; k < 18; k += 1) {
+      const ang = (k / 18) * Math.PI * 2 + 0.2;
+      const dist = waveR * 0.85;
+      ctx.fillStyle = k % 2 === 0 ? theme.secondary : theme.primary;
+      ctx.beginPath();
+      ctx.arc(hitX + Math.cos(ang) * dist, hitY + Math.sin(ang) * dist, 3.2 * (1 - imp * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
 
 const BIOME_PALETTES = {
-  forest: { skyTop: '#163327', skyBot: '#2d5c40', hill1: '#1e4230', hill2: '#12291e', particle: '#d8f576' },
-  cave: { skyTop: '#161426', skyBot: '#2e274a', hill1: '#231d38', hill2: '#141021', particle: '#c48aff' },
-  falls: { skyTop: '#183f4d', skyBot: '#388799', hill1: '#235e6e', hill2: '#173f4c', particle: '#c2f7ff' },
-  ocean: { skyTop: '#153a54', skyBot: '#2c7d9e', hill1: '#1e5f7a', hill2: '#103c54', particle: '#9cf2ff' },
-  'cave-water': { skyTop: '#0d2938', skyBot: '#1d5d73', hill1: '#144457', hill2: '#092433', particle: '#7cf7e4' },
-  island: { skyTop: '#59292a', skyBot: '#d97a38', hill1: '#753927', hill2: '#421e1a', particle: '#ffe47a' },
-  citadel: { skyTop: '#241321', skyBot: '#66242c', hill1: '#3b1824', hill2: '#1a0a12', particle: '#ff8247' },
+  forest: { skyTop: '#0f261c', skyMid: '#1f4a36', skyBot: '#396b48', hill1: '#183827', hill2: '#0c1f16', particle: '#d8f576', ray: 'rgba(255, 232, 160, 0.08)' },
+  cave: { skyTop: '#100e1d', skyMid: '#231c3d', skyBot: '#352954', hill1: '#1d1730', hill2: '#0d0a17', particle: '#c48aff', ray: 'rgba(182, 130, 255, 0.08)' },
+  falls: { skyTop: '#123342', skyMid: '#256075', skyBot: '#4697a8', hill1: '#1a4c5c', hill2: '#0f2d38', particle: '#d2fbff', ray: 'rgba(215, 250, 255, 0.11)' },
+  ocean: { skyTop: '#0e283d', skyMid: '#1d5678', skyBot: '#3388a8', hill1: '#144966', hill2: '#0a2b40', particle: '#9cf2ff', ray: 'rgba(255, 240, 195, 0.09)' },
+  'cave-water': { skyTop: '#081d29', skyMid: '#124054', skyBot: '#1d6578', hill1: '#0e3647', hill2: '#061a24', particle: '#7cf7e4', ray: 'rgba(130, 248, 240, 0.1)' },
+  island: { skyTop: '#471e23', skyMid: '#9c432d', skyBot: '#e38f42', hill1: '#59291e', hill2: '#2e1412', particle: '#ffe47a', ray: 'rgba(255, 215, 130, 0.12)' },
+  citadel: { skyTop: '#170a15', skyMid: '#3d1522', skyBot: '#73242b', hill1: '#2b101b', hill2: '#12060c', particle: '#ff8247', ray: 'rgba(255, 135, 75, 0.09)' },
 };
 
-function drawBiomeScene(ctx, w, h, t, biome, type, progress) {
+function drawGodRays(ctx, w, h, t, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  for (let i = 0; i < 4; i += 1) {
+    const x = w * (0.14 + i * 0.23) + Math.sin(t * 0.5 + i) * 14;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + w * 0.08, 0);
+    ctx.lineTo(x + w * 0.24, h);
+    ctx.lineTo(x + w * 0.06, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPalaceSilhouette(ctx, xBase, h, flip = false) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(14, 18, 24, 0.72)';
+  const dir = flip ? -1 : 1;
+  ctx.beginPath();
+  ctx.moveTo(xBase, h * 0.85);
+  ctx.lineTo(xBase, h * 0.48);
+  ctx.lineTo(xBase + 16 * dir, h * 0.42);
+  ctx.lineTo(xBase + 32 * dir, h * 0.48);
+  ctx.lineTo(xBase + 32 * dir, h * 0.36);
+  ctx.quadraticCurveTo(xBase + 52 * dir, h * 0.2, xBase + 72 * dir, h * 0.36);
+  ctx.lineTo(xBase + 72 * dir, h * 0.52);
+  ctx.lineTo(xBase + 96 * dir, h * 0.52);
+  ctx.lineTo(xBase + 96 * dir, h * 0.85);
+  ctx.closePath();
+  ctx.fill();
+  // Glowing arched palace windows
+  ctx.fillStyle = 'rgba(255, 212, 118, 0.55)';
+  ctx.fillRect(xBase + (flip ? -24 : 16), h * 0.54, 7, 13);
+  ctx.fillRect(xBase + (flip ? -56 : 48), h * 0.46, 9, 16);
+  ctx.restore();
+}
+
+function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf') {
   const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.forest;
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, pal.skyTop);
+  grad.addColorStop(0.55, pal.skyMid);
   grad.addColorStop(1, pal.skyBot);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Stars / Moon
+  // Subtle volumetric light rays
+  drawGodRays(ctx, w, h, t, pal.ray);
+
+  // Stars & glowing moon with halo
   if (type === 'intro' || biome === 'cave' || biome === 'citadel' || biome === 'ocean') {
-    for (let i = 0; i < 28; i += 1) {
+    for (let i = 0; i < 34; i += 1) {
       const sx = ((i * 97 + 19) % w);
       const sy = ((i * 53 + 11) % (h * 0.58));
-      const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + i));
-      ctx.fillStyle = `rgba(255, 245, 200, ${twinkle.toFixed(2)})`;
+      const twinkle = 0.3 + 0.7 * Math.abs(Math.sin(t * 2.4 + i));
+      ctx.fillStyle = `rgba(255, 246, 208, ${twinkle.toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(sx, sy, (i % 3 === 0 ? 1.8 : 1.1), 0, Math.PI * 2);
+      ctx.arc(sx, sy, (i % 4 === 0 ? 1.9 : 1.0), 0, Math.PI * 2);
       ctx.fill();
     }
-    if (type === 'intro') {
-      ctx.fillStyle = 'rgba(255, 238, 178, 0.9)';
+    if (type === 'intro' || biome === 'ocean') {
+      const mx = w * 0.16;
+      const my = h * 0.22;
+      const r = Math.min(20, w * 0.045);
+      const halo = ctx.createRadialGradient(mx, my, r * 0.4, mx, my, r * 3.2);
+      halo.addColorStop(0, 'rgba(255, 244, 198, 0.85)');
+      halo.addColorStop(0.4, 'rgba(255, 232, 162, 0.26)');
+      halo.addColorStop(1, 'rgba(255, 232, 162, 0)');
+      ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(w * 0.15, h * 0.2, Math.min(20, w * 0.045), 0, Math.PI * 2);
+      ctx.arc(mx, my, r * 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 244, 204, 0.96)';
+      ctx.beginPath();
+      ctx.arc(mx, my, r, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
+  // Sunrise / Victory sun glow
   if (biome === 'island' || type === 'rescue') {
-    const sunGrad = ctx.createRadialGradient(w * 0.5, h * 0.36, 8, w * 0.5, h * 0.36, Math.min(95, w * 0.25));
-    sunGrad.addColorStop(0, 'rgba(255, 238, 155, 0.9)');
-    sunGrad.addColorStop(1, 'rgba(255, 190, 80, 0)');
+    const sr = Math.min(115, w * 0.28);
+    const sunGrad = ctx.createRadialGradient(w * 0.5, h * 0.38, 6, w * 0.5, h * 0.38, sr);
+    sunGrad.addColorStop(0, 'rgba(255, 245, 178, 0.96)');
+    sunGrad.addColorStop(0.35, 'rgba(255, 198, 92, 0.45)');
+    sunGrad.addColorStop(1, 'rgba(255, 180, 70, 0)');
     ctx.fillStyle = sunGrad;
     ctx.beginPath();
-    ctx.arc(w * 0.5, h * 0.36, Math.min(95, w * 0.25), 0, Math.PI * 2);
+    ctx.arc(w * 0.5, h * 0.38, sr, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Cave stalactites & glowing crystals
+  // Intro & Rescue architectural silhouettes (Royal Palace + Rajkumari Durg)
+  if (type === 'intro') {
+    drawPalaceSilhouette(ctx, w * 0.05, h, false);
+    drawPalaceSilhouette(ctx, w * 0.95, h, true);
+  } else if (type === 'rescue') {
+    drawPalaceSilhouette(ctx, w * 0.43, h, false);
+  }
+
+  // Cave stalactites & glowing crystal clusters
   if (biome === 'cave' || biome === 'cave-water') {
-    const count = Math.max(6, Math.floor(w / 62));
+    const count = Math.max(7, Math.floor(w / 56));
     for (let i = 0; i < count; i += 1) {
-      const x = ((i * 68) - ((progress * 90) % 68));
-      const len = 20 + (i % 3) * 14;
+      const x = ((i * 64) - ((progress * 95) % 64));
+      const len = 22 + (i % 3) * 16;
       ctx.fillStyle = pal.hill2;
       ctx.beginPath();
       ctx.moveTo(x, 0);
@@ -69,119 +276,211 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress) {
       ctx.lineTo(x + 13, len);
       ctx.closePath();
       ctx.fill();
+
+      // Glowing crystal tip
+      const glow = 0.45 + 0.45 * Math.sin(t * 2.5 + i);
       ctx.fillStyle = pal.particle;
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = glow;
       ctx.beginPath();
-      ctx.arc(x + 13, len - 3, 2.2, 0, Math.PI * 2);
+      ctx.arc(x + 13, len - 2, 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
   }
 
-  // Waterfall cascading curtains + mist
+  // Waterfall cliffside + cascading streams + rising mist pool
   if (biome === 'falls') {
     for (let col = 0; col < 3; col += 1) {
       const wx = w * (0.28 + col * 0.22);
-      const cw = Math.max(24, w * 0.065);
-      ctx.fillStyle = 'rgba(180, 246, 255, 0.25)';
-      ctx.fillRect(wx - cw / 2, 0, cw, h * 0.82);
-      for (let s = 0; s < 9; s += 1) {
-        const sy = ((s * 26 + t * 185) % (h * 0.82));
-        ctx.fillStyle = 'rgba(240, 255, 255, 0.7)';
-        ctx.fillRect(wx - cw * 0.35 + (s % 4) * (cw * 0.18), sy, 2.5, 16);
+      const cw = Math.max(26, w * 0.075);
+      const wfGrad = ctx.createLinearGradient(0, 0, 0, h * 0.8);
+      wfGrad.addColorStop(0, 'rgba(175, 244, 255, 0.38)');
+      wfGrad.addColorStop(1, 'rgba(240, 255, 255, 0.14)');
+      ctx.fillStyle = wfGrad;
+      ctx.fillRect(wx - cw / 2, 0, cw, h * 0.8);
+      for (let s = 0; s < 11; s += 1) {
+        const sy = ((s * 24 + t * 210) % (h * 0.8));
+        ctx.fillStyle = 'rgba(245, 255, 255, 0.75)';
+        ctx.fillRect(wx - cw * 0.38 + (s % 5) * (cw * 0.16), sy, 2.5, 18);
       }
+      // Foam pool mist at waterfall base
+      const mistR = cw * (0.8 + 0.15 * Math.sin(t * 4 + col));
+      const mist = ctx.createRadialGradient(wx, h * 0.78, 2, wx, h * 0.78, mistR);
+      mist.addColorStop(0, 'rgba(240, 255, 255, 0.75)');
+      mist.addColorStop(1, 'rgba(240, 255, 255, 0)');
+      ctx.fillStyle = mist;
+      ctx.beginPath();
+      ctx.arc(wx, h * 0.78, mistR, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
-  // Rolling hills or waves
+  // Distant mountain ridge
+  ctx.fillStyle = 'rgba(12, 22, 18, 0.35)';
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 28) {
+    const peak = Math.sin(x * 0.015 + progress * 1.6) * 18 + Math.cos(x * 0.03) * 10;
+    ctx.lineTo(x, h * 0.56 + peak);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Midground rolling hills or ocean waves
   ctx.fillStyle = pal.hill1;
   ctx.beginPath();
   ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x += 16) {
-    const wave = Math.sin(x * 0.025 + t * (biome === 'ocean' ? 3.5 : 1.4)) * (biome === 'ocean' ? 9 : 12);
-    ctx.lineTo(x, h * 0.68 + wave);
+  for (let x = 0; x <= w; x += 14) {
+    const wave = Math.sin(x * 0.025 + t * (biome === 'ocean' ? 3.8 : 1.5)) * (biome === 'ocean' ? 10 : 12);
+    ctx.lineTo(x, h * 0.69 + wave);
   }
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
 
+  // Ocean moon/sunlight reflection shimmer
+  if (biome === 'ocean' || biome === 'island') {
+    for (let r = 0; r < 6; r += 1) {
+      const ry = h * (0.72 + r * 0.045);
+      const rw = (28 - r * 3) + Math.sin(t * 5 + r) * 8;
+      ctx.fillStyle = 'rgba(255, 240, 180, 0.24)';
+      ctx.fillRect(w * 0.5 - rw, ry, rw * 2, 2);
+    }
+  }
+
+  // Foreground terrain layer
   ctx.fillStyle = pal.hill2;
   ctx.beginPath();
   ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x += 16) {
-    const wave = Math.cos(x * 0.03 - t * (biome === 'ocean' ? 4.2 : 1.9)) * 8;
-    ctx.lineTo(x, h * 0.8 + wave);
+  for (let x = 0; x <= w; x += 14) {
+    const wave = Math.cos(x * 0.03 - t * (biome === 'ocean' ? 4.4 : 2.1)) * 8;
+    ctx.lineTo(x, h * 0.81 + wave);
   }
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
 
-  // Forest parallax trees
+  // Forest multi-tier trees
   if (biome === 'forest') {
-    ctx.fillStyle = '#0f2419';
-    const treeCount = Math.max(6, Math.floor(w / 72));
+    const treeCount = Math.max(6, Math.floor(w / 68));
     for (let i = 0; i < treeCount; i += 1) {
-      const tx = ((i * 80 - progress * 150) % (w + 80) + (w + 80)) % (w + 80) - 40;
+      const tx = ((i * 76 - progress * 165) % (w + 76) + (w + 76)) % (w + 76) - 38;
+      ctx.fillStyle = '#18140f';
+      ctx.fillRect(tx + 17, h * 0.64, 6, h * 0.22);
+      ctx.fillStyle = '#0e2418';
       ctx.beginPath();
-      ctx.moveTo(tx, h * 0.82);
-      ctx.lineTo(tx + 20, h * 0.44);
-      ctx.lineTo(tx + 40, h * 0.82);
+      ctx.moveTo(tx, h * 0.7);
+      ctx.lineTo(tx + 20, h * 0.39);
+      ctx.lineTo(tx + 40, h * 0.7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#143322';
+      ctx.beginPath();
+      ctx.moveTo(tx + 4, h * 0.56);
+      ctx.lineTo(tx + 20, h * 0.31);
+      ctx.lineTo(tx + 36, h * 0.56);
       ctx.closePath();
       ctx.fill();
     }
   }
 
-  // Citadel lightning flash & dragon fire trail during capture
-  if (biome === 'citadel' && Math.sin(t * 7.5) > 0.92) {
+  // Citadel jagged lightning bolt + screen flash
+  if (biome === 'citadel' && Math.sin(t * 7.5) > 0.91) {
     ctx.fillStyle = 'rgba(255, 225, 195, 0.16)';
     ctx.fillRect(0, 0, w, h);
-  }
-
-  if (type === 'intro' && progress > 0.12 && progress < 0.44) {
-    const ringRadius = 18 + Math.sin(t * 9) * 5;
-    ctx.strokeStyle = 'rgba(255, 185, 75, 0.72)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255, 240, 185, 0.9)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(w * 0.58, h * 0.42, ringRadius, 0, Math.PI * 2);
+    const lx = w * 0.72;
+    ctx.moveTo(lx, 0);
+    ctx.lineTo(lx - 12, h * 0.22);
+    ctx.lineTo(lx + 6, h * 0.38);
+    ctx.lineTo(lx - 14, h * 0.62);
     ctx.stroke();
   }
 
-  // Floating biome particles
-  for (let i = 0; i < 20; i += 1) {
-    const px = ((i * 61 + t * (biome === 'falls' ? 35 : 22) * (i % 2 ? 1 : -0.6)) % w + w) % w;
+  // Intro Scene 1: Dragon energy tether + fire aura; Scene 2: Golden Summon Mandala
+  if (type === 'intro') {
+    if (progress >= 0.14 && progress < 0.44) {
+      const ringRadius = 22 + Math.sin(t * 10) * 6;
+      const cx = w * (0.48 + ((progress - 0.14) / 0.3) * 0.32);
+      const cy = h * (0.62 - ((progress - 0.14) / 0.3) * 0.28);
+      ctx.strokeStyle = 'rgba(255, 185, 75, 0.78)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (progress >= 0.42 && progress < 0.76) {
+      const mx = w * 0.5;
+      const my = h * 0.76;
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(t * 1.4);
+      ctx.strokeStyle = 'rgba(255, 224, 125, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(82, w * 0.2), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Atmospheric biome particles + travel dust trail
+  for (let i = 0; i < 24; i += 1) {
+    const px = ((i * 61 + t * (biome === 'falls' ? 36 : 24) * (i % 2 ? 1 : -0.6)) % w + w) % w;
     const py = ((i * 37 - t * 28) % h + h) % h;
     ctx.fillStyle = pal.particle;
-    ctx.globalAlpha = 0.45 + 0.45 * Math.sin(t * 3 + i);
+    ctx.globalAlpha = 0.4 + 0.5 * Math.sin(t * 3.2 + i);
     ctx.beginPath();
-    ctx.arc(px, py, (i % 3) + 1.4, 0, Math.PI * 2);
+    ctx.arc(px, py, (i % 3) + 1.3, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  // Rescue Fireworks & Marigold Petals
-  if (type === 'rescue' && progress > 0.35) {
-    const bursts = [
-      { cx: w * 0.22, cy: h * 0.28, hue: 42 },
-      { cx: w * 0.78, cy: h * 0.25, hue: 14 },
-      { cx: w * 0.5, cy: h * 0.2, hue: 145 },
-    ];
-    bursts.forEach((b, idx) => {
-      const phase = (t * 1.4 + idx * 0.35) % 1;
-      const radius = phase * Math.min(54, w * 0.14);
-      for (let a = 0; a < 12; a += 1) {
-        const ang = (a / 12) * Math.PI * 2;
-        ctx.fillStyle = `hsla(${b.hue}, 92%, 65%, ${(1 - phase).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(b.cx + Math.cos(ang) * radius, b.cy + Math.sin(ang) * radius, 2.4, 0, Math.PI * 2);
-        ctx.fill();
+  // Summon Creature Fullscreen Clash VFX
+  if (type === 'summon') {
+    drawSummonClash(ctx, w, h, t, progress, companionId);
+  }
+
+  // Rescue Fireworks + Marigold Petals
+  if (type === 'rescue') {
+    if (progress < 0.38) {
+      // Shattering dark shield sparks around dragon
+      for (let s = 0; s < 10; s += 1) {
+        const ang = (s / 10) * Math.PI * 2 + t * 2;
+        const rad = progress * 120;
+        ctx.fillStyle = 'rgba(255, 195, 85, 0.85)';
+        ctx.fillRect(w * 0.75 + Math.cos(ang) * rad, h * 0.45 + Math.sin(ang) * rad, 4, 4);
       }
-    });
+    }
+    if (progress > 0.34) {
+      const bursts = [
+        { cx: w * 0.22, cy: h * 0.26, hue: 42 },
+        { cx: w * 0.78, cy: h * 0.22, hue: 14 },
+        { cx: w * 0.5, cy: h * 0.18, hue: 145 },
+      ];
+      bursts.forEach((b, idx) => {
+        const phase = (t * 1.45 + idx * 0.35) % 1;
+        const radius = phase * Math.min(58, w * 0.15);
+        for (let a = 0; a < 14; a += 1) {
+          const ang = (a / 14) * Math.PI * 2;
+          ctx.fillStyle = `hsla(${b.hue}, 92%, 66%, ${(1 - phase).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(b.cx + Math.cos(ang) * radius, b.cy + Math.sin(ang) * radius, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
   }
 }
 
 export default function ArenaVideoCutscene({
   type = 'intro',
   guardian,
+  companion = null,
+  impactLabel = '',
   trackLabel = '',
   soundEnabled = true,
   onToggleSound,
@@ -196,20 +495,28 @@ export default function ArenaVideoCutscene({
   const elapsedRef = useRef(0);
   const doneRef = useRef(false);
   const roarPlayedRef = useRef(false);
+  const summonPlayedRef = useRef(false);
+  const impactPlayedRef = useRef(false);
 
   const biome = type === 'intro' ? 'citadel' : type === 'rescue' ? 'island' : (guardian?.biome || 'forest');
   const musicTheme = type === 'intro' ? 'intro' : type === 'rescue' ? 'rescue' : biome;
+  const companionId = companion?.id || 'wolf';
 
   useEffect(() => {
     doneRef.current = false;
     roarPlayedRef.current = false;
+    summonPlayedRef.current = false;
+    impactPlayedRef.current = false;
     elapsedRef.current = 0;
     setProgress(0);
     setPlaying(true);
     unlockArenaAudio();
     if (type === 'rescue') playArenaSound('victory', soundEnabled);
-    else playArenaSound('powerup', soundEnabled);
-  }, [type, guardian?.name]);
+    else if (type === 'summon') {
+      playArenaSound('summon', soundEnabled);
+      playArenaSound(`summon-${companionId}`, soundEnabled);
+    } else playArenaSound('powerup', soundEnabled);
+  }, [type, guardian?.name, companionId]);
 
   useEffect(() => {
     if (playing && soundEnabled) startArenaMusic(musicTheme, true);
@@ -251,14 +558,22 @@ export default function ArenaVideoCutscene({
         roarPlayedRef.current = true;
         playArenaSound('dragon', soundEnabled);
       }
+      if (type === 'intro' && p >= 0.42 && !summonPlayedRef.current) {
+        summonPlayedRef.current = true;
+        playArenaSound('summon', soundEnabled);
+      }
+      if (type === 'summon' && p >= 0.62 && !impactPlayedRef.current) {
+        impactPlayedRef.current = true;
+        playArenaSound(companionId === 'dolphin' ? 'blocked' : companionId === 'garuda' ? 'hit' : 'crit', soundEnabled);
+      }
 
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
-        if (ctx) drawBiomeScene(ctx, canvas.width, canvas.height, now * 0.001, biome, type, p);
+        if (ctx) drawBiomeScene(ctx, canvas.width, canvas.height, now * 0.001, biome, type, p, companionId);
       }
 
-      if (p >= 1 && !doneRef.current && type === 'travel') {
+      if (p >= 1 && !doneRef.current && (type === 'travel' || type === 'summon')) {
         doneRef.current = true;
         onComplete?.();
         return;
@@ -268,12 +583,14 @@ export default function ArenaVideoCutscene({
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [playing, duration, biome, type, soundEnabled, onComplete]);
+  }, [playing, duration, biome, type, companionId, soundEnabled, onComplete]);
 
   const replay = () => {
     unlockArenaAudio();
     doneRef.current = false;
     roarPlayedRef.current = false;
+    summonPlayedRef.current = false;
+    impactPlayedRef.current = false;
     elapsedRef.current = 0;
     setProgress(0);
     setPlaying(true);
@@ -325,6 +642,22 @@ export default function ArenaVideoCutscene({
     eyebrow = `EXPEDITION CUTSCENE · ${(guardian?.place || 'TRAVEL').toUpperCase()}`;
     sceneTitle = `Crossing ${guardian?.title || 'the wild trail'}...`;
     caption = `The King and his companion creatures venture deeper toward ${guardian?.name || 'the guardian'}.`;
+  } else if (type === 'summon') {
+    if (progress < 0.34) {
+      eyebrow = `SUMMON RITUAL · ${(companion?.name || 'SPIRIT ALLY').toUpperCase()}`;
+      sceneTitle = `The King calls upon ${companion?.name || 'a legendary companion'}!`;
+      caption = companion?.effect || 'Ancient spirit energy gathers across the battlefield.';
+    } else if (progress < 0.66) {
+      eyebrow = `${(companion?.title || 'DIVINE STRIKE').toUpperCase()} UNLEASHED`;
+      sceneTitle = companionId === 'dolphin'
+        ? `${companion?.name || 'Nila'} raises a sacred tidal barrier!`
+        : `${companion?.name || 'Vanya'} charges straight at ${guardian?.name || 'the guardian'}!`;
+      caption = `${guardian?.name || 'The guardian'} braces against the unstoppable elemental surge!`;
+    } else {
+      eyebrow = 'DIRECT IMPACT · BATTLE MOMENTUM SHIFTED';
+      sceneTitle = impactLabel || `${companion?.name || 'Spirit Ally'} strikes true!`;
+      caption = `Returning to battle with ${companion?.name || 'your ally'}’s blessing active.`;
+    }
   } else {
     if (progress < 0.34) {
       eyebrow = 'ACT 1 / 3 · MAHASHESH FALLS';
@@ -341,11 +674,26 @@ export default function ArenaVideoCutscene({
     }
   }
 
+  // Summon leap trajectory (left 18% -> right 60% for strikers, or guarding front at 26% for dolphin)
+  const chargeT = Math.max(0, Math.min(1, (progress - 0.28) / 0.36));
+  const compLeft = companionId === 'dolphin'
+    ? 17 + Math.sin(chargeT * Math.PI) * 14
+    : 18 + chargeT * 42;
+  const compBottom = companionId === 'garuda'
+    ? 26 + Math.sin(chargeT * Math.PI) * 30
+    : companionId === 'phoenix'
+      ? 24 + Math.sin(chargeT * Math.PI) * 24
+      : 22 + Math.sin(chargeT * Math.PI) * 16;
+  const summonImpacted = type === 'summon' && progress >= 0.62;
+
   return (
-    <div className="arena-video-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-video-title">
+    <div className={`arena-video-overlay ${type === 'summon' ? 'is-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-labelledby="arena-video-title">
       <section className={`arena-video-card type-${type} biome-${biome}`}>
-        <div ref={stageRef} className="arena-video-stage">
+        <div ref={stageRef} className={`arena-video-stage ${summonImpacted ? 'summon-impact' : ''}`}>
           <canvas ref={canvasRef} width={760} height={270} className="arena-video-canvas" />
+
+          {/* Cinematic letterbox bars & vignette */}
+          <div className="arena-video-vignette" aria-hidden="true" />
 
           {/* Animated SVG Actors Layer */}
           <div className="arena-video-actors" aria-hidden="true">
@@ -387,6 +735,28 @@ export default function ArenaVideoCutscene({
               </>
             )}
 
+            {type === 'summon' && (
+              <>
+                <div className="actor-summon-king">
+                  <KingHeroSvg size={102} />
+                </div>
+                <div
+                  className={`actor-summon-companion ${progress >= 0.3 && progress < 0.72 ? 'charging' : ''}`}
+                  style={{ left: `${compLeft}%`, bottom: `${compBottom}%` }}
+                >
+                  <CompanionSvg id={companionId} size={94} className="cutscene-bounce-2" />
+                </div>
+                <div className={`actor-summon-boss ${summonImpacted && companionId !== 'dolphin' ? 'hit-recoil' : ''}`}>
+                  <BossMonsterSvg biome={biome} size={112} />
+                </div>
+                {summonImpacted && impactLabel && (
+                  <div className={`summon-impact-banner ${companionId === 'dolphin' ? 'is-shield' : ''}`}>
+                    {impactLabel}
+                  </div>
+                )}
+              </>
+            )}
+
             {type === 'rescue' && (
               <>
                 <div className="actor-rescue-king" style={{ left: `${10 + Math.min(progress * 1.4, 1) * 20}%` }}>
@@ -413,7 +783,7 @@ export default function ArenaVideoCutscene({
 
           {/* Video Timeline Overlay */}
           <div className="arena-video-hud">
-            <span className="video-live-pill">▶ ANIMATED CUTSCENE</span>
+            <span className="video-live-pill">{type === 'summon' ? '⚡ FULLSCREEN SUMMON FINISHER' : '▶ ANIMATED CUTSCENE'}</span>
             <div className="video-hud-btns">
               {onToggleSound && (
                 <button type="button" onClick={() => { unlockArenaAudio(); onToggleSound(); }} aria-label={soundEnabled ? 'Mute music and SFX' : 'Enable music and SFX'} title={soundEnabled ? 'Mute music & SFX' : 'Enable music & SFX'}>
@@ -451,6 +821,11 @@ export default function ArenaVideoCutscene({
             {type === 'travel' && (
               <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
                 <FastForward size={15} /> Enter Battle Now
+              </button>
+            )}
+            {type === 'summon' && (
+              <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
+                <FastForward size={15} /> Skip to Battle
               </button>
             )}
             {type === 'rescue' && (

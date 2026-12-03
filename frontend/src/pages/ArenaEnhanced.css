@@ -1620,6 +1620,8 @@
   padding: 16px;
   background: #0b1814ec;
   backdrop-filter: blur(10px);
+  overscroll-behavior: contain;
+  touch-action: manipulation;
   animation: safar-fade-in 0.28s ease both;
 }
 
@@ -1657,6 +1659,7 @@
 .arena-video-actors {
   position: absolute;
   inset: 0;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -1747,6 +1750,7 @@
   top: 12px;
   left: 14px;
   right: 14px;
+  z-index: 5;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1785,6 +1789,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 5;
   height: 5px;
   background: #00000055;
 }
@@ -1993,5 +1998,405 @@
   .cutscene-bounce-3,
   .cutscene-bounce-4 {
     animation: none !important;
+  }
+}
+
+
+/* === Cinematic Video Vignette, Trailing HP Ghost & Battle Pulse FX === */
+.arena-video-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4, 7, 18, 0.72) 0%, transparent 18%, transparent 78%, rgba(4, 7, 18, 0.85) 100%),
+    radial-gradient(ellipse at center, transparent 52%, rgba(2, 6, 18, 0.58) 100%);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55);
+}
+
+.arena-health {
+  position: relative;
+}
+.arena-health .hp-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.9), rgba(251, 146, 60, 0.85));
+  transition: width 1.15s 0.25s ease;
+  z-index: 1;
+}
+.arena-health > i {
+  position: relative;
+  z-index: 2;
+}
+
+.arena-battle.low-lives {
+  box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.45), inset 0 0 38px rgba(220, 38, 38, 0.22);
+  animation: lowLivesPulse 1.45s ease-in-out infinite;
+}
+
+.arena-battle.fx-crit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 65% 38%, rgba(253, 224, 71, 0.42), rgba(249, 115, 22, 0.16) 45%, transparent 72%);
+  animation: critBurstFlash 0.55s ease-out forwards;
+  z-index: 6;
+}
+
+.arena-monster-stage {
+  position: relative;
+}
+.arena-monster-stage::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 150px;
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.35), rgba(56, 189, 248, 0.12) 60%, transparent 75%);
+  filter: blur(4px);
+  animation: runePedestalGlow 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes lowLivesPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.3), inset 0 0 28px rgba(220, 38, 38, 0.14); }
+  50% { box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.72), inset 0 0 46px rgba(220, 38, 38, 0.32); }
+}
+
+@keyframes critBurstFlash {
+  0% { opacity: 0.95; transform: scale(0.96); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+
+@keyframes runePedestalGlow {
+  0%, 100% { opacity: 0.65; transform: translateX(-50%) scale(0.96); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-battle.low-lives,
+  .arena-battle.fx-crit::after,
+  .arena-monster-stage::before {
+    animation: none !important;
+  }
+  .arena-health .hp-ghost {
+    transition: none !important;
+  }
+}
+
+
+/* === Full-Screen Companion Summon Cutscene vs. Monster === */
+.arena-video-overlay.is-fullscreen {
+  padding: 0;
+  background: #040914;
+}
+
+.arena-video-card.type-summon {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #060b16;
+  box-shadow: none;
+}
+
+.arena-video-card.type-summon .arena-video-stage {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 56dvh;
+  border-bottom: 1px solid rgba(255, 215, 115, 0.25);
+}
+
+.arena-video-card.type-summon .arena-video-copy {
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgba(11, 18, 34, 0.96), rgba(5, 9, 18, 1));
+  color: #f8fafc;
+  padding: 16px 24px 20px;
+}
+
+.arena-video-card.type-summon .arena-video-copy .eyebrow {
+  color: #fde047;
+}
+
+.arena-video-card.type-summon .arena-video-copy h2 {
+  color: #ffffff;
+}
+
+.arena-video-card.type-summon .arena-video-copy p {
+  color: #cbd5e1;
+}
+
+.actor-summon-king {
+  position: absolute;
+  left: 7%;
+  bottom: 15%;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.72));
+}
+
+.actor-summon-companion {
+  position: absolute;
+  filter: drop-shadow(0 12px 26px rgba(250, 204, 21, 0.55));
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.actor-summon-companion.charging {
+  transform: scale(1.18) translateY(-10px);
+  filter: drop-shadow(0 0 30px #fde047);
+}
+
+.actor-summon-boss {
+  position: absolute;
+  right: 8%;
+  bottom: 15%;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.78));
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.actor-summon-boss.hit-recoil {
+  transform: translateX(18px) rotate(8deg) scale(0.92);
+  filter: brightness(1.85) drop-shadow(0 0 30px #fb7185);
+}
+
+.arena-video-stage.summon-impact {
+  animation: summonScreenShake 0.44s ease;
+}
+
+.summon-impact-banner {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.96), rgba(220, 38, 38, 0.96));
+  border: 2px solid #fef08a;
+  color: #ffffff;
+  font-size: clamp(14px, 2.4vw, 22px);
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 32px rgba(234, 88, 12, 0.55);
+  white-space: nowrap;
+  z-index: 4;
+  animation: summonBannerPop 0.45s cubic-bezier(0.16, 1.35, 0.35, 1) both;
+}
+
+.summon-impact-banner.is-shield {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.96), rgba(37, 99, 235, 0.96));
+  border-color: #a5f3fc;
+  box-shadow: 0 12px 32px rgba(56, 189, 248, 0.55);
+}
+
+@keyframes summonScreenShake {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-8px, 5px); }
+  40% { transform: translate(8px, -6px); }
+  60% { transform: translate(-5px, 4px); }
+  80% { transform: translate(4px, -3px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes summonBannerPop {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.6); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+@media (max-width: 680px) {
+  .actor-summon-king {
+    left: 2%;
+    bottom: 12%;
+    transform: scale(0.76);
+    transform-origin: bottom left;
+  }
+  .actor-summon-boss {
+    right: 2%;
+    bottom: 12%;
+    transform: scale(0.78);
+    transform-origin: bottom right;
+  }
+  .actor-summon-boss.hit-recoil {
+    transform: scale(0.74) translateX(12px) rotate(7deg);
+  }
+  .actor-summon-companion {
+    transform: scale(0.74);
+    transform-origin: bottom center;
+  }
+  .actor-summon-companion.charging {
+    transform: scale(0.88) translateY(-6px);
+  }
+  .summon-impact-banner {
+    top: 16%;
+    max-width: 92vw;
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+  .arena-video-card.type-summon .arena-video-copy {
+    padding: 12px 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-video-stage.summon-impact,
+  .summon-impact-banner {
+    animation: none !important;
+  }
+}
+
+
+/* === Mobile Phone & Portrait Browser Viewport Refinements === */
+.arena-video-card.type-summon {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+}
+
+.arena-duel-stage {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+@media (max-width: 680px) {
+  .video-hud-btns button {
+    width: 36px;
+    height: 36px;
+    touch-action: manipulation;
+  }
+  .arena-video-card.type-summon .arena-video-hud {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+  }
+  .arena-video-card.type-summon .arena-video-stage {
+    min-height: 44svh;
+  }
+  .arena-video-card.type-summon .arena-video-copy {
+    padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .arena-video-card.type-summon .arena-video-copy h2 {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .arena-video-card.type-summon .arena-video-copy p {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .arena-hero-tools {
+    gap: 6px;
+  }
+  .arena-tool-pill {
+    min-height: 36px;
+    padding: 6px 11px;
+    touch-action: manipulation;
+  }
+  .companion-btn {
+    min-height: 48px;
+    padding: 8px;
+    touch-action: manipulation;
+  }
+  .companion-btn small {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .arena-bestiary-overlay {
+    padding: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .arena-bestiary-card {
+    max-height: calc(100svh - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .arena-video-card {
+    max-height: calc(100svh - 18px);
+    max-height: calc(100dvh - 18px);
+    border-radius: 18px;
+  }
+  .arena-video-card:not(.type-summon) .arena-video-stage {
+    height: 196px;
+  }
+  .actor-companions-row {
+    left: 16%;
+    bottom: 18px;
+    transform: scale(0.72);
+    transform-origin: left bottom;
+  }
+  .actor-companions-row.rescue-cheer {
+    left: auto;
+    right: 2%;
+    transform-origin: right bottom;
+  }
+  .actor-summon-boss.hit-recoil {
+    transform: scale(0.74) translateX(7px) rotate(6deg);
+  }
+  .arena-rank-banner {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px 14px;
+  }
+  .arena-rank-streak {
+    width: 100%;
+    grid-auto-flow: column;
+    justify-content: space-between;
+    padding: 7px 12px;
+  }
+  .arena-duel-stage {
+    margin: 8px 6px 0;
+    padding: 20px 6px 12px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 2px;
+  }
+  .duel-hero-cluster {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .duel-hero-stage {
+    width: 50px;
+    height: 50px;
+  }
+  .arena-enemy-stage {
+    width: 52px;
+    height: 52px;
+  }
+  .duel-clash-lane {
+    min-width: 36px;
+  }
+  .duel-hero-side > small,
+  .duel-monster-side > small {
+    font-size: 8.5px;
+    text-align: center;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 700px) and (orientation: portrait) {
+  .arena-video-card.type-summon .arena-video-stage {
+    min-height: 40svh;
+  }
+  .arena-video-card.type-summon .arena-video-copy {
+    padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+  }
+  .arena-video-card.type-summon .arena-video-actions {
+    margin-top: 10px;
   }
 }

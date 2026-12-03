@@ -281,6 +281,7 @@ export default function Arena() {
   const [summonsLeft, setSummonsLeft] = useState(2);
   const [usedCompanions, setUsedCompanions] = useState([]);
   const [activeCompanion, setActiveCompanion] = useState(null);
+  const [summonCutscene, setSummonCutscene] = useState(null);
   const timeoutRef = useRef(null);
   const questions = run.questions;
   const current = questions[run.round];
@@ -292,12 +293,12 @@ export default function Arena() {
 
   useEffect(() => {
     const battleGuardian = JUNGLE_ROUTE[run.jungleStage] || JUNGLE_ROUTE[jungleStage];
-    if (active && soundEnabled) {
+    if (active && !summonCutscene && soundEnabled) {
       startArenaMusic(battleGuardian?.biome || 'forest', true);
-    } else if (!showOpening && !showTravel && !showRescueVideo && !previewGuardian) {
+    } else if (!showOpening && !showTravel && !showRescueVideo && !previewGuardian && !summonCutscene) {
       stopArenaMusic();
     }
-  }, [active, soundEnabled, run.jungleStage, jungleStage, showOpening, showTravel, showRescueVideo, previewGuardian]);
+  }, [active, soundEnabled, run.jungleStage, jungleStage, showOpening, showTravel, showRescueVideo, previewGuardian, summonCutscene]);
 
   useEffect(() => {
     const serverBest = Number(user?.skillArena?.bestScore) || 0;
@@ -507,7 +508,7 @@ export default function Arena() {
     setAnswerState(''); setBattleFx(''); setKoState(''); setDamagePopup(null);
     setRemovedOptions([]); setPowerups({ hint: 1, time: 1, shield: 1, fury: 1 });
     setShieldActive(false); setFuryActive(false); setCritLanded(false);
-    setSummonsLeft(2); setUsedCompanions([]); setActiveCompanion(null);
+    setSummonsLeft(2); setUsedCompanions([]); setActiveCompanion(null); setSummonCutscene(null);
     setMistakes([]); setReward('');
     setShowRescueVideo(false);
     if (skipOpening) { setShowOpening(false); setShowTravel(true); }
@@ -530,12 +531,13 @@ export default function Arena() {
     setAnswerState(''); setBattleFx(''); setKoState(''); setDamagePopup(null);
     setRemovedOptions([]); setPowerups({ hint: 1, time: 1, shield: 1, fury: 1 });
     setShieldActive(false); setFuryActive(false); setCritLanded(false);
-    setSummonsLeft(2); setUsedCompanions([]); setActiveCompanion(null);
+    setSummonsLeft(2); setUsedCompanions([]); setActiveCompanion(null); setSummonCutscene(null);
     setMistakes([]); setReward(''); setActive(true);
   };
 
   const summonCompanion = (comp) => {
-    if (!active || answerState || koState || summonsLeft <= 0 || usedCompanions.includes(comp.id)) return;
+    if (!active || answerState || koState || summonCutscene || summonsLeft <= 0 || usedCompanions.includes(comp.id)) return;
+    unlockArenaAudio();
     setSummonsLeft((n) => n - 1);
     setUsedCompanions((prev) => [...prev, comp.id]);
     setActiveCompanion(comp);
@@ -545,43 +547,58 @@ export default function Arena() {
     let bonusPts = 0;
     let heal = 0;
     let popupText = '';
+    let fxTone = 'crit';
+    let removeOptions = false;
+    let grantShield = false;
+    let grantFury = false;
 
     if (comp.id === 'wolf') {
       dmg = 20;
       bonusPts = 100;
       popupText = '🐺 VANYA POUNCE -20 HP!';
-      setBattleFx('crit');
-      playArenaSound('crit', soundEnabled);
     } else if (comp.id === 'garuda') {
       dmg = 15;
       bonusPts = 75;
       popupText = '🦅 GARUDA TALON -15 HP!';
+      fxTone = 'hit';
+      removeOptions = true;
+    } else if (comp.id === 'dolphin') {
+      heal = 1;
+      grantShield = true;
+      popupText = '🐬 NILA SHIELD +1 ❤️!';
+      fxTone = 'blocked';
+    } else if (comp.id === 'phoenix') {
+      dmg = 15;
+      bonusPts = 75;
+      grantFury = true;
+      popupText = '🔥 SURYA FLARE -15 HP · 2×!';
+    }
+
+    setSummonCutscene({ comp, dmg, bonusPts, heal, popupText, fxTone, removeOptions, grantShield, grantFury });
+  };
+
+  const completeSummonCutscene = () => {
+    const payload = summonCutscene;
+    setSummonCutscene(null);
+    if (!payload) return;
+
+    const { dmg, bonusPts, heal, popupText, fxTone, removeOptions, grantShield, grantFury } = payload;
+    if (grantShield) setShieldActive(true);
+    if (grantFury) setFuryActive(true);
+    if (removeOptions && current?.options) {
       setRemovedOptions((prev) => {
         if (prev.length >= 2) return prev;
         const candidates = shuffle(current.options.map((_, idx) => idx).filter((idx) => idx !== current.answer && !prev.includes(idx)));
         return [...prev, ...candidates.slice(0, 2 - prev.length)];
       });
-      setBattleFx('hit');
-      playArenaSound('hit', soundEnabled);
-    } else if (comp.id === 'dolphin') {
-      heal = 1;
-      setShieldActive(true);
-      popupText = '🐬 NILA SHIELD +1 ❤️!';
-      setBattleFx('blocked');
-      playArenaSound('blocked', soundEnabled);
-    } else if (comp.id === 'phoenix') {
-      dmg = 15;
-      bonusPts = 75;
-      setFuryActive(true);
-      popupText = '🔥 SURYA FLARE -15 HP · 2×!';
-      setBattleFx('crit');
-      playArenaSound('crit', soundEnabled);
     }
 
     const nextHp = Math.max(0, run.hp - dmg);
     const nextLives = Math.min(run.maxLives, run.lives + heal);
     const nextScore = run.score + bonusPts;
-    setDamagePopup({ id: Date.now(), text: popupText, tone: comp.id === 'dolphin' ? 'blocked' : 'crit' });
+    setBattleFx(fxTone);
+    playArenaSound(fxTone, soundEnabled);
+    setDamagePopup({ id: Date.now(), text: popupText, tone: fxTone === 'blocked' ? 'blocked' : 'crit' });
     setRun((prev) => ({ ...prev, hp: nextHp, lives: nextLives, score: nextScore }));
 
     if (nextHp <= 0) {
@@ -596,7 +613,7 @@ export default function Arena() {
       timeoutRef.current = window.setTimeout(() => {
         setBattleFx('');
         setDamagePopup(null);
-      }, 850);
+      }, 950);
     }
   };
 
@@ -675,11 +692,11 @@ export default function Arena() {
   };
 
   useEffect(() => {
-    if (!active || answerState || koState) return undefined;
+    if (!active || answerState || koState || summonCutscene) return undefined;
     if (run.seconds === 0) { choose(-1); return undefined; }
     const timer = window.setInterval(() => setRun((prev) => ({ ...prev, seconds: Math.max(0, prev.seconds - 1) })), 1000);
     return () => window.clearInterval(timer);
-  }, [active, answerState, koState, run.round, run.seconds]);
+  }, [active, answerState, koState, summonCutscene, run.round, run.seconds]);
 
   const activeGuardian = JUNGLE_ROUTE[run.jungleStage] || JUNGLE_ROUTE[jungleStage];
   const hpPercent = run.maxHp ? Math.max(0, Math.round((run.hp / run.maxHp) * 100)) : 0;
@@ -700,6 +717,8 @@ export default function Arena() {
     {previewGuardian && <ArenaVideoCutscene type="travel" guardian={previewGuardian} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => setPreviewGuardian(null)} onClose={() => setPreviewGuardian(null)} />}
 
     {showRescueVideo && <ArenaVideoCutscene type="rescue" guardian={JUNGLE_ROUTE[JUNGLE_ROUTE.length - 1]} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowRescueVideo(false); setShowVictory(true); }} onClose={() => { setShowRescueVideo(false); setShowVictory(true); }} />}
+
+    {summonCutscene && <ArenaVideoCutscene type="summon" companion={summonCutscene.comp} impactLabel={summonCutscene.popupText} guardian={activeGuardian} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={completeSummonCutscene} onClose={completeSummonCutscene} />}
 
     {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE</span><h2 id="arena-bestiary-title">Safal Yatra Bestiary</h2><p>Inspect each guardian’s biome, signature strike, lore, and preview its animated path cutscene.</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{JUNGLE_ROUTE.map((guardian, idx) => { const count = guardianDefeats[idx] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> Path Video</button></div></div></article>; })}</div></section></div>}
 
@@ -756,7 +775,7 @@ export default function Arena() {
       <div className="arena-mode-picker"><span>CHOOSE YOUR BATTLE · QUESTIONS PERSONALIZED FOR {trackLabel.toUpperCase()}</span>{Object.entries(MODES).map(([id, option]) => <button type="button" disabled={generatingQuestions} className={`arena-mode-option mode-${id} ${mode === id ? 'selected' : ''}`} key={id} onClick={() => setMode(id)}><b>{option.title}</b><small>{id === 'daily' ? dailyModifier.detail : option.detail}</small></button>)}</div>
       {questionNotice && <p className="arena-question-source local" role="status">{questionNotice}</p>}
       <div className="arena-lobby-footer"><span>Safal Yatra · Groq AI creates a fresh role + degree quiz for every round</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Aria is creating fresh questions…</> : <><Sparkles size={16}/>{jungleProgress === JUNGLE_ROUTE.length - 1 ? 'Challenge Mahashesh' : jungleProgress >= JUNGLE_ROUTE.length ? 'Begin a new Safal Yatra' : `Enter ${JUNGLE_ROUTE[jungleStage].name}’s territory`}</>}</button></div>
-    </section> : <section className={`arena-battle theme-card ${mode === 'treasure' ? 'treasure-hunt-battle' : ''} ${mode === 'survival' ? 'survival-battle' : ''} ${battleFx ? `fx-${battleFx}` : ''} ${koState ? `ko-${koState}` : ''} ${isEnraged ? 'monster-enraged' : ''}`}>
+    </section> : <section className={`arena-battle theme-card ${mode === 'treasure' ? 'treasure-hunt-battle' : ''} ${mode === 'survival' ? 'survival-battle' : ''} ${battleFx ? `fx-${battleFx}` : ''} ${koState ? `ko-${koState}` : ''} ${isEnraged ? 'monster-enraged' : ''} ${run.lives === 1 ? 'low-lives' : ''}`}>
       <div className="arena-battle-top"><span>TRAIL WAVE {run.round + 1} / {run.maxRounds}</span><span className={run.seconds <= 5 ? 'arena-time urgent' : 'arena-time'}><Zap size={15}/>{run.seconds}s</span><span className="arena-hearts" aria-label={`${run.lives} hearts remaining`}>{Array.from({ length: run.maxLives }, (_, i) => <Heart key={i} size={18} fill={i < run.lives ? 'currentColor' : 'none'} className={i < run.lives ? 'alive' : ''}/>)}</span></div>
 
       <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'}`}>
@@ -795,7 +814,7 @@ export default function Arena() {
         <div>
           <b>{koState === 'monster-ko' ? `${activeGuardian?.name} DEFEATED!` : isEnraged ? `${activeGuardian?.name} is enraged!` : activeGuardian?.name}</b>
           <small>{activeGuardian?.title}{furyActive ? ' · ⚡ FURY CHARGED (2× DMG)' : ''}</small>
-          <div className="arena-health" role="progressbar" aria-label="Guardian vitality" aria-valuenow={hpPercent} aria-valuemin="0" aria-valuemax="100"><i style={{ width: `${hpPercent}%` }}/></div>
+          <div className="arena-health" role="progressbar" aria-label="Guardian vitality" aria-valuenow={hpPercent} aria-valuemin="0" aria-valuemax="100"><span className="hp-ghost" style={{ width: `${hpPercent}%` }}/><i style={{ width: `${hpPercent}%` }}/></div>
           <small>{run.hp} / {run.maxHp} vitality{isEnraged ? ' · 🔥 Low HP' : ''}</small>
         </div>
         <div className="arena-combo-meter" aria-label={`Combo ${run.combo}`}>
