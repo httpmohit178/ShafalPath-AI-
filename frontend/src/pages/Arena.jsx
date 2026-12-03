@@ -327,6 +327,13 @@ export default function Arena() {
   const [usedCompanions, setUsedCompanions] = useState(() => readUsedCompanions(usedCompanionsKey));
   const [activeCompanion, setActiveCompanion] = useState(null);
   const [summonCutscene, setSummonCutscene] = useState(null);
+  const [stance, setStance] = useState('valor');
+  const [bossArmor, setBossArmor] = useState(2);
+  const [maxBossArmor, setMaxBossArmor] = useState(2);
+  const [staggered, setStaggered] = useState(false);
+  const [shrineOpen, setShrineOpen] = useState(false);
+  const [shrineUsed, setShrineUsed] = useState(false);
+  const [whetstoneBonus, setWhetstoneBonus] = useState(0);
   const timeoutRef = useRef(null);
   const questions = run.questions;
   const current = questions[run.round];
@@ -563,6 +570,9 @@ export default function Arena() {
     setRemovedOptions([]);
     setShieldActive(false); setFuryActive(false); setCritLanded(false);
     setActiveCompanion(null); setSummonCutscene(null);
+    const initArmor = stage === activeRoute.length - 1 || mode === 'boss' ? 3 : 2;
+    setBossArmor(initArmor); setMaxBossArmor(initArmor); setStaggered(false);
+    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0);
     setMistakes([]); setReward('');
     setShowRescueVideo(false);
     if (skipOpening || stage > 0) { setShowOpening(false); setShowTravel(true); }
@@ -594,6 +604,8 @@ export default function Arena() {
     setRemovedOptions([]);
     setShieldActive(false); setFuryActive(false); setCritLanded(false);
     setActiveCompanion(null); setSummonCutscene(null);
+    setBossArmor(2); setMaxBossArmor(2); setStaggered(false);
+    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0);
     setMistakes([]); setReward(''); setActive(true);
   };
 
@@ -682,30 +694,79 @@ export default function Arena() {
     }
   };
 
+  const claimShrineBlessing = (choice) => {
+    if (!shrineOpen) return;
+    unlockArenaAudio();
+    playArenaSound('powerup', soundEnabled);
+    setShrineOpen(false);
+    setShrineUsed(true);
+    if (choice === 'heal') {
+      setRun((prev) => ({ ...prev, lives: Math.min(prev.maxLives, prev.lives + 1) }));
+      setDamagePopup({ id: Date.now(), text: '💧 AMRIT BLESSING +1 ❤️!', tone: 'blocked' });
+    } else if (choice === 'whetstone') {
+      setWhetstoneBonus(15);
+      setDamagePopup({ id: Date.now(), text: '⚔️ BLADE HONED +15 DMG!', tone: 'crit' });
+    } else if (choice === 'oracle' && current?.options) {
+      setRemovedOptions((prev) => {
+        if (prev.length >= 2) return prev;
+        const cand = shuffle(current.options.map((_, idx) => idx).filter((idx) => idx !== current.answer && !prev.includes(idx)));
+        return [...prev, ...cand.slice(0, 1)];
+      });
+      setDamagePopup({ id: Date.now(), text: '🔮 ORACLE EYE · 1 OPTION REMOVED!', tone: 'hit' });
+    }
+    timeoutRef.current = window.setTimeout(() => setDamagePopup(null), 900);
+  };
+
   const choose = (index) => {
-    if (!active || answerState || koState) return;
+    if (!active || answerState || koState || shrineOpen) return;
     const correct = index === current.answer;
     if (!correct) setMistakes((items) => [...items, { q: current.q, options: current.options, answer: current.answer, chosen: index < 0 ? 'Time expired' : current.options[index], explanation: current.explanation || EXPLANATIONS[current.q] || '' }]);
     const shieldBlocked = !correct && shieldActive;
     const nextCombo = correct ? run.combo + 1 : 0;
-    const isCrit = correct && (furyActive || nextCombo >= 3);
+    const isCrit = correct && (furyActive || nextCombo >= 3 || staggered);
     if (isCrit) setCritLanded(true);
     const dmgMultiplier = furyActive ? 2 : 1;
     const critBonusDmg = nextCombo >= 3 ? 10 : 0;
-    const totalDamage = correct ? run.damage * dmgMultiplier + critBonusDmg : 0;
+    const stanceBonusDmg = stance === 'berserk' ? 15 : 0;
+    const rawDamage = correct ? run.damage * dmgMultiplier + critBonusDmg + stanceBonusDmg + whetstoneBonus : 0;
+    const staggerMult = staggered && correct ? 1.5 : 1;
+    const totalDamage = Math.round(rawDamage * staggerMult);
     const hp = Math.max(0, run.hp - totalDamage);
     const furyScoreMult = furyActive ? 1.5 : 1;
+    const stanceScoreMult = stance === 'berserk' ? 1.35 : 1;
+    const staggerPts = staggered && correct ? 150 : 0;
     const survivalScale = mode === 'survival' ? 1 + Math.min(nextCombo, 5) * 0.15 : 1;
-    const gainedPts = correct ? Math.round((100 + Math.min(run.combo, 4) * 25) * run.multiplier * furyScoreMult * survivalScale) : 0;
+    const gainedPts = correct ? Math.round((100 + Math.min(run.combo, 4) * 25) * run.multiplier * furyScoreMult * stanceScoreMult * survivalScale) + staggerPts : 0;
     const score = run.score + gainedPts;
     const maxCombo = Math.max(run.maxCombo || 0, nextCombo);
     const bonusLife = mode === 'survival' && correct && nextCombo > 0 && nextCombo % 3 === 0 && run.lives < run.maxLives ? 1 : 0;
     const lives = Math.min(run.maxLives, run.lives - (correct || shieldBlocked ? 0 : 1) + bonusLife);
 
+    let nextArmor = bossArmor;
+    let nextStagger = staggered;
+    let extraSeconds = 0;
+    if (correct) {
+      if (whetstoneBonus) setWhetstoneBonus(0);
+      if (stance === 'aegis' && nextCombo % 2 === 0 && !shieldActive) setShieldActive(true);
+      if (staggered) {
+        nextStagger = false;
+        nextArmor = maxBossArmor;
+      } else {
+        nextArmor = Math.max(0, bossArmor - 1);
+        if (nextArmor === 0) {
+          nextStagger = true;
+          extraSeconds = 8;
+        }
+      }
+      setBossArmor(nextArmor);
+      setStaggered(nextStagger);
+    }
+
     setAnswerState(correct ? 'correct' : shieldBlocked ? 'blocked' : 'wrong');
     if (correct) {
       setBattleFx(isCrit ? 'crit' : 'hit');
-      setDamagePopup({ id: Date.now(), text: isCrit ? `⚡ CRIT -${totalDamage} HP!` : `-${totalDamage} HP`, tone: isCrit ? 'crit' : 'hit' });
+      const armorMsg = nextStagger && !staggered ? ' · 🛡️ ARMOR SHATTERED!' : staggered ? ' (STAGGER ×1.5!)' : '';
+      setDamagePopup({ id: Date.now(), text: isCrit ? `⚡ CRIT -${totalDamage} HP${armorMsg}` : `-${totalDamage} HP${armorMsg}`, tone: isCrit ? 'crit' : 'hit' });
       playArenaSound(isCrit ? 'crit' : 'hit', soundEnabled);
     } else if (shieldBlocked) {
       setBattleFx('blocked');
@@ -738,14 +799,18 @@ export default function Arena() {
         setRemovedOptions([]);
         setBattleFx('');
         setDamagePopup(null);
-        setRun((prev) => ({ ...prev, round, hp, lives, combo: nextCombo, maxCombo, score, seconds: run.roundSeconds }));
+        const stanceTime = stance === 'aegis' ? 4 : 0;
+        setRun((prev) => ({ ...prev, round, hp, lives, combo: nextCombo, maxCombo, score, seconds: run.roundSeconds + extraSeconds + stanceTime }));
         setAnswerState('');
+        if (!shrineUsed && round === Math.floor(run.maxRounds / 2)) {
+          setShrineOpen(true);
+        }
       }, 800);
     }
   };
 
   useEffect(() => {
-    if (!active || answerState || koState || summonCutscene) return undefined;
+    if (!active || answerState || koState || summonCutscene || shrineOpen) return undefined;
     if (run.seconds === 0) { choose(-1); return undefined; }
     const timer = window.setInterval(() => setRun((prev) => ({ ...prev, seconds: Math.max(0, prev.seconds - 1) })), 1000);
     return () => window.clearInterval(timer);
@@ -824,57 +889,48 @@ export default function Arena() {
         </div>
         <span className="jungle-map-compass" aria-hidden="true"><ArenaIconSvg kind="compass" size={34}/></span>
       </header>
-      <div className="safar-wildlife" aria-hidden="true">
-        <i className="wildlife-peacock">{questMeta.wildlife[0]}</i>
-        <i className="wildlife-elephant">{questMeta.wildlife[1]}</i>
-        <i className="wildlife-monkey">{questMeta.wildlife[2]}</i>
-        <i className="wildlife-parrot">{questMeta.wildlife[3]}</i>
-        <i className="wildlife-turtle">{questMeta.wildlife[4]}</i>
-        <i className="wildlife-dolphin">{questMeta.wildlife[5]}</i>
-      </div>
-      <div className="jungle-route-scroll">
-        <div className="jungle-route-path">
-          {activeRoute.map((stop, index) => {
-            const cleared = index < jungleProgress;
-            const currentStop = index === jungleStage && jungleProgress < activeRoute.length;
-            const inspected = selectedMapStop === index;
-            return (
-              <article key={stop.name} className={`jungle-stop ${stop.biome} ${cleared ? 'cleared' : ''} ${currentStop ? 'current' : ''} ${inspected ? 'inspected' : ''} ${index === activeRoute.length - 1 ? 'boss-stop' : ''}`}>
-                <button
-                  type="button"
-                  className="jungle-stop-marker"
-                  onClick={() => { unlockArenaAudio(); playArenaSound('powerup', soundEnabled); setSelectedMapStop(index); }}
-                  title={`Scout ${stop.name} (${stop.place})`}
-                  aria-label={`Scout ${stop.name}`}
-                  aria-pressed={inspected}
-                >
-                  {cleared ? '✓' : <BossMonsterSvg biome={stop.biome} questId={activeQuest} size={42}/>}
-                  {!cleared && !currentStop && <i className="map-lock-pip" aria-hidden="true">🔒</i>}
-                  {currentStop && <i className="map-beacon-ring" aria-hidden="true"/>}
-                </button>
-                <span className="jungle-stop-copy">
-                  <small>{cleared ? '🚩 CLEARED' : currentStop ? '⚔️ FRONTIER' : stop.place}</small>
+      <div className="rpg-campaign-board" role="list" aria-label="Expedition Stages">
+        {activeRoute.map((stop, index) => {
+          const cleared = index < jungleProgress;
+          const currentStop = index === jungleStage && jungleProgress < activeRoute.length;
+          const inspected = selectedMapStop === index;
+          const isFinalBoss = index === activeRoute.length - 1;
+          return (
+            <article
+              key={stop.name}
+              role="listitem"
+              className={`rpg-stage-card biome-${stop.biome} ${cleared ? 'cleared' : ''} ${currentStop ? 'current' : ''} ${!cleared && !currentStop ? 'locked' : ''} ${inspected ? 'inspected' : ''} ${isFinalBoss ? 'is-final-boss' : ''}`}
+            >
+              <button
+                type="button"
+                className="rpg-stage-trigger"
+                onClick={() => { unlockArenaAudio(); playArenaSound('powerup', soundEnabled); setSelectedMapStop(index); }}
+                aria-pressed={inspected}
+              >
+                <div className="rpg-stage-top">
+                  <span className="rpg-stage-num">STAGE 0{index + 1}</span>
+                  <span className="rpg-stage-badge">
+                    {cleared ? '✓ CLEARED' : currentStop ? '⚔️ ACTIVE' : isFinalBoss ? '👑 FINALE' : '🔒 SEALED'}
+                  </span>
+                </div>
+                <div className="rpg-portrait-medallion">
+                  <BossMonsterSvg biome={stop.biome} questId={activeQuest} size={58}/>
+                  {currentStop && <span className="rpg-king-marker" title="King is here"><KingHeroSvg size={28}/></span>}
+                </div>
+                <div className="rpg-stage-copy">
                   <b>{stop.name}</b>
-                  <em>{stop.title}</em>
-                </span>
-                {currentStop && !active && (
-                  <button type="button" className="jungle-stop-action" onClick={() => start(false)}>
-                    {jungleProgress === activeRoute.length - 1 ? (activeQuest === 'sun-crown' ? 'Face Kala-Surya' : 'Face the dragon') : 'Enter this path'} <Swords size={14}/>
-                  </button>
-                )}
-                {index < activeRoute.length - 1 && <i className="jungle-vine-link" aria-hidden="true"/>}
-              </article>
-            );
-          })}
-          <div className="safar-king-traveller" style={{ left: (jungleProgress >= activeRoute.length ? 84 : 5 + (jungleStage / (activeRoute.length - 1)) * 78) + "%" }} aria-label="The king travels along the quest route">
-            <span><KingHeroSvg size={34}/></span>
-            <small>🔥 THE KING</small>
-          </div>
-          <div className={`jungle-queen ${jungleProgress >= activeRoute.length ? 'rescued' : ''}`} aria-label={activeQuest === 'sun-crown' ? 'Celestial Sun Crown' : 'Queen at citadel'}>
-            <span>{activeQuest === 'sun-crown' ? <ArenaIconSvg kind="sun-crown" size={34}/> : <QueenSvg size={34}/>}</span>
-            <small>{jungleProgress >= activeRoute.length ? (activeQuest === 'sun-crown' ? '☀️ REFORGED!' : '👑 RESCUED!') : (activeQuest === 'sun-crown' ? 'SUN CROWN' : 'RESCUE QUEEN')}</small>
-          </div>
-        </div>
+                  <small>{stop.place}</small>
+                  <em>{stop.element}</em>
+                </div>
+              </button>
+              {currentStop && !active && (
+                <button type="button" className="rpg-fight-now-btn" onClick={() => start(false)} disabled={generatingQuestions}>
+                  <Swords size={13}/> {isFinalBoss ? `Challenge ${stop.name}` : 'Battle Now'}
+                </button>
+              )}
+            </article>
+          );
+        })}
       </div>
 
       <div className={`adventure-scout-panel biome-${scoutStop.biome}`}>
@@ -1005,13 +1061,42 @@ export default function Arena() {
       <div className="arena-enemy jungle-battle-enemy compact-bar">
         <div>
           <b>{koState === 'monster-ko' ? `${activeGuardian?.name} DEFEATED!` : isEnraged ? `${activeGuardian?.name} is enraged!` : activeGuardian?.name}</b>
-          <small>{activeGuardian?.title}{furyActive ? ' · ⚡ FURY CHARGED (2× DMG)' : ''}</small>
+          <small>{activeGuardian?.title}{furyActive ? ' · ⚡ FURY CHARGED (2× DMG)' : ''}{whetstoneBonus ? ' · ⚔️ HONED (+15 DMG)' : ''}</small>
           <div className="arena-health" role="progressbar" aria-label="Guardian vitality" aria-valuenow={hpPercent} aria-valuemin="0" aria-valuemax="100"><span className="hp-ghost" style={{ width: `${hpPercent}%` }}/><i style={{ width: `${hpPercent}%` }}/></div>
-          <small>{run.hp} / {run.maxHp} vitality{isEnraged ? ' · 🔥 Low HP' : ''}</small>
+          <div className="boss-armor-row">
+            <small>{run.hp} / {run.maxHp} HP{isEnraged ? ' · 🔥 Enraged' : ''}</small>
+            <div className={`boss-stagger-meter ${staggered ? 'is-staggered' : ''}`}>
+              <span>{staggered ? '⚡ ARMOR SHATTERED · +50% NEXT HIT!' : `🛡️ ARMOR: ${bossArmor}/${maxBossArmor}`}</span>
+              {!staggered && <div>{Array.from({ length: maxBossArmor }, (_, idx) => <i key={idx} className={idx < bossArmor ? 'intact' : 'broken'}/>)}</div>}
+            </div>
+          </div>
         </div>
         <div className="arena-combo-meter" aria-label={`Combo ${run.combo}`}>
           <div className="combo-pips">{[1, 2, 3, 4, 5].map((pip) => <i key={pip} className={run.combo >= pip ? 'lit' : ''}/>)}</div>
           <span className="arena-combo">{shieldActive ? '🛡️ SHIELD READY' : furyActive ? '⚡ FURY 2×' : run.combo >= 3 ? `🔥 ${run.combo}× CRIT!` : run.combo >= 1 ? `${run.combo}× COMBO` : 'READY'}</span>
+        </div>
+      </div>
+
+      {shrineOpen && (
+        <div className="arena-shrine-event" role="dialog" aria-label="Mid-Battle Shrine Blessing">
+          <div className="shrine-copy">
+            <span className="eyebrow"><Sparkles size={13}/> BATTLEFIELD SHRINE · CHOOSE ONE BLESSING</span>
+            <b>An ancient spirit altar opens before the next wave! (Timer paused)</b>
+          </div>
+          <div className="shrine-options">
+            <button type="button" onClick={() => claimShrineBlessing('heal')}>💧 Drink Amrit <small>+1 ❤️ Heart</small></button>
+            <button type="button" onClick={() => claimShrineBlessing('whetstone')}>⚔️ Hone Blade <small>+15 Next Hit DMG</small></button>
+            <button type="button" onClick={() => claimShrineBlessing('oracle')}>🔮 Oracle Eye <small>Remove 1 wrong option</small></button>
+          </div>
+        </div>
+      )}
+
+      <div className="arena-stance-bar" role="group" aria-label="Battle Stance">
+        <span>BATTLE STANCE</span>
+        <div className="stance-pills">
+          <button type="button" className={stance === 'valor' ? 'active' : ''} onClick={() => setStance('valor')} disabled={Boolean(answerState)}>⚔️ Valor <small>Balanced</small></button>
+          <button type="button" className={stance === 'berserk' ? 'active berserk' : ''} onClick={() => setStance('berserk')} disabled={Boolean(answerState)}>🔥 Berserk <small>+15 DMG · 1.35× Pts</small></button>
+          <button type="button" className={stance === 'aegis' ? 'active aegis' : ''} onClick={() => setStance('aegis')} disabled={Boolean(answerState)}>🛡️ Aegis <small>+4s · Shield on 2× hit</small></button>
         </div>
       </div>
 

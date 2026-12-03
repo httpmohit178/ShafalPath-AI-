@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export function KingHeroSvg({ className = '', size = 76 }) {
   return (
@@ -214,8 +214,40 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
   );
 }
 
+const BOSS_PORTRAIT_MAP = {
+  forest: '/bosses/forest.jpg',
+  falls: '/bosses/falls.jpg',
+  ocean: '/bosses/ocean.jpg',
+  island: '/bosses/island.jpg',
+  citadel: '/bosses/citadel.jpg',
+  'sun-crown-citadel': '/bosses/sun-crown-citadel.jpg',
+};
+
 export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', className = '', size = 86 }) {
   const isAstral = questId === 'sun-crown';
+  const portraitKey = isAstral && biome === 'citadel' ? 'sun-crown-citadel' : biome;
+  const portraitSrc = BOSS_PORTRAIT_MAP[portraitKey] || '';
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (portraitSrc && !imgFailed) {
+    return (
+      <span
+        className={`arena-boss-art-wrap biome-${biome} ${isAstral ? 'astral' : ''} ${className}`}
+        style={{ width: size, height: size }}
+        aria-hidden="true"
+      >
+        <img
+          src={portraitSrc}
+          alt=""
+          className="arena-boss-art-img"
+          loading="lazy"
+          onError={() => setImgFailed(true)}
+        />
+        <i className="arena-boss-art-ring" aria-hidden="true" />
+      </span>
+    );
+  }
+
   const haloColor = isAstral ? '#fcd34d' : biome === 'citadel' ? '#fb7185' : biome === 'cave' ? '#c084fc' : biome === 'falls' || biome === 'ocean' || biome === 'cave-water' ? '#38bdf8' : '#f59e0b';
 
   if (isAstral && biome === 'citadel') {
