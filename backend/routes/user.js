@@ -313,11 +313,29 @@ router.delete('/notes/:noteId', auth, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+const PREMIUM_ARENA_AVATARS = {
+  '⚔️': (arena) => (arena?.wins || 0) >= 1,
+  '🐺': (arena) => (arena?.wins || 0) >= 3,
+  '🦅': (arena) => (arena?.totalScore || arena?.bestScore || 0) >= 500,
+  '🌊': (arena) => (arena?.totalScore || arena?.bestScore || 0) >= 1000,
+  '🔥': (arena) => Math.max(arena?.winStreak || 0, arena?.bestWinStreak || 0) >= 3,
+  '👑': (arena) => (arena?.totalScore || arena?.bestScore || 0) >= 2000,
+  '🐉': (arena) => (arena?.wins || 0) >= 7,
+  '☀️': (arena) => (arena?.totalScore || arena?.bestScore || 0) >= 3500,
+};
+
 router.put('/profile/avatar', auth, async (req, res) => {
   try {
     const allowed = ['🌱', '🚀', '🦊', '🐼', '🦉', '🐯', '🐸', '🦋', '🐙', '🦄'];
-    if (!allowed.includes(req.body.avatar)) return res.status(400).json({ error: 'Choose an avatar from the SafalPath collection.' });
-    recordDailyActivity(req.user); req.user.avatar = req.body.avatar; await req.user.save();
+    const avatar = req.body.avatar;
+    const premiumCheck = PREMIUM_ARENA_AVATARS[avatar];
+    if (!allowed.includes(avatar) && !premiumCheck) {
+      return res.status(400).json({ error: 'Choose an avatar from the SafalPath collection.' });
+    }
+    if (premiumCheck && !premiumCheck(req.user.skillArena)) {
+      return res.status(403).json({ error: 'Unlock this premium avatar exclusively in Skill Up Arena!' });
+    }
+    recordDailyActivity(req.user); req.user.avatar = avatar; await req.user.save();
     res.json({ user: req.user, levelInfo: req.user.getLevelInfo() });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });

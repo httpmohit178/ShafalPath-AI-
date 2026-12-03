@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FastForward, Pause, Play, RotateCcw, Sparkles, Swords, Volume2, VolumeX } from 'lucide-react';
-import { BossMonsterSvg, CompanionSvg, KingHeroSvg, QueenSvg } from './ArenaArt';
+import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, QueenSvg } from './ArenaArt';
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
 
 const DURATION_MS = {
@@ -600,8 +600,150 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
   );
 }
 
+export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, questId = 'queen-rescue' }) {
+  const wrapRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return undefined;
+
+    const syncSize = () => {
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+    };
+    syncSize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null;
+    ro?.observe(wrap);
+
+    const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let rafId = 0;
+
+    const render = (now) => {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = now * 0.001;
+        const isAstral = questId === 'sun-crown';
+        ctx.clearRect(0, 0, w, h);
+
+        if (isAstral) {
+          // Astral Sun-Crown constellations & shooting meteor stars
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+          ctx.lineWidth = 1.1;
+          for (let s = 0; s < 5; s += 1) {
+            const x1 = w * (0.1 + s * 0.19);
+            const y1 = h * (0.24 + (s % 2) * 0.25);
+            const x2 = w * (0.1 + (s + 1) * 0.16);
+            const y2 = h * (0.24 + ((s + 1) % 2) * 0.28);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+          for (let i = 0; i < 20; i += 1) {
+            const sx = (i * 73 + 19) % w;
+            const sy = (i * 41 + 11) % h;
+            ctx.fillStyle = i % 3 === 0 ? 'rgba(125, 211, 252, 0.5)' : 'rgba(253, 224, 71, 0.45)';
+            ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.2 + i));
+            ctx.beginPath();
+            ctx.arc(sx, sy, (i % 2) + 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          ctx.globalAlpha = 1;
+        } else {
+          // Soft topographic contour rings for forest fantasy cartography
+          ctx.save();
+          ctx.strokeStyle = 'rgba(118, 148, 102, 0.14)';
+          ctx.lineWidth = 1.2;
+          for (let r = 0; r < 3; r += 1) {
+            ctx.beginPath();
+            ctx.ellipse(w * (0.16 + r * 0.34), h * (0.72 - r * 0.14), w * 0.22, h * 0.34, 0.12 * r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Ocean shimmer zone in center-right (Falls / Sagara Makara region)
+          const seaX = w * 0.48;
+          const seaW = w * 0.28;
+          for (let i = 0; i < 4; i += 1) {
+            const wy = h * (0.45 + i * 0.11);
+            const wx = seaX + Math.sin(t * 1.8 + i) * 10;
+            ctx.fillStyle = 'rgba(72, 184, 204, 0.13)';
+            ctx.fillRect(wx, wy, seaW * (0.55 - i * 0.08), 2.5);
+          }
+        }
+
+        // Gliding birds / astral falcons across upper expedition sky
+        ctx.save();
+        ctx.strokeStyle = isAstral ? 'rgba(253, 224, 71, 0.46)' : 'rgba(72, 102, 74, 0.42)';
+        ctx.lineWidth = 1.4;
+        for (let b = 0; b < 4; b += 1) {
+          const bx = ((b * (w * 0.28) + t * 22) % (w + 40)) - 20;
+          const by = h * (0.12 + (b % 2) * 0.09) + Math.sin(t * 2.5 + b) * 4;
+          const flap = Math.sin(t * 5.2 + b) * 3;
+          ctx.beginPath();
+          ctx.moveTo(bx - 6, by + flap);
+          ctx.quadraticCurveTo(bx - 2, by - 3, bx, by);
+          ctx.quadraticCurveTo(bx + 2, by - 3, bx + 6, by + flap);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Final boss aura embers on far right frontier
+        if (progress < totalStops) {
+          const emberX = w * 0.88;
+          for (let e = 0; e < 12; e += 1) {
+            const ex = emberX + Math.sin(t * 2 + e * 1.3) * 28;
+            const ey = h - ((t * (26 + (e % 3) * 10) + e * 24) % (h * 0.72));
+            ctx.fillStyle = isAstral
+              ? (e % 2 === 0 ? 'rgba(250, 204, 21, 0.55)' : 'rgba(192, 132, 252, 0.45)')
+              : (e % 2 === 0 ? 'rgba(249, 115, 22, 0.45)' : 'rgba(253, 224, 71, 0.42)');
+            ctx.beginPath();
+            ctx.arc(ex, ey, (e % 2) + 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Moving golden light pulse traveling toward activeStage
+        const ratio = Math.min(1, Math.max(0.06, (activeStage + 0.5) / totalStops));
+        const pulseX = w * (0.06 + (((t * 0.22) % ratio) * 0.84));
+        const pulseY = h * 0.56 + Math.sin(pulseX * 0.025) * 14;
+        const glow = ctx.createRadialGradient(pulseX, pulseY, 1, pulseX, pulseY, 14);
+        glow.addColorStop(0, isAstral ? 'rgba(253, 224, 71, 0.85)' : 'rgba(255, 232, 130, 0.75)');
+        glow.addColorStop(1, 'rgba(255, 232, 130, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(pulseX, pulseY, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!reducedMotion) rafId = window.requestAnimationFrame(render);
+    };
+
+    rafId = window.requestAnimationFrame(render);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
+  }, [progress, activeStage, totalStops, questId]);
+
+  return (
+    <div ref={wrapRef} className="arena-map-canvas-wrap" aria-hidden="true">
+      <canvas ref={canvasRef} className="arena-map-canvas" />
+    </div>
+  );
+}
+
 export default function ArenaVideoCutscene({
   type = 'intro',
+  questId = 'queen-rescue',
   guardian,
   companion = null,
   impactLabel = '',
@@ -749,7 +891,21 @@ export default function ArenaVideoCutscene({
   let eyebrow = '';
 
   if (type === 'intro') {
-    if (progress < 0.42) {
+    if (questId === 'sun-crown') {
+      if (progress < 0.42) {
+        eyebrow = 'QUEST II · ACT 1 / 3 · SHATTERED SUN CROWN';
+        sceneTitle = progress < 0.16 ? 'Kala-Surya tears the Celestial Crown above the observatory!' : 'Seven astral shards scatter across Bharat’s secret realms!';
+        caption = 'Only by reclaiming every glowing shard from the seven astral guardians can dawn be restored.';
+      } else if (progress < 0.74) {
+        eyebrow = 'QUEST II · ACT 2 / 3 · SPIRIT PACT RENEWED';
+        sceneTitle = 'Vanya, Garuda, Nila, and Surya heed the Astral Horn!';
+        caption = 'Each legendary ally pledges one cosmic summon across the seven-realm expedition.';
+      } else {
+        eyebrow = `QUEST II · ACT 3 / 3 · ADVANCE TO ${(guardian?.place || 'CHANDRA MINAR').toUpperCase()}`;
+        sceneTitle = `Next realm: ${guardian?.title || 'Chandra Observatory'}`;
+        caption = `Master your ${trackLabel} trials to wrench the shard from ${guardian?.name || 'Kalidrishti'}.`;
+      }
+    } else if (progress < 0.42) {
       eyebrow = 'SCENE 1 / 3 · DRAGON TAKES THE QUEEN';
       sceneTitle = progress < 0.16 ? 'Mahashesh descends upon the royal palace!' : 'The Dragon seizes the Queen and flies to Rajkumari Durg!';
       caption = 'As the King rushes forward, Mahashesh lifts the Queen in sky-fire chains beyond the wild frontier.';
@@ -783,7 +939,21 @@ export default function ArenaVideoCutscene({
       caption = `Returning to battle with ${companion?.name || 'your ally'}’s blessing active.`;
     }
   } else {
-    if (progress < 0.34) {
+    if (questId === 'sun-crown') {
+      if (progress < 0.34) {
+        eyebrow = 'FINALE · ACT 1 / 3 · KALA-SURYA YIELDS';
+        sceneTitle = 'The Chrono-Phoenix kneels atop Surya Shikhara!';
+        caption = 'All seven astral crown shards orbit into alignment above the citadel.';
+      } else if (progress < 0.68) {
+        eyebrow = 'FINALE · ACT 2 / 3 · SUN CROWN REFORGED';
+        sceneTitle = 'Celestial fire welds the golden Nava-Ratna Crown!';
+        caption = 'Radiant dawn sweeps across every sky bridge, crater, and mirrored cavern.';
+      } else {
+        eyebrow = 'FINALE · ACT 3 / 3 · EMPEROR’S ASCENSION';
+        sceneTitle = 'Bharat hails the Keeper of the Sun Crown!';
+        caption = 'Premium celestial honors and leaderboard glory are now yours.';
+      }
+    } else if (progress < 0.34) {
       eyebrow = 'ACT 1 / 3 · MAHASHESH FALLS';
       sceneTitle = 'The sky dragon’s crimson shield shatters!';
       caption = 'Your mastery breaks Mahashesh’s final stronghold atop Rajkumari Durg.';
@@ -811,8 +981,8 @@ export default function ArenaVideoCutscene({
   const summonImpacted = type === 'summon' && progress >= 0.62;
 
   return (
-    <div className={`arena-video-overlay ${type === 'summon' ? 'is-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-labelledby="arena-video-title">
-      <section className={`arena-video-card type-${type} biome-${biome}`}>
+    <div className="arena-video-overlay is-fullscreen" role="dialog" aria-modal="true" aria-labelledby="arena-video-title">
+      <section className={`arena-video-card is-fullscreen-card type-${type} biome-${biome}`}>
         <div ref={stageRef} className={`arena-video-stage ${summonImpacted ? 'summon-impact' : ''}`}>
           <canvas
             ref={canvasRef}
@@ -844,7 +1014,7 @@ export default function ArenaVideoCutscene({
                   className="actor-queen-captive"
                   style={{ left: `${queenLeft}%`, bottom: `${queenBottom}%`, top: 'auto', opacity: progress < 0.78 ? 1 : 0.45 }}
                 >
-                  <QueenSvg size={60} />
+                  {questId === 'sun-crown' ? <ArenaIconSvg kind="sun-crown" size={62} /> : <QueenSvg size={60} />}
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
                 <div className="actor-boss-swoop" style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
@@ -893,7 +1063,7 @@ export default function ArenaVideoCutscene({
                   <KingHeroSvg size={76} />
                 </div>
                 <div className={`actor-rescue-queen ${progress > 0.34 ? 'freed' : ''}`}>
-                  <QueenSvg size={72} />
+                  {questId === 'sun-crown' ? <ArenaIconSvg kind="sun-crown" size={76} /> : <QueenSvg size={72} />}
                 </div>
                 {progress < 0.45 ? (
                   <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 80}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
@@ -941,7 +1111,7 @@ export default function ArenaVideoCutscene({
             {type === 'intro' && (
               <>
                 <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
-                  <Swords size={16} /> Begin Expedition
+                  <Swords size={16} /> Continue to Questions
                 </button>
                 <button type="button" className="secondary-button" onClick={onClose}>
                   Return to Map
@@ -950,12 +1120,12 @@ export default function ArenaVideoCutscene({
             )}
             {type === 'travel' && (
               <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
-                <FastForward size={15} /> Enter Battle Now
+                <FastForward size={15} /> Skip to Questions
               </button>
             )}
             {type === 'summon' && (
               <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
-                <FastForward size={15} /> Skip to Battle
+                <FastForward size={15} /> Back to Questions
               </button>
             )}
             {type === 'rescue' && (

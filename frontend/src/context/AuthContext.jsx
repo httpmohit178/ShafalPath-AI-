@@ -270,7 +270,24 @@ API.interceptors.response.use((r) => r, (error) => {
     const next = saveDemoUser({ dailyQuests: { ...current, assessmentDone: current.assessmentDone || xpAwarded > 0 }, xp: (local?.xp || 40) + xpAwarded, assessmentHistory: [{ category: body.category, score: body.score, total: body.total, warnings, integrityStatus, date: today }, ...(local?.assessmentHistory || [])].slice(0, 30), badges: [...new Set([...(local?.badges || []), ...(integrityStatus === 'clear' && body.score >= 4 ? ['Assessment Ace'] : []), ...(integrityStatus === 'clear' && warnings === 0 ? ['Focused Mind'] : [])])], activityLog: xpAwarded ? [{ title: `Completed ${body.category} assessment · ${body.score}/${body.total}`, score: xpAwarded, date: today }, ...(local?.activityLog || [])] : local?.activityLog });
     const beforeWeekly = next.xp; const afterWeekly = integrityStatus === 'clear' ? completeDemoWeekly('assessment-week') : next; return ok({ user: afterWeekly, levelInfo: getDemoLevel(afterWeekly.xp), xpAwarded, weeklyXpAwarded: afterWeekly.xp - beforeWeekly, integrityStatus });
   }
-  if (localFallback && url.includes('/user/profile/avatar')) { const next = saveDemoUser({ avatar: body.avatar }); return ok({ user: next, levelInfo: getDemoLevel(next.xp) }); }
+  if (localFallback && url.includes('/user/profile/avatar')) {
+    const arena = local?.skillArena || {};
+    const rules = {
+      '⚔️': (arena.wins || 0) >= 1,
+      '🐺': (arena.wins || 0) >= 3,
+      '🦅': (arena.totalScore || arena.bestScore || 0) >= 500,
+      '🌊': (arena.totalScore || arena.bestScore || 0) >= 1000,
+      '🔥': Math.max(arena.winStreak || 0, arena.bestWinStreak || 0) >= 3,
+      '👑': (arena.totalScore || arena.bestScore || 0) >= 2000,
+      '🐉': (arena.wins || 0) >= 7,
+      '☀️': (arena.totalScore || arena.bestScore || 0) >= 3500,
+    };
+    if (Object.prototype.hasOwnProperty.call(rules, body.avatar) && !rules[body.avatar]) {
+      return Promise.reject({ response: { status: 403, data: { error: 'Unlock this premium avatar exclusively in Skill Up Arena!' } } });
+    }
+    const next = saveDemoUser({ avatar: body.avatar });
+    return ok({ user: next, levelInfo: getDemoLevel(next.xp) });
+  }
   if (localFallback && url.includes('/user/rewards/spin')) {
     const today = new Date().toISOString().slice(0, 10); const alreadySpun = local?.lastSpinDate === today; const reward = alreadySpun ? local.lastSpinReward : [10, 15, 20, 25, 30, 40, 50, 75][Math.floor(Math.random() * 8)]; const next = alreadySpun ? local : saveDemoUser({ xp: (local?.xp || 40) + reward, lastSpinDate: today, lastSpinReward: reward, activityLog: [{ date: today, title: 'Daily XP spin', score: reward }, ...(local?.activityLog || [])], badges: [...new Set([...(local?.badges || []), 'Lucky Spinner'])] }); return ok({ user: next, levelInfo: getDemoLevel(next.xp), reward, alreadySpun });
   }

@@ -393,3 +393,70 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
     </svg>
   );
 }
+
+
+export function ArenaIconSvg({ kind = 'sword', size = 32, className = '' }) {
+  if (kind === 'sun-crown') {
+    return (
+      <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="sunCrownGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fff7b2" />
+            <stop offset="55%" stopColor="#f59e0b" />
+            <stop offset="100%" stopColor="#b45309" />
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="24" fill="url(#sunCrownGlow)" opacity="0.22" />
+        <path d="M12 43 L16 20 L25 30 L32 11 L39 30 L48 20 L52 43 Z" fill="url(#sunCrownGlow)" stroke="#fde68a" strokeWidth="2" strokeLinejoin="round" />
+        <rect x="12" y="43" width="40" height="7" rx="3" fill="#d97706" stroke="#fef3c7" strokeWidth="1.5" />
+        <circle cx="32" cy="27" r="4" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
+        <circle cx="20" cy="34" r="2.6" fill="#fb7185" />
+        <circle cx="44" cy="34" r="2.6" fill="#34d399" />
+      </svg>
+    );
+  }
+  if (kind === 'queen-quest') {
+    return (
+      <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="queenCrownG" x1="12" y1="14" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="60%" stopColor="#e59a28" />
+            <stop offset="100%" stopColor="#9d174d" />
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="24" fill="#f43f5e" opacity="0.16" />
+        <path d="M14 42 L18 22 L27 31 L32 14 L37 31 L46 22 L50 42 Z" fill="url(#queenCrownG)" stroke="#fde68a" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M22 46 Q32 54 42 46" stroke="#fb7185" strokeWidth="3" strokeLinecap="round" fill="none" />
+        <circle cx="32" cy="29" r="3.6" fill="#34d399" stroke="#fff" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+  if (kind === 'chest') {
+    return (
+      <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <rect x="10" y="24" width="44" height="28" rx="6" fill="#7c421a" stroke="#f5c346" strokeWidth="2.4" />
+        <path d="M10 30 Q32 16 54 30" fill="#a85b24" stroke="#f5c346" strokeWidth="2" />
+        <rect x="27" y="27" width="10" height="12" rx="3" fill="#fde047" stroke="#92400e" strokeWidth="1.4" />
+        <circle cx="32" cy="33" r="2.2" fill="#dc2626" />
+      </svg>
+    );
+  }
+  if (kind === 'compass') {
+    return (
+      <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="23" fill="#1e3a2f" stroke="#eab308" strokeWidth="2.8" />
+        <polygon points="32,12 37,32 32,29 27,32" fill="#ef4444" />
+        <polygon points="32,52 37,32 32,35 27,32" fill="#e2e8f0" />
+        <circle cx="32" cy="32" r="3.2" fill="#fde047" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M18 14 L32 8 L46 14 V31 C46 43 32 54 32 54 C32 54 18 43 18 31 Z" fill="#234e3b" stroke="#facc15" strokeWidth="2.4" />
+      <path d="M32 16 L36 37 L32 42 L28 37 Z" fill="#e0f2fe" />
+      <rect x="25" y="34" width="14" height="3.5" rx="1.5" fill="#fbbf24" />
+    </svg>
+  );
+}

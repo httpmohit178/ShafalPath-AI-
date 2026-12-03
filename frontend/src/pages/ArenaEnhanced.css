@@ -2600,3 +2600,517 @@
     min-height: 46px;
   }
 }
+
+
+/* === Interactive Adventure Map Canvas, Beacons, Compass & Scout Card === */
+.adventure-world-map {
+  position: relative;
+}
+
+.arena-map-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.arena-map-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.adventure-world-map > header,
+.adventure-world-map .jungle-route-scroll,
+.adventure-scout-panel {
+  position: relative;
+  z-index: 2;
+}
+
+.jungle-map-compass {
+  animation: compassNeedleSway 4.2s ease-in-out infinite alternate;
+}
+
+.safar-king-traveller {
+  animation: kingMapMarch 1.8s ease-in-out infinite alternate;
+}
+
+.adventure-world-map .jungle-stop-marker {
+  overflow: visible;
+  cursor: pointer;
+}
+
+.jungle-stop.inspected .jungle-stop-marker {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45), 0 12px 24px rgba(0, 0, 0, 0.25);
+}
+
+.map-beacon-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  border: 2px solid #f59e0b;
+  pointer-events: none;
+  animation: frontierBeaconPulse 1.8s ease-out infinite;
+}
+
+.map-lock-pip {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1e293b;
+  border: 1.5px solid #94a3b8;
+  font-size: 10px;
+  font-style: normal;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.adventure-scout-panel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'badge copy actions'
+    'dots dots dots';
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #c9d9be;
+  border-radius: 16px;
+  background: linear-gradient(125deg, rgba(255, 253, 245, 0.94), rgba(235, 246, 232, 0.92));
+  box-shadow: 0 10px 26px rgba(28, 56, 38, 0.08);
+}
+
+.dark .adventure-scout-panel {
+  border-color: #465d47;
+  background: linear-gradient(125deg, rgba(31, 44, 34, 0.94), rgba(22, 34, 28, 0.95));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.scout-monster-badge {
+  grid-area: badge;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+}
+
+.scout-status-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+}
+
+.scout-status-tag.status-cleared {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.scout-status-tag.status-current {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.scout-status-tag.status-locked {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.dark .scout-status-tag.status-cleared {
+  background: #1c3d28;
+  color: #86efac;
+}
+
+.dark .scout-status-tag.status-current {
+  background: #473717;
+  color: #fde68a;
+}
+
+.dark .scout-status-tag.status-locked {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+.scout-copy {
+  grid-area: copy;
+  min-width: 0;
+}
+
+.scout-copy small {
+  display: block;
+  color: #4c7c52;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.75px;
+}
+
+.dark .scout-copy small {
+  color: #a3d9ab;
+}
+
+.scout-copy h3 {
+  margin: 4px 0;
+  font: 600 17px/1.25 var(--serif);
+  color: var(--text-main);
+}
+
+.scout-copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.scout-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.scout-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.adventure-quick-dots {
+  grid-area: dots;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.quick-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid #a8bea2;
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.quick-dot.cleared {
+  border-color: #4d8e59;
+  background: #e3f5e6;
+  color: #1f5c31;
+}
+
+.quick-dot.current {
+  border-color: #e29d38;
+  background: #fff3d1;
+  color: #8f5011;
+}
+
+.quick-dot.selected {
+  transform: scale(1.14);
+  border-color: #315d45;
+  box-shadow: 0 0 0 3px rgba(49, 93, 69, 0.22);
+}
+
+.dark .quick-dot.cleared {
+  background: #1f3b28;
+  color: #a7e9b5;
+}
+
+.dark .quick-dot.current {
+  background: #423217;
+  color: #fcd34d;
+}
+
+.dark .quick-dot.selected {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+}
+
+@keyframes compassNeedleSway {
+  0% { transform: rotate(-7deg); }
+  100% { transform: rotate(8deg); }
+}
+
+@keyframes kingMapMarch {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-4px); }
+}
+
+@keyframes frontierBeaconPulse {
+  0% { opacity: 0.9; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1.28); }
+}
+
+@media (max-width: 720px) {
+  .adventure-scout-panel {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'badge'
+      'copy'
+      'actions'
+      'dots';
+    text-align: center;
+    padding: 13px 12px;
+    gap: 10px;
+  }
+  .scout-monster-badge {
+    width: max-content;
+    margin: 0 auto;
+  }
+  .scout-actions {
+    justify-content: center;
+  }
+  .scout-actions button {
+    flex: 1 1 130px;
+    justify-content: center;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jungle-map-compass,
+  .safar-king-traveller,
+  .map-beacon-ring {
+    animation: none !important;
+  }
+}
+
+
+/* === Quest Storyline Switcher & Astral Sun Crown Map Theme === */
+.adventure-quest-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quest-campaign-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.quest-campaign-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #6ea87a;
+}
+
+.quest-campaign-card.active.quest-queen-rescue {
+  border-color: #4d8e59;
+  background: linear-gradient(125deg, #f3faf2, #fffbeb);
+  box-shadow: 0 10px 26px rgba(49, 93, 69, 0.14);
+}
+
+.quest-campaign-card.active.quest-sun-crown {
+  border-color: #d97706;
+  background: linear-gradient(125deg, #1b1734, #2f2049 62%, #4a2434);
+  color: #fef3c7;
+  box-shadow: 0 12px 28px rgba(88, 28, 135, 0.25);
+}
+
+.dark .quest-campaign-card.active.quest-queen-rescue {
+  background: linear-gradient(125deg, #1d2f24, #2f2c1f);
+}
+
+.quest-card-emblem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(217, 168, 70, 0.45);
+}
+
+.quest-campaign-card.active.quest-sun-crown .quest-card-emblem {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.quest-card-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.quest-card-copy small {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #8f6021;
+}
+
+.quest-campaign-card.active.quest-sun-crown .quest-card-copy small {
+  color: #fcd34d;
+}
+
+.quest-card-copy b {
+  font: 600 16px/1.2 var(--serif);
+}
+
+.quest-card-copy em {
+  font-style: normal;
+  font-size: 10.5px;
+  opacity: 0.8;
+  line-height: 1.35;
+}
+
+.quest-map-sun-crown {
+  border-color: #6d4f8f !important;
+  background: radial-gradient(ellipse at 12% 100%, rgba(168, 85, 247, 0.22), transparent 36%),
+    radial-gradient(ellipse at 90% 5%, rgba(245, 158, 11, 0.22), transparent 38%),
+    linear-gradient(135deg, #15122b, #231942 54%, #2d1b36) !important;
+  color: #f8fafc;
+}
+
+.quest-map-sun-crown > header h2 {
+  color: #fef3c7 !important;
+}
+
+.quest-map-sun-crown > header p,
+.quest-map-sun-crown .jungle-stop-copy em {
+  color: #cbd5e1 !important;
+}
+
+.quest-map-sun-crown .jungle-stop-copy b {
+  color: #ffffff !important;
+}
+
+.quest-map-sun-crown .jungle-stop-copy small {
+  color: #fcd34d !important;
+}
+
+.quest-map-sun-crown .adventure-scout-panel {
+  border-color: #7c5ea6;
+  background: linear-gradient(125deg, rgba(24, 18, 48, 0.94), rgba(38, 25, 62, 0.94));
+}
+
+.quest-map-sun-crown .scout-copy small {
+  color: #fcd34d;
+}
+
+.quest-map-sun-crown .scout-copy h3 {
+  color: #ffffff;
+}
+
+.quest-map-sun-crown .scout-copy p {
+  color: #cbd5e1;
+}
+
+@media (max-width: 680px) {
+  .adventure-quest-switcher {
+    grid-template-columns: 1fr;
+  }
+  .quest-campaign-card {
+    padding: 12px 13px;
+  }
+}
+
+
+/* === Full-Screen Mode for ALL Arena Cutscenes (Intro, Travel, Summon, Rescue) === */
+.arena-video-card.is-fullscreen-card {
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #060b16;
+  box-shadow: none;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-stage {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 56dvh;
+  border-bottom: 1px solid rgba(255, 215, 115, 0.25);
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy {
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgba(11, 18, 34, 0.96), rgba(5, 9, 18, 1));
+  color: #f8fafc;
+  padding: 16px 24px max(20px, env(safe-area-inset-bottom));
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy .eyebrow {
+  color: #fde047;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy h2 {
+  color: #ffffff;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-copy p {
+  color: #cbd5e1;
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-hud {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  right: max(14px, env(safe-area-inset-right));
+}
+
+.arena-video-card.is-fullscreen-card .arena-video-actors .arena-svg {
+  transform: scale(1.22);
+  transform-origin: center bottom;
+}
+
+@media (max-width: 680px) {
+  .arena-video-card.is-fullscreen-card .arena-video-stage {
+    min-height: 44svh;
+    height: auto !important;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-copy {
+    padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-copy h2 {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-copy p {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-actors .arena-svg {
+    transform: scale(0.84);
+  }
+}
+
+@media (max-height: 700px) and (orientation: portrait) {
+  .arena-video-card.is-fullscreen-card .arena-video-stage {
+    min-height: 40svh;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-actions {
+    margin-top: 10px;
+  }
+}
