@@ -3866,3 +3866,479 @@
     animation: none !important;
   }
 }
+
+
+/* === Multi-Part Articulated Animated Boss SVG Limb Keyframes === */
+.arena-boss-svg {
+  overflow: visible !important;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+}
+
+.arena-boss-svg.astral-boss {
+  filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.55));
+}
+
+.arena-enemy-stage .arena-boss-svg {
+  animation: bossSvgBreathe 2.2s ease-in-out infinite alternate;
+}
+
+.arena-battle.fx-hit .arena-enemy-stage .arena-boss-svg,
+.arena-battle.fx-crit .arena-enemy-stage .arena-boss-svg {
+  animation: bossPortraitHitFlash 0.52s cubic-bezier(0.2, 1.4, 0.35, 1) !important;
+}
+
+.arena-battle.monster-enraged .arena-enemy-stage .arena-boss-svg {
+  filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.85));
+  animation: bossEnragedPulse 0.44s ease-in-out infinite alternate !important;
+}
+
+.svg-boss-claw-l {
+  transform-origin: 28px 62px;
+  animation: bossClawSlashL 1.7s ease-in-out infinite alternate;
+}
+
+.svg-boss-claw-r {
+  transform-origin: 102px 62px;
+  animation: bossClawSlashR 1.7s 0.25s ease-in-out infinite alternate;
+}
+
+.svg-boss-sonar {
+  transform-origin: center;
+  animation: bossSonarWave 2.1s ease-out infinite;
+}
+
+.svg-water-jet {
+  transform-origin: 81px 86px;
+  animation: bossWaterSpray 1.4s ease-in-out infinite alternate;
+}
+
+.svg-plume-fan {
+  transform-origin: 65px 74px;
+  animation: bossPlumeBreathe 2.1s ease-in-out infinite alternate;
+}
+
+.svg-dragon-fire {
+  transform-origin: 68px 78px;
+  animation: bossFireFlicker 0.55s ease-in-out infinite alternate;
+}
+
+.svg-chrono-ring-rev {
+  transform-origin: center;
+  animation: bossHaloSpin 10s linear infinite reverse;
+}
+
+.svg-orb-float {
+  animation: bossOrbHover 2.2s ease-in-out infinite alternate;
+}
+
+.jungle-stop-marker {
+  overflow: visible !important;
+}
+
+.jungle-stop-marker .arena-boss-svg {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+@keyframes bossSvgBreathe {
+  0% { transform: translateY(2px) scale(1); }
+  100% { transform: translateY(-6px) scale(1.06); }
+}
+
+@keyframes bossClawSlashL {
+  0%, 55% { transform: translate(0, 0) rotate(0deg); opacity: 0.5; }
+  85% { transform: translate(-6px, 5px) rotate(-18deg) scale(1.16); opacity: 1; }
+  100% { transform: translate(0, 0) rotate(0deg); opacity: 0.7; }
+}
+
+@keyframes bossClawSlashR {
+  0%, 55% { transform: translate(0, 0) rotate(0deg); opacity: 0.5; }
+  85% { transform: translate(6px, 5px) rotate(18deg) scale(1.16); opacity: 1; }
+  100% { transform: translate(0, 0) rotate(0deg); opacity: 0.7; }
+}
+
+@keyframes bossSonarWave {
+  0% { transform: scale(0.75); opacity: 0.85; stroke-width: 3px; }
+  100% { transform: scale(1.38); opacity: 0; stroke-width: 1px; }
+}
+
+@keyframes bossWaterSpray {
+  0% { transform: scale(0.85) rotate(-4deg); opacity: 0.7; }
+  100% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+}
+
+@keyframes bossPlumeBreathe {
+  0% { transform: scale(0.95) rotate(-2deg); filter: brightness(0.95); }
+  100% { transform: scale(1.08) rotate(2deg); filter: brightness(1.18) drop-shadow(0 0 8px rgba(251, 191, 36, 0.5)); }
+}
+
+@keyframes bossFireFlicker {
+  0% { transform: scaleY(0.85) scaleX(0.94); opacity: 0.78; filter: brightness(1); }
+  100% { transform: scaleY(1.22) scaleX(1.06); opacity: 1; filter: brightness(1.35) drop-shadow(0 0 10px rgba(251, 146, 60, 0.85)); }
+}
+
+@keyframes bossOrbHover {
+  0% { transform: translateY(3px) scale(0.9); opacity: 0.75; }
+  100% { transform: translateY(-6px) scale(1.18); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-enemy-stage .arena-boss-svg,
+  .svg-boss-claw-l,
+  .svg-boss-claw-r,
+  .svg-boss-sonar,
+  .svg-water-jet,
+  .svg-plume-fan,
+  .svg-dragon-fire,
+  .svg-chrono-ring-rev,
+  .svg-orb-float {
+    animation: none !important;
+  }
+}
+
+
+/* === Quest II Pirate Seas Road Theme, Kraken Tentacles & Tekken × Pokémon Fullscreen Battle === */
+.quest-campaign-card.active.quest-pirate-seas {
+  border-color: #0ea5e9;
+  background: linear-gradient(125deg, #07192f, #0d3257 62%, #134e4a);
+  color: #f0f9ff;
+  box-shadow: 0 12px 28px rgba(14, 165, 233, 0.25);
+}
+
+.quest-campaign-card.active.quest-pirate-seas .quest-card-emblem {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.quest-campaign-card.active.quest-pirate-seas .quest-card-copy small {
+  color: #7dd3fc;
+}
+
+.quest-map-pirate-seas {
+  border-color: #0284c7 !important;
+  background: radial-gradient(ellipse at 10% 100%, rgba(14, 165, 233, 0.26), transparent 38%),
+    radial-gradient(ellipse at 92% 4%, rgba(245, 158, 11, 0.2), transparent 36%),
+    linear-gradient(135deg, #07182c, #0c2b4a 54%, #103a4f) !important;
+  color: #f0f9ff;
+}
+
+.quest-map-pirate-seas > header h2 {
+  color: #fef3c7 !important;
+}
+
+.quest-map-pirate-seas > header p,
+.quest-map-pirate-seas .jungle-stop-copy em {
+  color: #bae6fd !important;
+}
+
+.quest-map-pirate-seas .jungle-stop-copy b {
+  color: #ffffff !important;
+}
+
+.quest-map-pirate-seas .jungle-stop-copy small {
+  color: #fcd34d !important;
+}
+
+.quest-map-pirate-seas .jungle-route-path:before {
+  background: linear-gradient(90deg, #0284c7, #22d3ee, #f59e0b, #0ea5e9);
+  opacity: 0.55;
+}
+
+.quest-map-pirate-seas .adventure-scout-panel {
+  border-color: #0369a1;
+  background: linear-gradient(125deg, rgba(10, 29, 54, 0.94), rgba(14, 45, 68, 0.95));
+}
+
+.quest-map-pirate-seas .scout-copy small {
+  color: #7dd3fc;
+}
+
+.quest-map-pirate-seas .scout-copy h3 {
+  color: #ffffff;
+}
+
+.quest-map-pirate-seas .scout-copy p {
+  color: #cbd5e1;
+}
+
+.arena-duel-stage.biome-kraken {
+  background: radial-gradient(ellipse at 50% 105%, rgba(14, 165, 233, 0.28), transparent 62%),
+    linear-gradient(125deg, #061529, #181744 52%, #2c0f2e);
+}
+
+/* Undulating Kraken Tentacles */
+.svg-kraken-l {
+  transform-origin: 50px 76px;
+  animation: krakenSwayL 1.8s ease-in-out infinite alternate;
+}
+
+.svg-kraken-r {
+  transform-origin: 90px 76px;
+  animation: krakenSwayR 1.8s 0.2s ease-in-out infinite alternate;
+}
+
+@keyframes krakenSwayL {
+  0% { transform: rotate(-6deg) scaleY(0.95); }
+  100% { transform: rotate(9deg) scaleY(1.06); }
+}
+
+@keyframes krakenSwayR {
+  0% { transform: rotate(6deg) scaleY(0.95); }
+  100% { transform: rotate(-9deg) scaleY(1.06); }
+}
+
+/* Fullscreen Tekken × Pokémon Battle Modal */
+.arena-battle-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 20%, rgba(15, 36, 28, 0.96), rgba(4, 9, 18, 0.98));
+  backdrop-filter: blur(10px);
+  overflow-y: auto;
+  animation: safar-fade-in 0.25s ease both;
+}
+
+.arena-battle.is-fullscreen-battle {
+  width: min(980px, 100%);
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  padding: 14px 16px 18px !important;
+  border-color: rgba(251, 191, 36, 0.45);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.72);
+  animation: safar-card-arrive 0.35s cubic-bezier(0.16, 1.25, 0.35, 1) both;
+}
+
+.tekken-hud-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(15, 36, 25, 0.94), rgba(15, 23, 42, 0.95), rgba(51, 15, 26, 0.94));
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  color: #f8fafc;
+}
+
+.tekken-fighter-plate {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tekken-fighter-plate.boss-plate {
+  text-align: right;
+}
+
+.tekken-plate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tekken-plate-head b {
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tekken-plate-head span,
+.tekken-stance-tag {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde047;
+  font-size: 8px;
+  font-weight: 900;
+  flex: none;
+}
+
+.tekken-hearts-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tekken-hearts-bar small {
+  margin-left: auto;
+  color: #fde68a;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.tekken-hp-pip {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #475569;
+}
+
+.tekken-hp-pip.lit {
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.55);
+}
+
+.tekken-center-clock {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+
+.tekken-center-clock small {
+  font-size: 7.5px;
+  font-weight: 900;
+  color: #94a3b8;
+  letter-spacing: 0.6px;
+}
+
+.tekken-center-clock strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 16px;
+  font-weight: 950;
+  color: #fde047;
+}
+
+.tekken-center-clock strong.urgent {
+  color: #f87171;
+  animation: bounty-pulse 0.55s ease-in-out infinite alternate;
+}
+
+.tekken-retreat-btn {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 8px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.tekken-retreat-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fff;
+}
+
+.tekken-boss-bar {
+  margin: 0 !important;
+  height: 11px !important;
+}
+
+.tekken-boss-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tekken-boss-sub small {
+  font-size: 9px;
+  color: #fca5a5;
+  font-weight: 850;
+}
+
+.tekken-announcer-pill {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.92), rgba(217, 119, 6, 0.92));
+  border: 1px solid #fef08a;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 950;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.duel-companion-ally.standby {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.arena-battle.is-fullscreen-battle .arena-duel-stage {
+  margin: 10px 0 0;
+  min-height: 152px;
+}
+
+.arena-battle-tactics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.arena-battle.is-fullscreen-battle .arena-stance-bar {
+  margin: 0;
+  flex: 1 1 auto;
+}
+
+.arena-battle.is-fullscreen-battle .arena-companions {
+  margin: 8px 0 0;
+}
+
+.arena-battle.is-fullscreen-battle .arena-shrine-event {
+  margin: 8px 0 0;
+}
+
+.arena-battle.is-fullscreen-battle .arena-question {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 680px) {
+  .arena-battle-fullscreen-overlay {
+    padding: 6px;
+  }
+  .arena-battle.is-fullscreen-battle {
+    max-height: calc(100dvh - 12px);
+    padding: 10px 10px 14px !important;
+    border-radius: 16px;
+  }
+  .tekken-hud-bar {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 8px;
+  }
+  .tekken-center-clock {
+    grid-auto-flow: column;
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px 10px;
+  }
+  .tekken-fighter-plate.boss-plate {
+    text-align: left;
+  }
+  .arena-battle.is-fullscreen-battle .arena-duel-stage {
+    min-height: 122px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-kraken-l,
+  .svg-kraken-r,
+  .tekken-center-clock strong.urgent {
+    animation: none !important;
+  }
+}

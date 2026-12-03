@@ -277,21 +277,16 @@ function drawSolarEclipse(ctx, w, h, t, healed = false) {
 
 function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf', questId = 'queen-rescue') {
   const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.forest;
-  const isAstral = questId === 'sun-crown';
+  const isPirate = questId === 'pirate-seas';
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, isAstral && type !== 'rescue' ? '#09061a' : pal.skyTop);
-  grad.addColorStop(0.55, isAstral && type !== 'rescue' ? '#231645' : pal.skyMid);
-  grad.addColorStop(1, pal.skyBot);
+  grad.addColorStop(0, isPirate && type !== 'rescue' ? '#051529' : pal.skyTop);
+  grad.addColorStop(0.55, isPirate && type !== 'rescue' ? '#0d365c' : pal.skyMid);
+  grad.addColorStop(1, isPirate ? '#0f5c78' : pal.skyBot);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Total Solar Eclipse or radiant sunrise in Quest II
-  if (isAstral) {
-    drawSolarEclipse(ctx, w, h, t, type === 'rescue' && progress > 0.36);
-  }
-
   // Subtle volumetric light rays
-  drawGodRays(ctx, w, h, t, isAstral ? 'rgba(253, 224, 71, 0.1)' : pal.ray);
+  drawGodRays(ctx, w, h, t, isPirate ? 'rgba(56, 189, 248, 0.12)' : pal.ray);
 
   // Stars & glowing moon with halo
   if (type === 'intro' || biome === 'cave' || biome === 'citadel' || biome === 'ocean') {
@@ -481,19 +476,19 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     ctx.stroke();
   }
 
-  // Intro Scene 1: Dragon breath / Quest II shattering crown rays; Scene 2: Summon Mandala
+  // Intro Scene 1: Dragon breath / Quest II Kraken ocean storm & treasure raid; Scene 2: Summon Mandala
   if (type === 'intro') {
     if (progress >= 0.14 && progress < 0.44) {
       const beamT = (progress - 0.14) / 0.3;
-      if (questId === 'sun-crown') {
-        // 7 Crown shards blasting across the eclipsed sky
+      if (questId === 'pirate-seas') {
+        // Churning pirate whirlpool rings & aqua-crimson kraken tide surges
         for (let sh = 0; sh < 7; sh += 1) {
           const ang = -Math.PI * 0.85 + (sh / 6) * Math.PI * 0.7;
           const sx = w * 0.52 + Math.cos(ang) * (beamT * w * 0.46);
-          const sy = h * 0.34 + Math.sin(ang) * (beamT * h * 0.35);
-          ctx.fillStyle = '#fde047';
+          const sy = h * 0.44 + Math.sin(ang) * (beamT * h * 0.32);
+          ctx.fillStyle = sh % 2 === 0 ? '#38bdf8' : '#fbbf24';
           ctx.beginPath();
-          ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
           ctx.fill();
         }
       } else {
@@ -924,31 +919,31 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
         const w = canvas.width;
         const h = canvas.height;
         const t = now * 0.001;
-        const isAstral = questId === 'sun-crown';
+        const isPirate = questId === 'pirate-seas';
         ctx.clearRect(0, 0, w, h);
 
-        if (isAstral) {
-          // Astral Sun-Crown constellations & shooting meteor stars
+        if (isPirate) {
+          // Ocean pirate waves, island reefs & treasure route glints
           ctx.save();
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
-          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+          ctx.lineWidth = 1.6;
           for (let s = 0; s < 5; s += 1) {
-            const x1 = w * (0.1 + s * 0.19);
-            const y1 = h * (0.24 + (s % 2) * 0.25);
-            const x2 = w * (0.1 + (s + 1) * 0.16);
-            const y2 = h * (0.24 + ((s + 1) % 2) * 0.28);
+            const wy = h * (0.2 + s * 0.16);
             ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
+            for (let x = 0; x <= w; x += 24) {
+              const y = wy + Math.sin(x * 0.025 + t * 2.2 + s) * 6;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
             ctx.stroke();
           }
-          for (let i = 0; i < 20; i += 1) {
-            const sx = (i * 73 + 19) % w;
-            const sy = (i * 41 + 11) % h;
-            ctx.fillStyle = i % 3 === 0 ? 'rgba(125, 211, 252, 0.5)' : 'rgba(253, 224, 71, 0.45)';
-            ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 2.2 + i));
+          for (let i = 0; i < 16; i += 1) {
+            const sx = (i * 81 + 21) % w;
+            const sy = (i * 43 + 15) % h;
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(125, 211, 252, 0.42)' : 'rgba(253, 224, 71, 0.38)';
+            ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t * 2 + i));
             ctx.beginPath();
-            ctx.arc(sx, sy, (i % 2) + 1.1, 0, Math.PI * 2);
+            ctx.arc(sx, sy, (i % 2) + 1.2, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();
@@ -976,9 +971,9 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
           }
         }
 
-        // Gliding birds / astral falcons across upper expedition sky
+        // Gliding birds / sea-gulls across upper expedition sky
         ctx.save();
-        ctx.strokeStyle = isAstral ? 'rgba(253, 224, 71, 0.46)' : 'rgba(72, 102, 74, 0.42)';
+        ctx.strokeStyle = isPirate ? 'rgba(186, 230, 253, 0.55)' : 'rgba(72, 102, 74, 0.42)';
         ctx.lineWidth = 1.4;
         for (let b = 0; b < 4; b += 1) {
           const bx = ((b * (w * 0.28) + t * 22) % (w + 40)) - 20;
@@ -998,8 +993,8 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
           for (let e = 0; e < 12; e += 1) {
             const ex = emberX + Math.sin(t * 2 + e * 1.3) * 28;
             const ey = h - ((t * (26 + (e % 3) * 10) + e * 24) % (h * 0.72));
-            ctx.fillStyle = isAstral
-              ? (e % 2 === 0 ? 'rgba(250, 204, 21, 0.55)' : 'rgba(192, 132, 252, 0.45)')
+            ctx.fillStyle = isPirate
+              ? (e % 2 === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(244, 63, 94, 0.45)')
               : (e % 2 === 0 ? 'rgba(249, 115, 22, 0.45)' : 'rgba(253, 224, 71, 0.42)');
             ctx.beginPath();
             ctx.arc(ex, ey, (e % 2) + 1.3, 0, Math.PI * 2);
@@ -1012,7 +1007,7 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
         const pulseX = w * (0.06 + (((t * 0.22) % ratio) * 0.84));
         const pulseY = h * 0.56 + Math.sin(pulseX * 0.025) * 14;
         const glow = ctx.createRadialGradient(pulseX, pulseY, 1, pulseX, pulseY, 14);
-        glow.addColorStop(0, isAstral ? 'rgba(253, 224, 71, 0.85)' : 'rgba(255, 232, 130, 0.75)');
+        glow.addColorStop(0, isPirate ? 'rgba(103, 232, 249, 0.85)' : 'rgba(255, 232, 130, 0.75)');
         glow.addColorStop(1, 'rgba(255, 232, 130, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
@@ -1208,19 +1203,19 @@ export default function ArenaVideoCutscene({
   let eyebrow = '';
 
   if (type === 'intro') {
-    if (questId === 'sun-crown') {
+    if (questId === 'pirate-seas') {
       if (progress < 0.42) {
-        eyebrow = 'ECLIPSE OF THE SUN CROWN · PROLOGUE 1 / 3';
-        sceneTitle = progress < 0.16 ? 'The Great Eclipse strikes — Kala-Surya shatters the Sun Crown!' : 'Time freezes over 7 realms as memory shards scatter!';
-        caption = 'Under black twilight, the Chrono-Phoenix seals the scholars’ wisdom inside seven cursed astral guardians.';
+        eyebrow = 'CORSAIR ISLES · PROLOGUE 1 / 3';
+        sceneTitle = progress < 0.16 ? 'Pirate Sea-Beasts raid the harbor & awaken Maha-Kraken!' : 'The Abyssal Kraken drags the Royal Treasure Vault across 7 islands!';
+        caption = 'Six fearsome pirate monster-captains guard the straits while the giant Kraken rules Abyssal Skull Atoll.';
       } else if (progress < 0.74) {
-        eyebrow = 'ECLIPSE OF THE SUN CROWN · PROLOGUE 2 / 3';
-        sceneTitle = 'The Astral Horn awakens Vanya, Garuda, Nila, and Surya!';
-        caption = 'Each spirit ally sacrifices one celestial charge to shatter the eclipse seals alongside your knowledge.';
+        eyebrow = 'CORSAIR ISLES · PROLOGUE 2 / 3';
+        sceneTitle = 'Your Spirit Creatures Vanya, Garuda, Nila, and Surya leap aboard!';
+        caption = 'Team up with your elemental creatures to defeat every island pirate guardian and reclaim the seas.';
       } else {
-        eyebrow = `PROLOGUE 3 / 3 · TARGET: ${(guardian?.place || 'CHANDRA MINAR').toUpperCase()}`;
-        sceneTitle = `Break the eclipse seal at ${guardian?.title || 'Chandra Observatory'}!`;
-        caption = `Every correct ${trackLabel} answer reclaims starlight from ${guardian?.name || 'Kalidrishti'}.`;
+        eyebrow = `PROLOGUE 3 / 3 · TARGET: ${(guardian?.place || 'PORT MONSOON').toUpperCase()}`;
+        sceneTitle = `Set sail for ${guardian?.title || 'Port Monsoon Cove'}!`;
+        caption = `Every right ${trackLabel} answer lands a heavy combo strike on ${guardian?.name || 'Kala-Jaws'}.`;
       }
     } else if (progress < 0.42) {
       eyebrow = 'SCENE 1 / 3 · DRAGON TAKES THE QUEEN';
@@ -1236,10 +1231,10 @@ export default function ArenaVideoCutscene({
       caption = `Solve your ${trackLabel} trials to shatter ${guardian?.name || 'the guardian'}’s defense.`;
     }
   } else if (type === 'travel') {
-    if (questId === 'sun-crown') {
-      eyebrow = `ECLIPSE EXPEDITION · ${(guardian?.place || 'REALM').toUpperCase()}`;
-      sceneTitle = progress < 0.68 ? `Advancing into ${guardian?.title || 'the eclipsed realm'}...` : `${guardian?.name || 'Guardian'} emerges from the eclipse mist!`;
-      caption = guardian?.lore || `Shatter ${guardian?.name || 'the guardian'}’s seal to recover the Sun Crown shard.`;
+    if (questId === 'pirate-seas') {
+      eyebrow = `PIRATE VOYAGE · ${(guardian?.place || 'ISLAND').toUpperCase()}`;
+      sceneTitle = progress < 0.68 ? `Sailing through ${guardian?.title || 'Corsair Waters'}...` : `${guardian?.name || 'Pirate Boss'} rises from the waves!`;
+      caption = guardian?.lore || `Defeat ${guardian?.name || 'the pirate sea-beast'} to claim the island chart!`;
     } else {
       eyebrow = `EXPEDITION CUTSCENE · ${(guardian?.place || 'TRAVEL').toUpperCase()}`;
       sceneTitle = progress < 0.68 ? `Crossing ${guardian?.title || 'the wild trail'}...` : `Blade drawn — ${guardian?.name || 'Guardian'} blocks the pass!`;
@@ -1262,19 +1257,19 @@ export default function ArenaVideoCutscene({
       caption = `Returning to battle with ${companion?.name || 'your ally'}’s blessing active.`;
     }
   } else {
-    if (questId === 'sun-crown') {
+    if (questId === 'pirate-seas') {
       if (progress < 0.34) {
-        eyebrow = 'FINALE · ACT 1 / 3 · KALA-SURYA YIELDS';
-        sceneTitle = 'The Chrono-Phoenix kneels atop Surya Shikhara!';
-        caption = 'All seven astral crown shards orbit into alignment above the citadel.';
+        eyebrow = 'FINALE · ACT 1 / 3 · MAHA-KRAKEN FALLS';
+        sceneTitle = 'The Abyssal Kraken’s tentacles sink beneath the waves!';
+        caption = 'Your combo finisher breaks the Kraken’s stranglehold over Abyssal Skull Atoll.';
       } else if (progress < 0.68) {
-        eyebrow = 'FINALE · ACT 2 / 3 · SUN CROWN REFORGED';
-        sceneTitle = 'Celestial fire welds the golden Nava-Ratna Crown!';
-        caption = 'Radiant dawn sweeps across every sky bridge, crater, and mirrored cavern.';
+        eyebrow = 'FINALE · ACT 2 / 3 · SUNKEN VAULT RECLAIMED';
+        sceneTitle = 'The Royal Treasure Fleet is freed across all 7 islands!';
+        caption = 'Golden harbor beacons light up from Port Monsoon to Cannonball Straits.';
       } else {
-        eyebrow = 'FINALE · ACT 3 / 3 · EMPEROR’S ASCENSION';
-        sceneTitle = 'Bharat hails the Keeper of the Sun Crown!';
-        caption = 'Premium celestial honors and leaderboard glory are now yours.';
+        eyebrow = 'FINALE · ACT 3 / 3 · SOVEREIGN OF THE SEAS';
+        sceneTitle = 'The Corsair Isles hail the Conqueror of the Kraken!';
+        caption = 'Exclusive Arena Pirate Honors & leaderboard points are now unlocked.';
       }
     } else if (progress < 0.34) {
       eyebrow = 'ACT 1 / 3 · MAHASHESH FALLS';
@@ -1337,11 +1332,11 @@ export default function ArenaVideoCutscene({
                   className="actor-queen-captive"
                   style={{ left: `${queenLeft}%`, bottom: `${queenBottom}%`, top: 'auto', opacity: progress < 0.78 ? 1 : 0.45 }}
                 >
-                  {questId === 'sun-crown' ? <ArenaIconSvg kind="sun-crown" size={62} /> : <QueenSvg size={60} />}
+                  {questId === 'pirate-seas' ? <ArenaIconSvg kind="chest" size={60} /> : <QueenSvg size={60} />}
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
                 <div className="actor-boss-swoop" style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
-                  <BossMonsterSvg biome="citadel" questId={questId} size={82} />
+                  <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={86} />
                 </div>
               </>
             )}
@@ -1386,11 +1381,11 @@ export default function ArenaVideoCutscene({
                   <KingHeroSvg size={76} />
                 </div>
                 <div className={`actor-rescue-queen ${progress > 0.34 ? 'freed' : ''}`}>
-                  {questId === 'sun-crown' ? <ArenaIconSvg kind="sun-crown" size={76} /> : <QueenSvg size={72} />}
+                  {questId === 'pirate-seas' ? <ArenaIconSvg kind="chest" size={76} /> : <QueenSvg size={72} />}
                 </div>
                 {progress < 0.45 ? (
                   <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 80}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
-                    <BossMonsterSvg biome="citadel" questId={questId} size={82} />
+                    <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={86} />
                   </div>
                 ) : (
                   <div className="actor-companions-row rescue-cheer">

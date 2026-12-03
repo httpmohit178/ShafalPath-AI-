@@ -17,13 +17,13 @@ const ARENA_PREMIUM_AVATARS = [
   { avatar: '🔥', name: 'Surya Solar-Phoenix', req: 'Achieve a 3+ Arena win streak', art: () => <CompanionSvg id="phoenix" size={36}/>, unlocked: (a) => Math.max(a.winStreak || 0, a.bestWinStreak || 0) >= 3 },
   { avatar: '👑', name: 'Queen’s Champion', req: 'Reach 2,000+ Total Arena pts', art: () => <ArenaIconSvg kind="queen-quest" size={36}/>, unlocked: (a) => (a.totalScore || a.bestScore || 0) >= 2000 },
   { avatar: '🐉', name: 'Mahashesh Slayer', req: 'Win 7 Arena battles', art: () => <BossMonsterSvg biome="citadel" size={36}/>, unlocked: (a) => (a.wins || 0) >= 7 },
-  { avatar: '☀️', name: 'Sun Crown Emperor', req: 'Reach 3,500+ Total Arena pts', art: () => <ArenaIconSvg kind="sun-crown" size={36}/>, unlocked: (a) => (a.totalScore || a.bestScore || 0) >= 3500 },
+  { avatar: '☀️', name: 'Corsair Kraken King', req: 'Reach 3,500+ Total Arena pts', art: () => <BossMonsterSvg biome="kraken" questId="pirate-seas" size={36}/>, unlocked: (a) => (a.totalScore || a.bestScore || 0) >= 3500 },
 ];
 const ARENA_EXCLUSIVE_HONORS = [
   { title: 'Relic Hunter Crest', detail: 'Unlock any Arena Victory Mystery Chest or reach 500 pts', kind: 'chest', unlocked: (a) => (a.totalScore || a.bestScore || 0) >= 500 },
   { title: 'Expedition Explorer Sigil', detail: 'Reach 1,500 Total Arena Points across Quest maps', kind: 'compass', unlocked: (a) => (a.totalScore || a.bestScore || 0) >= 1500 },
   { title: 'Rajkumari Vanguard Title', detail: 'Win 5 Arena guardian battles', kind: 'queen-quest', unlocked: (a) => (a.wins || 0) >= 5 },
-  { title: 'Celestial Sun Crown Seal', detail: 'Reach 3,000 Total Arena Points', kind: 'sun-crown', unlocked: (a) => (a.totalScore || a.bestScore || 0) >= 3000 },
+  { title: 'Pirate Sovereign Emblem', detail: 'Reach 3,000 Total Arena Points', kind: 'pirate-quest', unlocked: (a) => (a.totalScore || a.bestScore || 0) >= 3000 },
 ];
 const today = () => new Date().toISOString().slice(0, 10);
 
