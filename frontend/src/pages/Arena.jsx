@@ -1025,17 +1025,17 @@ export default function Arena() {
     </section> : <section className={`arena-battle theme-card ${mode === 'treasure' ? 'treasure-hunt-battle' : ''} ${mode === 'survival' ? 'survival-battle' : ''} ${battleFx ? `fx-${battleFx}` : ''} ${koState ? `ko-${koState}` : ''} ${isEnraged ? 'monster-enraged' : ''} ${run.lives === 1 ? 'low-lives' : ''}`}>
       <div className="arena-battle-top"><span>TRAIL WAVE {run.round + 1} / {run.maxRounds}</span><span className={run.seconds <= 5 ? 'arena-time urgent' : 'arena-time'}><Zap size={15}/>{run.seconds}s</span><span className="arena-hearts" aria-label={`${run.lives} hearts remaining`}>{Array.from({ length: run.maxLives }, (_, i) => <Heart key={i} size={18} fill={i < run.lives ? 'currentColor' : 'none'} className={i < run.lives ? 'alive' : ''}/>)}</span></div>
 
-      <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'}`}>
-        <ArenaDuelCanvas biome={activeGuardian?.biome || 'forest'} fx={battleFx} enraged={isEnraged} koState={koState} />
+      <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'} ${staggered ? 'boss-staggered' : ''}`}>
+        <ArenaDuelCanvas biome={activeGuardian?.biome || 'forest'} fx={battleFx} enraged={isEnraged} koState={koState} staggered={staggered} />
         <div className="arena-ambient-particles" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
         <div className="duel-hero-side">
           <div className="duel-hero-cluster">
             <div className={`duel-hero-stage ${shieldActive ? 'shielded' : ''} ${furyActive ? 'furied' : ''}`}>
-              <span className="duel-hero-avatar" aria-hidden="true"><KingHeroSvg size={58}/></span>
+              <span className="duel-hero-avatar" aria-hidden="true"><KingHeroSvg size={72}/></span>
               {shieldActive && <i className="duel-hero-shield" aria-hidden="true">🛡️</i>}
               {furyActive && <i className="duel-hero-fury" aria-hidden="true">⚡</i>}
             </div>
-            {activeCompanion && <div className="duel-companion-ally" title={`${activeCompanion.name} assisting!`}><CompanionSvg id={activeCompanion.id} size={44}/></div>}
+            {activeCompanion && <div className="duel-companion-ally" title={`${activeCompanion.name} assisting!`}><CompanionSvg id={activeCompanion.id} size={48}/></div>}
           </div>
           <small>King {user?.name?.split(' ')[0] || ''} · {run.score} pts</small>
         </div>
@@ -1048,7 +1048,7 @@ export default function Arena() {
 
         <div className="duel-monster-side">
           <div className="arena-enemy-stage">
-            <span className="arena-enemy-avatar" aria-hidden="true"><BossMonsterSvg biome={activeGuardian?.biome || 'forest'} questId={activeQuest} size={68}/></span>
+            <span className="arena-enemy-avatar" aria-hidden="true"><BossMonsterSvg biome={activeGuardian?.biome || 'forest'} questId={activeQuest} size={88}/></span>
             <i className="monster-aura" aria-hidden="true"/>
             <i className="monster-slash-fx" aria-hidden="true"/>
             <i className="monster-shield-fx" aria-hidden="true"/>

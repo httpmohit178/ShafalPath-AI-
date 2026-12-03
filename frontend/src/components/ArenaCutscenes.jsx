@@ -75,32 +75,63 @@ function drawSummonClash(ctx, w, h, t, progress, companionId) {
     ctx.restore();
   }
 
-  // Creature Signature Visuals (0.30 -> 0.92)
-  const strikeT = Math.max(0, Math.min(1, (progress - 0.3) / 0.36));
-  if (progress >= 0.28) {
+  // Creature Signature Visuals (0.28 -> 0.92)
+  const strikeT = Math.max(0, Math.min(1, (progress - 0.28) / 0.36));
+  if (progress >= 0.26) {
     if (companionId === 'dolphin') {
-      // Tidal wave crest + radiant aqua barrier around the King
-      const shieldR = Math.min(w, h) * (0.16 + Math.sin(t * 7) * 0.015);
-      const aura = ctx.createRadialGradient(w * 0.19, cyLeft, 6, w * 0.19, cyLeft, shieldR * 1.45);
-      aura.addColorStop(0, 'rgba(165, 243, 252, 0.55)');
-      aura.addColorStop(0.65, 'rgba(56, 189, 248, 0.28)');
+      const shieldR = Math.min(w, h) * (0.18 + Math.sin(t * 7) * 0.02);
+      const aura = ctx.createRadialGradient(w * 0.19, cyLeft, 6, w * 0.19, cyLeft, shieldR * 1.65);
+      aura.addColorStop(0, 'rgba(224, 242, 254, 0.72)');
+      aura.addColorStop(0.55, 'rgba(56, 189, 248, 0.38)');
       aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(w * 0.19, cyLeft, shieldR * 1.45, 0, Math.PI * 2);
+      ctx.arc(w * 0.19, cyLeft, shieldR * 1.65, 0, Math.PI * 2);
       ctx.fill();
+
+      // Rotating aqua barrier rings
+      ctx.save();
+      ctx.translate(w * 0.19, cyLeft);
+      ctx.rotate(t * 3.2);
+      ctx.strokeStyle = 'rgba(165, 243, 252, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([16, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, shieldR * 1.12, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     } else {
+      // Volumetric plasma ribbon trailing behind leaping spirit ally
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let seg = 0; seg < 10; seg += 1) {
+        const s0 = Math.max(0, strikeT - seg * 0.045);
+        const s1 = Math.max(0, strikeT - (seg + 1) * 0.045);
+        const x0 = cxLeft + (cxRight - cxLeft) * s0;
+        const y0 = cyLeft + (cyRight - cyLeft) * s0 - Math.sin(s0 * Math.PI) * (h * 0.18);
+        const x1 = cxLeft + (cxRight - cxLeft) * s1;
+        const y1 = cyLeft + (cyRight - cyLeft) * s1 - Math.sin(s1 * Math.PI) * (h * 0.18);
+        ctx.strokeStyle = seg < 3 ? '#ffffff' : theme.secondary;
+        ctx.globalAlpha = Math.max(0, 0.85 - seg * 0.08);
+        ctx.lineWidth = Math.max(2, 16 - seg * 1.3);
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+      ctx.restore();
+
       const boltX = cxLeft + (cxRight - cxLeft) * strikeT;
-      const boltY = cyLeft + (cyRight - cyLeft) * strikeT - Math.sin(strikeT * Math.PI) * (h * 0.14);
-      const orbR = Math.min(w, h) * 0.1;
-      const orb = ctx.createRadialGradient(boltX, boltY, 2, boltX, boltY, orbR * 2.2);
+      const boltY = cyLeft + (cyRight - cyLeft) * strikeT - Math.sin(strikeT * Math.PI) * (h * 0.18);
+      const orbR = Math.min(w, h) * 0.11;
+      const orb = ctx.createRadialGradient(boltX, boltY, 2, boltX, boltY, orbR * 2.5);
       orb.addColorStop(0, '#ffffff');
-      orb.addColorStop(0.35, theme.secondary);
-      orb.addColorStop(0.75, theme.primary);
+      orb.addColorStop(0.32, theme.secondary);
+      orb.addColorStop(0.72, theme.primary);
       orb.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = orb;
       ctx.beginPath();
-      ctx.arc(boltX, boltY, orbR * 2.2, 0, Math.PI * 2);
+      ctx.arc(boltX, boltY, orbR * 2.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -111,40 +142,53 @@ function drawSummonClash(ctx, w, h, t, progress, companionId) {
     const hitX = companionId === 'dolphin' ? w * 0.2 : cxRight;
     const hitY = companionId === 'dolphin' ? cyLeft : cyRight;
 
-    if (imp < 0.26) {
-      ctx.fillStyle = `rgba(255, 255, 255, ${((0.26 - imp) * 2.2).toFixed(2)})`;
+    if (imp < 0.24) {
+      ctx.fillStyle = `rgba(255, 255, 255, ${((0.24 - imp) * 2.6).toFixed(2)})`;
       ctx.fillRect(0, 0, w, h);
     }
 
-    const waveR = imp * Math.max(w, h) * 0.42;
+    const waveR = imp * Math.max(w, h) * 0.48;
     ctx.save();
     ctx.strokeStyle = theme.secondary;
-    ctx.lineWidth = Math.max(1.5, 6 * (1 - imp));
+    ctx.lineWidth = Math.max(2, 8 * (1 - imp));
     ctx.globalAlpha = 1 - imp;
     ctx.beginPath();
     ctx.arc(hitX, hitY, waveR, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Triple claw/blade slashes on monster
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(1.2, 4 * (1 - imp));
+    ctx.beginPath();
+    ctx.arc(hitX, hitY, waveR * 0.66, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Triple anime crescent slashes on monster
     if (companionId !== 'dolphin') {
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 3.5;
       for (let s = -1; s <= 1; s += 1) {
-        const span = Math.min(w, h) * 0.17 * Math.min(1, imp * 2.4);
+        const span = Math.min(w, h) * 0.22 * Math.min(1, imp * 2.8);
+        ctx.strokeStyle = theme.primary;
+        ctx.lineWidth = 7 * (1 - imp * 0.4);
         ctx.beginPath();
-        ctx.moveTo(hitX - span + s * 18, hitY - span);
-        ctx.lineTo(hitX + span + s * 18, hitY + span);
+        ctx.moveTo(hitX - span + s * 22, hitY - span);
+        ctx.lineTo(hitX + span + s * 22, hitY + span);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3 * (1 - imp * 0.4);
+        ctx.beginPath();
+        ctx.moveTo(hitX - span + s * 22, hitY - span);
+        ctx.lineTo(hitX + span + s * 22, hitY + span);
         ctx.stroke();
       }
     }
 
-    // Radial sparks
-    for (let k = 0; k < 18; k += 1) {
-      const ang = (k / 18) * Math.PI * 2 + 0.2;
-      const dist = waveR * 0.85;
+    // Radial plasma sparks
+    for (let k = 0; k < 24; k += 1) {
+      const ang = (k / 24) * Math.PI * 2 + 0.15;
+      const dist = waveR * (0.65 + (k % 3) * 0.14);
       ctx.fillStyle = k % 2 === 0 ? theme.secondary : theme.primary;
       ctx.beginPath();
-      ctx.arc(hitX + Math.cos(ang) * dist, hitY + Math.sin(ang) * dist, 3.2 * (1 - imp * 0.5), 0, Math.PI * 2);
+      ctx.arc(hitX + Math.cos(ang) * dist, hitY + Math.sin(ang) * dist, 3.8 * (1 - imp * 0.5), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -492,47 +536,93 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     }
   }
 
-  // Travel wind rush + hero blade confrontation slash
+  // Travel wind rush + hero blade confrontation slash + dust trail + dramatic clash impact
   if (type === 'travel') {
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-    ctx.lineWidth = 1.4;
-    for (let wLine = 0; wLine < 9; wLine += 1) {
-      const wy = h * (0.18 + wLine * 0.08);
-      const wx = ((t * 540 + wLine * 130) % (w + 140)) - 140;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 1.6;
+    for (let wLine = 0; wLine < 12; wLine += 1) {
+      const wy = h * (0.14 + wLine * 0.068);
+      const wx = ((t * 680 + wLine * 115) % (w + 160)) - 160;
       ctx.beginPath();
       ctx.moveTo(wx, wy);
-      ctx.lineTo(wx + 95, wy);
+      ctx.lineTo(wx + 115, wy);
       ctx.stroke();
     }
-    if (progress > 0.68) {
-      const slashT = (progress - 0.68) / 0.32;
-      ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - slashT * 0.5).toFixed(2)})`;
-      ctx.lineWidth = 4;
+    // Dust kick puffs trailing behind advancing King & spirit companion
+    const partyX = w * (0.09 + progress * 0.44);
+    for (let d = 0; d < 6; d += 1) {
+      const puffX = partyX - d * 18 - (t * 60) % 18;
+      const puffY = h * 0.84 - (d % 2) * 5;
+      ctx.fillStyle = `rgba(240, 224, 185, ${(0.32 - d * 0.045).toFixed(2)})`;
       ctx.beginPath();
-      ctx.arc(w * 0.74, h * 0.58, 36 + slashT * 38, -0.9, 1.1);
+      ctx.arc(puffX, puffY, 7 + d * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (progress > 0.66) {
+      const slashT = (progress - 0.66) / 0.34;
+      const hitX = w * 0.72;
+      const hitY = h * 0.56;
+      if (slashT < 0.22) {
+        ctx.fillStyle = `rgba(255, 248, 220, ${((0.22 - slashT) * 1.4).toFixed(2)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      // Expanding shockwave ring
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - slashT).toFixed(2)})`;
+      ctx.lineWidth = 4.5 * (1 - slashT * 0.5);
+      ctx.beginPath();
+      ctx.arc(hitX, hitY, 18 + slashT * 92, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Dramatic Cross-Slash X Flash
+      const span = 52 * Math.min(1, slashT * 2.4);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4 * (1 - slashT * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(hitX - span, hitY - span * 0.7);
+      ctx.lineTo(hitX + span, hitY + span * 0.7);
+      ctx.moveTo(hitX + span, hitY - span * 0.7);
+      ctx.lineTo(hitX - span, hitY + span * 0.7);
       ctx.stroke();
     }
     ctx.restore();
   }
 
   // Atmospheric biome particles + travel dust trail
-  for (let i = 0; i < 26; i += 1) {
-    const px = ((i * 61 + t * (biome === 'falls' ? 36 : 24) * (i % 2 ? 1 : -0.6)) % w + w) % w;
-    const py = ((i * 37 - t * 28) % h + h) % h;
+  for (let i = 0; i < 32; i += 1) {
+    const px = ((i * 57 + t * (biome === 'falls' ? 42 : 28) * (i % 2 ? 1 : -0.6)) % w + w) % w;
+    const py = ((i * 33 - t * 32) % h + h) % h;
     ctx.fillStyle = pal.particle;
-    ctx.globalAlpha = 0.4 + 0.5 * Math.sin(t * 3.2 + i);
+    ctx.globalAlpha = 0.42 + 0.52 * Math.sin(t * 3.4 + i);
     ctx.beginPath();
-    ctx.arc(px, py, (i % 3) + 1.3, 0, Math.PI * 2);
+    ctx.arc(px, py, (i % 3) + 1.4, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
+  // Intro 4 elemental summoning pillars when companions awaken (0.42 -> 0.76)
+  if (type === 'intro' && progress >= 0.42 && progress < 0.76) {
+    const pillarColors = ['#4ade80', '#fbbf24', '#38bdf8', '#fb7185'];
+    const pFade = progress < 0.65 ? 1 : Math.max(0, (0.76 - progress) / 0.11);
+    pillarColors.forEach((col, idx) => {
+      const px = w * (0.36 + idx * 0.072);
+      const beamG = ctx.createLinearGradient(px, h * 0.2, px, h * 0.88);
+      beamG.addColorStop(0, 'rgba(255,255,255,0)');
+      beamG.addColorStop(0.55, col);
+      beamG.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save();
+      ctx.globalAlpha = 0.34 * pFade;
+      ctx.fillStyle = beamG;
+      ctx.fillRect(px - 10, h * 0.18, 20, h * 0.72);
+      ctx.restore();
+    });
+  }
+
   // Low drifting ground mist / depth fog for atmospheric depth
   const mistGrad = ctx.createLinearGradient(0, h * 0.62, 0, h);
   mistGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  mistGrad.addColorStop(0.7, biome === 'citadel' ? 'rgba(180, 45, 35, 0.16)' : 'rgba(215, 240, 232, 0.14)');
-  mistGrad.addColorStop(1, 'rgba(8, 14, 18, 0.42)');
+  mistGrad.addColorStop(0.7, biome === 'citadel' ? 'rgba(180, 45, 35, 0.2)' : 'rgba(215, 240, 232, 0.16)');
+  mistGrad.addColorStop(1, 'rgba(8, 14, 18, 0.46)');
   ctx.fillStyle = mistGrad;
   ctx.fillRect(0, h * 0.62, w, h * 0.38);
 
@@ -541,67 +631,106 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     drawSummonClash(ctx, w, h, t, progress, companionId);
   }
 
-  // Rescue Fireworks + Marigold Petals
+  // Rescue Fireworks + Glowing Marigold Petals
   if (type === 'rescue') {
     if (progress < 0.38) {
-      // Shattering dark shield sparks around dragon
-      for (let s = 0; s < 10; s += 1) {
-        const ang = (s / 10) * Math.PI * 2 + t * 2;
-        const rad = progress * 120;
-        ctx.fillStyle = 'rgba(255, 195, 85, 0.85)';
-        ctx.fillRect(w * 0.75 + Math.cos(ang) * rad, h * 0.45 + Math.sin(ang) * rad, 4, 4);
+      for (let s = 0; s < 14; s += 1) {
+        const ang = (s / 14) * Math.PI * 2 + t * 2.4;
+        const rad = progress * 145;
+        ctx.fillStyle = s % 2 === 0 ? 'rgba(255, 215, 95, 0.92)' : 'rgba(248, 113, 113, 0.85)';
+        ctx.fillRect(w * 0.75 + Math.cos(ang) * rad, h * 0.45 + Math.sin(ang) * rad, 5, 5);
       }
     }
-    if (progress > 0.34) {
+    if (progress > 0.32) {
       const bursts = [
-        { cx: w * 0.22, cy: h * 0.26, hue: 42 },
+        { cx: w * 0.22, cy: h * 0.25, hue: 42 },
         { cx: w * 0.78, cy: h * 0.22, hue: 14 },
-        { cx: w * 0.5, cy: h * 0.18, hue: 145 },
+        { cx: w * 0.5, cy: h * 0.17, hue: 145 },
+        { cx: w * 0.36, cy: h * 0.3, hue: 196 },
       ];
       bursts.forEach((b, idx) => {
-        const phase = (t * 1.45 + idx * 0.35) % 1;
-        const radius = phase * Math.min(58, w * 0.15);
-        for (let a = 0; a < 14; a += 1) {
-          const ang = (a / 14) * Math.PI * 2;
-          ctx.fillStyle = `hsla(${b.hue}, 92%, 66%, ${(1 - phase).toFixed(2)})`;
+        const phase = (t * 1.35 + idx * 0.28) % 1;
+        const radius = phase * Math.min(72, w * 0.18);
+        for (let a = 0; a < 18; a += 1) {
+          const ang = (a / 18) * Math.PI * 2;
+          const x = b.cx + Math.cos(ang) * radius;
+          const y = b.cy + Math.sin(ang) * radius + phase * phase * 18;
+          ctx.fillStyle = `hsla(${b.hue}, 95%, 68%, ${(1 - phase).toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(b.cx + Math.cos(ang) * radius, b.cy + Math.sin(ang) * radius, 2.5, 0, Math.PI * 2);
+          ctx.arc(x, y, 2.8, 0, Math.PI * 2);
           ctx.fill();
         }
       });
+      // Floating celebratory marigold petals
+      for (let m = 0; m < 16; m += 1) {
+        const mx = ((m * 59 + Math.sin(t * 2 + m) * 24) % w + w) % w;
+        const my = ((t * 48 + m * 29) % h);
+        ctx.fillStyle = m % 2 === 0 ? 'rgba(251, 191, 36, 0.75)' : 'rgba(249, 115, 22, 0.7)';
+        ctx.beginPath();
+        ctx.ellipse(mx, my, 4.2, 2.2, t * 2 + m, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 }
 
-export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, koState = '' }) {
+export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, koState = '', staggered = false }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const sparksRef = useRef([]);
+  const strikesRef = useRef([]);
+  const sizeRef = useRef({ w: 600, h: 160, dpr: 1 });
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || (!fx && !koState)) return;
-    const w = canvas.width || 600;
-    const h = canvas.height || 160;
-    const count = fx === 'crit' || koState === 'monster-ko' ? 36 : 22;
-    const originX = fx === 'lunge' || fx === 'blocked' ? w * 0.22 : w * 0.78;
+    const wrap = wrapRef.current;
+    if (!fx && !koState && !staggered) return;
+    const rect = wrap?.getBoundingClientRect();
+    const w = rect?.width || sizeRef.current.w || 600;
+    const h = rect?.height || sizeRef.current.h || 160;
+    const isIncoming = fx === 'lunge' || fx === 'blocked';
+    const originX = isIncoming ? w * 0.16 : w * 0.84;
     const originY = h * 0.48;
-    const hue = fx === 'crit' ? '#fde047' : fx === 'blocked' ? '#67e8f9' : fx === 'lunge' ? '#f87171' : '#a7f3d0';
+    const hue = fx === 'crit' || staggered ? '#fde047' : fx === 'blocked' ? '#67e8f9' : fx === 'lunge' ? '#f87171' : '#86efac';
+
+    if (fx) {
+      strikesRef.current.push({
+        kind: fx,
+        life: 1,
+        decay: fx === 'crit' ? 0.022 : 0.028,
+        fromX: isIncoming ? w * 0.84 : w * 0.16,
+        toX: originX,
+        y: originY,
+        color: hue,
+      });
+    }
+    if (staggered) {
+      strikesRef.current.push({
+        kind: 'stagger',
+        life: 1,
+        decay: 0.02,
+        fromX: w * 0.84,
+        toX: w * 0.84,
+        y: originY,
+        color: '#facc15',
+      });
+    }
+
+    const count = fx === 'crit' || koState === 'monster-ko' || staggered ? 44 : 26;
     for (let i = 0; i < count; i += 1) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 1.6 + Math.random() * (fx === 'crit' || koState === 'monster-ko' ? 5.2 : 3.4);
+      const spd = 2.0 + Math.random() * (fx === 'crit' || koState === 'monster-ko' || staggered ? 6.4 : 4.0);
       sparksRef.current.push({
         x: originX,
         y: originY,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 1.2,
+        vy: Math.sin(ang) * spd - 1.3,
         life: 1,
-        decay: 0.025 + Math.random() * 0.02,
+        decay: 0.022 + Math.random() * 0.02,
         color: i % 3 === 0 ? '#ffffff' : hue,
-        size: 1.8 + Math.random() * 2.2,
+        size: 2.0 + Math.random() * 2.5,
       });
     }
-  }, [fx, koState]);
+  }, [fx, koState, staggered]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -611,8 +740,10 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
     const syncSize = () => {
       const rect = wrap.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        canvas.width = Math.round(rect.width);
-        canvas.height = Math.round(rect.height);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        sizeRef.current = { w: rect.width, h: rect.height, dpr };
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
       }
     };
     syncSize();
@@ -625,37 +756,112 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
     const render = (now) => {
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        const w = canvas.width;
-        const h = canvas.height;
+        const { w, h, dpr } = sizeRef.current;
         const t = now * 0.001;
         const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.forest;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, w, h);
 
-        // Subtle atmospheric light beams & biome depth wash
-        drawGodRays(ctx, w, h, t * 0.7, pal.ray);
+        // Rich dark atmospheric radial vignette & volumetric rays
+        drawGodRays(ctx, w, h, t * 0.75, pal.ray);
 
-        // Falling waterfall mist or drifting elemental spores / volcanic embers
-        const particleCount = enraged ? 28 : 16;
+        // Ambient spores / rain / embers
+        const particleCount = enraged ? 32 : 20;
         for (let i = 0; i < particleCount; i += 1) {
-          const driftX = biome === 'ocean' ? Math.sin(t * 2 + i) * 18 : Math.sin(t + i) * 8;
-          const speedY = biome === 'falls' ? 55 : enraged ? -44 : -18;
-          const px = ((i * 53 + driftX + t * 14) % w + w) % w;
+          const driftX = biome === 'ocean' ? Math.sin(t * 2 + i) * 18 : Math.sin(t + i) * 9;
+          const speedY = biome === 'falls' ? 58 : enraged ? -48 : -20;
+          const px = ((i * 53 + driftX + t * 16) % w + w) % w;
           const py = ((i * 29 + t * speedY) % h + h) % h;
           ctx.fillStyle = enraged && i % 2 === 0 ? '#fb7185' : pal.particle;
-          ctx.globalAlpha = 0.25 + 0.4 * Math.abs(Math.sin(t * 2.6 + i));
+          ctx.globalAlpha = 0.28 + 0.45 * Math.abs(Math.sin(t * 2.8 + i));
           ctx.beginPath();
-          ctx.arc(px, py, (i % 3) + 1, 0, Math.PI * 2);
+          ctx.arc(px, py, (i % 3) + 1.1, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
+
+        // Full-lane kinetic slash beams, shockwaves & shield domes
+        if (strikesRef.current.length) {
+          strikesRef.current = strikesRef.current.filter((st) => {
+            st.life -= st.decay;
+            if (st.life <= 0) return false;
+            const prog = 1 - st.life;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, st.life);
+
+            if (st.kind === 'stagger') {
+              const rad = prog * Math.min(w * 0.35, 130);
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = 4 * st.life;
+              ctx.beginPath();
+              ctx.arc(st.toX, st.y, rad, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (st.kind === 'blocked') {
+              const shieldR = 32 + prog * 28;
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 4 * st.life;
+              ctx.beginPath();
+              ctx.arc(st.toX, st.y, shieldR, -Math.PI * 0.65, Math.PI * 0.65);
+              ctx.stroke();
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+              ctx.fill();
+            } else {
+              // Fast streaking plasma beam from attacker to target
+              const beamHead = Math.min(1, prog * 2.8);
+              const beamTail = Math.max(0, beamHead - 0.42);
+              const hx = st.fromX + (st.toX - st.fromX) * beamHead;
+              const tx = st.fromX + (st.toX - st.fromX) * beamTail;
+              const arcY = (f) => st.y - Math.sin(f * Math.PI) * 18;
+              ctx.lineCap = 'round';
+              ctx.strokeStyle = st.color;
+              ctx.lineWidth = st.kind === 'crit' ? 10 : 6.5;
+              ctx.beginPath();
+              ctx.moveTo(tx, arcY(beamTail));
+              ctx.lineTo(hx, arcY(beamHead));
+              ctx.stroke();
+
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = st.kind === 'crit' ? 4 : 2.5;
+              ctx.beginPath();
+              ctx.moveTo(tx, arcY(beamTail));
+              ctx.lineTo(hx, arcY(beamHead));
+              ctx.stroke();
+
+              // Impact shockwave + blade slash arcs upon reaching target
+              if (prog > 0.25) {
+                const imp = Math.min(1, (prog - 0.25) / 0.75);
+                const r = 14 + imp * (st.kind === 'crit' ? 68 : 48);
+                ctx.strokeStyle = st.color;
+                ctx.lineWidth = 3.5 * (1 - imp);
+                ctx.beginPath();
+                ctx.arc(st.toX, st.y, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const span = 26 * Math.min(1, imp * 3);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = st.kind === 'crit' ? 4.5 : 3;
+                ctx.beginPath();
+                ctx.moveTo(st.toX - span, st.y - span);
+                ctx.lineTo(st.toX + span, st.y + span);
+                if (st.kind === 'crit') {
+                  ctx.moveTo(st.toX + span, st.y - span);
+                  ctx.lineTo(st.toX - span, st.y + span);
+                }
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+            return true;
+          });
+        }
 
         // Live physics sparks on impact
         if (sparksRef.current.length) {
           sparksRef.current = sparksRef.current.filter((p) => {
             p.x += p.vx;
             p.y += p.vy;
-            p.vy += 0.14;
-            p.vx *= 0.97;
+            p.vy += 0.15;
+            p.vx *= 0.96;
             p.life -= p.decay;
             if (p.life <= 0) return false;
             ctx.save();
@@ -665,7 +871,7 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.vx * 2.1, p.y - p.vy * 2.1);
+            ctx.lineTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4);
             ctx.stroke();
             ctx.restore();
             return true;
@@ -881,6 +1087,8 @@ export default function ArenaVideoCutscene({
     return () => stopArenaMusic();
   }, [playing, soundEnabled, musicTheme]);
 
+  const stageSizeRef = useRef({ w: 760, h: 270, dpr: 1 });
+
   useEffect(() => {
     const stage = stageRef.current;
     const canvas = canvasRef.current;
@@ -888,8 +1096,10 @@ export default function ArenaVideoCutscene({
     const syncSize = () => {
       const rect = stage.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        canvas.width = Math.round(rect.width);
-        canvas.height = Math.round(rect.height);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        stageSizeRef.current = { w: rect.width, h: rect.height, dpr };
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
       }
     };
     syncSize();
@@ -931,7 +1141,17 @@ export default function ArenaVideoCutscene({
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
-        if (ctx) drawBiomeScene(ctx, canvas.width, canvas.height, now * 0.001, biome, type, p, companionId, questId);
+        if (ctx) {
+          const { w, h, dpr } = stageSizeRef.current;
+          const shaking =
+            (type === 'intro' && p >= 0.14 && p <= 0.24)
+            || (type === 'travel' && p >= 0.66 && p <= 0.82)
+            || (type === 'summon' && p >= 0.62 && p <= 0.78);
+          const sx = shaking ? (Math.sin(now * 0.09) * 5) : 0;
+          const sy = shaking ? (Math.cos(now * 0.11) * 4) : 0;
+          ctx.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
+          drawBiomeScene(ctx, w, h, now * 0.001, biome, type, p, companionId, questId);
+        }
       }
 
       if (p >= 1 && !doneRef.current && (type === 'travel' || type === 'summon')) {

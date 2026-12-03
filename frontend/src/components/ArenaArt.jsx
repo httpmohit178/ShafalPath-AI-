@@ -232,15 +232,17 @@ export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', cla
   if (portraitSrc && !imgFailed) {
     return (
       <span
+        key={portraitSrc}
         className={`arena-boss-art-wrap biome-${biome} ${isAstral ? 'astral' : ''} ${className}`}
         style={{ width: size, height: size }}
         aria-hidden="true"
       >
+        <i className="arena-boss-art-aura" aria-hidden="true" />
         <img
           src={portraitSrc}
           alt=""
           className="arena-boss-art-img"
-          loading="lazy"
+          loading="eager"
           onError={() => setImgFailed(true)}
         />
         <i className="arena-boss-art-ring" aria-hidden="true" />

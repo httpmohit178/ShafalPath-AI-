@@ -3629,3 +3629,240 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* === Cinematic Dark-Fantasy Duel Stage, Portrait Motion & Fullscreen Theater === */
+.arena-duel-stage {
+  min-height: 162px;
+  padding: 22px 22px 18px;
+  border-color: rgba(251, 191, 36, 0.35);
+  background: radial-gradient(ellipse at 50% 105%, rgba(251, 191, 36, 0.16), transparent 62%),
+    linear-gradient(125deg, #0f2419, #182334 52%, #2a1219);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55), 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.arena-duel-stage.biome-falls,
+.arena-duel-stage.biome-ocean,
+.arena-duel-stage.biome-cave-water {
+  background: radial-gradient(ellipse at 50% 105%, rgba(56, 189, 248, 0.22), transparent 62%),
+    linear-gradient(125deg, #0b2434, #102a43 52%, #0c192c);
+}
+
+.arena-duel-stage.biome-cave {
+  background: radial-gradient(ellipse at 50% 105%, rgba(168, 85, 247, 0.24), transparent 62%),
+    linear-gradient(125deg, #16102b, #23163d 52%, #110b1f);
+}
+
+.arena-duel-stage.biome-citadel,
+.arena-duel-stage.biome-island {
+  background: radial-gradient(ellipse at 50% 105%, rgba(249, 115, 22, 0.25), transparent 62%),
+    linear-gradient(125deg, #271015, #361320 52%, #18080e);
+}
+
+.arena-duel-stage .duel-hero-side > small,
+.arena-duel-stage .duel-monster-side > small {
+  color: #f1f5f9;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  font-size: 10px;
+}
+
+.duel-hero-stage {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  border: 2px solid rgba(110, 231, 183, 0.55);
+  background: radial-gradient(circle at 38% 28%, rgba(52, 211, 153, 0.24), rgba(15, 36, 25, 0.92));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48), inset 0 0 16px rgba(52, 211, 153, 0.2);
+}
+
+.arena-enemy-stage {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(251, 191, 36, 0.48);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.16), rgba(15, 23, 42, 0.85));
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.arena-boss-art-wrap {
+  animation: bossPortraitFloat 2.6s ease-in-out infinite alternate;
+}
+
+.arena-boss-art-aura {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(251, 191, 36, 0.65), rgba(249, 115, 22, 0.2), rgba(56, 189, 248, 0.55), rgba(251, 191, 36, 0.65));
+  filter: blur(4px);
+  opacity: 0.72;
+  animation: bossPortraitRingOrbit 7s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.arena-boss-art-img {
+  position: relative;
+  z-index: 1;
+  transition: filter 0.22s ease, transform 0.22s ease;
+}
+
+.arena-boss-art-ring {
+  z-index: 2;
+  border-style: dashed;
+  animation: bossPortraitRingOrbit 12s linear infinite reverse;
+}
+
+.arena-battle.fx-hit .arena-boss-art-wrap,
+.arena-battle.fx-crit .arena-boss-art-wrap {
+  animation: bossPortraitHitFlash 0.52s cubic-bezier(0.2, 1.4, 0.35, 1) !important;
+}
+
+.arena-battle.fx-crit .arena-boss-art-img,
+.arena-battle.ko-monster-ko .arena-boss-art-img {
+  filter: brightness(1.9) contrast(1.25) saturate(1.4);
+}
+
+.arena-battle.monster-enraged .arena-boss-art-wrap {
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.8), inset 0 0 18px rgba(248, 113, 113, 0.55);
+  animation: bossEnragedPulse 0.45s ease-in-out infinite alternate !important;
+}
+
+.arena-duel-stage.boss-staggered .arena-enemy-stage {
+  border-color: #fde047;
+  box-shadow: 0 0 32px rgba(250, 204, 21, 0.78);
+  animation: bossStaggerWobble 0.6s ease-in-out infinite alternate;
+}
+
+.arena-battle.fx-hit .duel-hero-stage,
+.arena-battle.fx-crit .duel-hero-stage {
+  animation: heroStageDash 0.52s cubic-bezier(0.2, 1.4, 0.35, 1) !important;
+}
+
+.arena-battle.fx-lunge .arena-enemy-stage {
+  animation: bossAttackLungeStrong 0.58s cubic-bezier(0.2, 1.38, 0.36, 1) !important;
+  box-shadow: 0 0 34px rgba(244, 63, 94, 0.85);
+}
+
+.duel-projectile.to-monster {
+  animation: projectileLongToMonster 0.48s cubic-bezier(0.18, 0.85, 0.3, 1) forwards;
+}
+
+.duel-projectile.to-hero {
+  animation: projectileLongToHero 0.48s cubic-bezier(0.18, 0.85, 0.3, 1) forwards;
+}
+
+/* Theatrical full-viewport cutscenes */
+.arena-video-card.is-fullscreen-card:not(.type-summon) {
+  width: min(980px, 100%);
+  border-color: rgba(251, 191, 36, 0.65);
+  background: linear-gradient(165deg, #0b1322, #121b2d);
+  color: #f8fafc;
+}
+
+.arena-video-card.is-fullscreen-card:not(.type-summon) .arena-video-stage {
+  height: clamp(290px, 50dvh, 450px);
+}
+
+.arena-video-card.is-fullscreen-card:not(.type-summon) .arena-video-copy h2 {
+  color: #ffffff;
+}
+
+.arena-video-card.is-fullscreen-card:not(.type-summon) .arena-video-copy p {
+  color: #cbd5e1;
+}
+
+.arena-video-card.is-fullscreen-card:not(.type-summon) .arena-video-copy .eyebrow {
+  color: #fde047;
+}
+
+@keyframes bossPortraitFloat {
+  from { transform: translateY(2px) scale(1); }
+  to { transform: translateY(-6px) scale(1.045); }
+}
+
+@keyframes bossPortraitRingOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bossPortraitHitFlash {
+  0% { transform: scale(1) translateX(0); }
+  25% { transform: scale(0.88) translateX(18px) rotate(7deg); filter: brightness(2.2) contrast(1.3); }
+  58% { transform: scale(1.08) translateX(-7px) rotate(-4deg); }
+  100% { transform: scale(1) translateX(0); filter: none; }
+}
+
+@keyframes bossEnragedPulse {
+  from { transform: scale(0.97) rotate(-2deg); }
+  to { transform: scale(1.06) rotate(2deg); }
+}
+
+@keyframes bossStaggerWobble {
+  from { transform: rotate(-5deg) translateX(-4px); }
+  to { transform: rotate(5deg) translateX(4px); }
+}
+
+@keyframes heroStageDash {
+  0% { transform: translateX(0) scale(1); }
+  30% { transform: translateX(52px) scale(1.16) rotate(6deg); box-shadow: 0 0 28px rgba(250, 204, 21, 0.75); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes bossAttackLungeStrong {
+  0% { transform: translateX(0) scale(1); }
+  34% { transform: translateX(-56px) scale(1.22) rotate(-8deg); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes projectileLongToMonster {
+  0% { opacity: 0; transform: translateX(-120px) scale(0.7); }
+  25% { opacity: 1; transform: translateX(-10px) scale(1.25); }
+  100% { opacity: 0; transform: translateX(135px) scale(1.4); }
+}
+
+@keyframes projectileLongToHero {
+  0% { opacity: 0; transform: translateX(120px) scale(0.7); }
+  25% { opacity: 1; transform: translateX(10px) scale(1.25); }
+  100% { opacity: 0; transform: translateX(-135px) scale(1.35); }
+}
+
+@media (max-width: 680px) {
+  .arena-duel-stage {
+    min-height: 126px;
+    padding: 16px 10px 14px;
+  }
+  .duel-hero-stage {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+  }
+  .arena-enemy-stage {
+    width: 68px;
+    height: 68px;
+  }
+  .arena-video-card.is-fullscreen-card:not(.type-summon) .arena-video-stage {
+    height: clamp(230px, 44svh, 330px);
+  }
+  @keyframes heroStageDash {
+    0% { transform: translateX(0) scale(1); }
+    30% { transform: translateX(28px) scale(1.12); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  @keyframes bossAttackLungeStrong {
+    0% { transform: translateX(0) scale(1); }
+    34% { transform: translateX(-28px) scale(1.15); }
+    100% { transform: translateX(0) scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-boss-art-wrap,
+  .arena-boss-art-aura,
+  .arena-boss-art-ring,
+  .arena-duel-stage.boss-staggered .arena-enemy-stage,
+  .arena-battle.fx-hit .duel-hero-stage,
+  .arena-battle.fx-crit .duel-hero-stage,
+  .arena-battle.fx-lunge .arena-enemy-stage {
+    animation: none !important;
+  }
+}
