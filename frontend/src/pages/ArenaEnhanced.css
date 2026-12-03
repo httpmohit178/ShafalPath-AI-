@@ -5411,13 +5411,52 @@
   margin-top: 16px;
 }
 
-/* Parchment Map Styling & Quest II Eclipse Realms + Stage Marquee */
+/* Parchment Map Styling & Seasonal Terrain Weather Realms + Stage Marquee */
 .parchment-world-map {
   border: 2px solid #967247 !important;
   background: radial-gradient(ellipse at 12% 100%, rgba(111, 148, 84, 0.2), transparent 40%),
     radial-gradient(ellipse at 88% 8%, rgba(217, 119, 6, 0.16), transparent 42%),
     linear-gradient(135deg, #f7ebd0, #ebd7ae 56%, #e1c794) !important;
   color: #2b190a;
+}
+
+.parchment-world-map.terrain-river {
+  border-color: #db2777 !important;
+  background: radial-gradient(ellipse at 12% 12%, rgba(244, 114, 182, 0.18), transparent 44%),
+    radial-gradient(ellipse at 86% 90%, rgba(34, 197, 94, 0.18), transparent 44%),
+    linear-gradient(135deg, #fbf4df, #eef4dd 54%, #e2edd6) !important;
+}
+
+.parchment-world-map.terrain-desert {
+  border-color: #d97706 !important;
+  background: radial-gradient(ellipse at 86% 12%, rgba(245, 158, 11, 0.28), transparent 46%),
+    radial-gradient(ellipse at 14% 90%, rgba(234, 88, 12, 0.16), transparent 44%),
+    linear-gradient(135deg, #fef3c7, #fde68a 52%, #f4c675) !important;
+  color: #3a1d06;
+}
+
+.parchment-world-map.terrain-frost {
+  border-color: #0284c7 !important;
+  background: radial-gradient(ellipse at 86% 12%, rgba(56, 189, 248, 0.24), transparent 46%),
+    radial-gradient(ellipse at 16% 88%, rgba(16, 185, 129, 0.14), transparent 42%),
+    linear-gradient(135deg, #f0f9ff, #e0f2fe 54%, #cbd5e1) !important;
+  color: #0f172a;
+}
+
+.parchment-world-map.terrain-dwarf {
+  border-color: #ea580c !important;
+  background: radial-gradient(ellipse at 16% 92%, rgba(234, 88, 12, 0.26), transparent 44%),
+    radial-gradient(ellipse at 88% 12%, rgba(148, 163, 184, 0.2), transparent 40%),
+    linear-gradient(135deg, #1f242d, #2d333f 56%, #3f2820) !important;
+  color: #f8fafc;
+}
+
+.parchment-world-map.terrain-city {
+  border-color: #6366f1 !important;
+  background: radial-gradient(ellipse at 88% 14%, rgba(129, 140, 248, 0.25), transparent 44%),
+    radial-gradient(ellipse at 16% 88%, rgba(56, 189, 248, 0.18), transparent 42%),
+    linear-gradient(135deg, #182032, #252f47 54%, #1e293b) !important;
+  color: #f8fafc;
 }
 
 .parchment-world-map.quest-map-eclipse-war,
@@ -5430,17 +5469,108 @@
 }
 
 .parchment-world-map.quest-map-eclipse-war > header h2,
-.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy b {
+.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy b,
+.parchment-world-map.terrain-dwarf > header h2,
+.parchment-world-map.terrain-dwarf .jungle-stop-copy b,
+.parchment-world-map.terrain-city > header h2,
+.parchment-world-map.terrain-city .jungle-stop-copy b,
+.parchment-world-map.terrain-eclipse > header h2,
+.parchment-world-map.terrain-eclipse .jungle-stop-copy b {
   color: #ffffff !important;
 }
 
 .parchment-world-map.quest-map-eclipse-war > header p,
-.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy em {
+.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy em,
+.parchment-world-map.terrain-dwarf > header p,
+.parchment-world-map.terrain-dwarf .jungle-stop-copy em,
+.parchment-world-map.terrain-city > header p,
+.parchment-world-map.terrain-city .jungle-stop-copy em,
+.parchment-world-map.terrain-eclipse > header p,
+.parchment-world-map.terrain-eclipse .jungle-stop-copy em {
   color: #e2e8f0 !important;
 }
 
-.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy small {
+.parchment-world-map.quest-map-eclipse-war .jungle-stop-copy small,
+.parchment-world-map.terrain-dwarf .jungle-stop-copy small,
+.parchment-world-map.terrain-city .jungle-stop-copy small,
+.parchment-world-map.terrain-eclipse .jungle-stop-copy small {
   color: #fde047 !important;
+}
+
+.parchment-world-map.terrain-dwarf .jungle-stop-detail,
+.parchment-world-map.terrain-city .jungle-stop-detail,
+.parchment-world-map.terrain-eclipse .jungle-stop-detail {
+  background: rgba(15, 23, 42, 0.68) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.map-weather-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.map-weather-pill,
+.atlas-weather-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1e293b;
+}
+
+.map-weather-pill.is-spring,
+.atlas-weather-badge.weather-spring {
+  background: linear-gradient(120deg, #fce7f3, #dcfce7);
+  border-color: rgba(219, 39, 119, 0.35);
+  color: #831843;
+}
+
+.map-weather-pill.is-summer,
+.atlas-weather-badge.weather-summer {
+  background: linear-gradient(120deg, #fef3c7, #fed7aa);
+  border-color: rgba(217, 119, 6, 0.45);
+  color: #7c2d12;
+}
+
+.map-weather-pill.is-winter,
+.atlas-weather-badge.weather-winter {
+  background: linear-gradient(120deg, #e0f2fe, #cffafe);
+  border-color: rgba(2, 132, 199, 0.45);
+  color: #0c4a6e;
+}
+
+.map-weather-pill.is-mountains,
+.atlas-weather-badge.weather-mountains {
+  background: linear-gradient(120deg, #ffedd5, #e2e8f0);
+  border-color: rgba(234, 88, 12, 0.45);
+  color: #431407;
+}
+
+.map-weather-pill.is-storm,
+.atlas-weather-badge.weather-storm {
+  background: linear-gradient(120deg, #e0e7ff, #bae6fd);
+  border-color: rgba(79, 70, 229, 0.45);
+  color: #1e1b4b;
+}
+
+.map-weather-pill.is-eclipse,
+.atlas-weather-badge.weather-eclipse {
+  background: linear-gradient(120deg, #ede9fe, #fef3c7);
+  border-color: rgba(124, 58, 237, 0.45);
+  color: #3b0764;
+}
+
+.parchment-atlas-card .atlas-weather-badge {
+  margin-top: 6px;
 }
 
 .quest-campaign-card.active.quest-eclipse-war {
@@ -5638,5 +5768,217 @@
     margin-bottom: 5px;
     padding: 4px 8px;
     font-size: 8.5px;
+  }
+  .map-weather-header-row {
+    gap: 5px;
+  }
+  .map-weather-pill {
+    font-size: 9px;
+    padding: 2px 7px;
+  }
+}
+
+/* Seasonal Live Duel Atmospheric Accents */
+.arena-battle.is-fullscreen-battle.weather-winter {
+  box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.35), 0 22px 48px rgba(14, 165, 233, 0.22);
+}
+.arena-battle.is-fullscreen-battle.weather-summer {
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 22px 48px rgba(217, 119, 6, 0.22);
+}
+.arena-battle.is-fullscreen-battle.weather-spring {
+  box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.32), 0 22px 48px rgba(34, 197, 94, 0.18);
+}
+.arena-battle.is-fullscreen-battle.weather-mountains {
+  box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 22px 48px rgba(124, 45, 18, 0.24);
+}
+.arena-battle.is-fullscreen-battle.weather-storm {
+  box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.35), 0 22px 48px rgba(49, 46, 129, 0.26);
+}
+.arena-battle.is-fullscreen-battle.weather-eclipse {
+  box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.38), 0 22px 48px rgba(126, 34, 206, 0.28);
+}
+
+@media (max-width: 720px) {
+  .map-weather-header-row {
+    gap: 6px;
+  }
+  .map-weather-pill,
+  .atlas-weather-badge {
+    font-size: 9.5px;
+    padding: 2px 8px;
+  }
+
+  /* Mobile Browser Portrait: Touch-Smooth Scrollable Modals & Non-Cluttered Duel HUD */
+  .arena-battle-fullscreen-overlay,
+  .arena-video-overlay,
+  .fantasy-atlas-overlay,
+  .dragon-victory-overlay,
+  .safar-opening-overlay {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important;
+  }
+
+  .arena-battle.is-fullscreen-battle,
+  .arena-video-card,
+  .fantasy-atlas-scroll,
+  .dragon-victory-card,
+  .safar-opening-card {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .arena-battle.is-fullscreen-battle .tekken-hud-bar {
+    position: static !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 8px;
+    padding: 7px 8px;
+  }
+  .arena-battle.is-fullscreen-battle .tekken-fighter-plate.hero-plate {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .arena-battle.is-fullscreen-battle .tekken-fighter-plate.boss-plate {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right !important;
+  }
+  .arena-battle.is-fullscreen-battle .tekken-center-clock {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-auto-flow: column;
+    width: 100%;
+    justify-content: space-between;
+    padding: 3px 9px;
+  }
+  .arena-battle.is-fullscreen-battle .tekken-hp-pip {
+    width: 18px;
+    height: 12px;
+  }
+  .arena-battle.is-fullscreen-battle .arena-companions .companion-summon-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .parchment-world-map {
+    padding: 13px 11px !important;
+  }
+  .jungle-route-scroll {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+  .jungle-stop {
+    scroll-snap-align: center;
+  }
+}
+
+/* Mobile Browser Landscape (Phones / Phablets / Compact Viewports) */
+@media screen and (max-height: 540px) and (max-width: 980px), screen and (orientation: landscape) and (max-height: 500px) {
+  .arena-battle-fullscreen-overlay,
+  .arena-video-overlay,
+  .fantasy-atlas-overlay,
+  .dragon-victory-overlay,
+  .safar-opening-overlay {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+  }
+
+  .arena-hero {
+    min-height: 128px !important;
+    padding: 14px 18px !important;
+  }
+  .arena-hero h1 {
+    font-size: clamp(20px, 3.2vw, 26px) !important;
+  }
+  .parchment-atlas-strip {
+    padding: 10px 12px;
+  }
+  .parchment-atlas-cards {
+    display: flex !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .parchment-atlas-cards .atlas-mini-card {
+    flex: 0 0 156px;
+  }
+  .parchment-world-map {
+    padding: 12px 14px !important;
+  }
+  .jungle-route-path {
+    min-height: 184px !important;
+    padding-top: 10px !important;
+  }
+  .jungle-route-scroll {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+  .arena-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .arena-mode-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .arena-mode-picker button {
+    min-height: 68px;
+    padding: 8px 10px;
+  }
+
+  /* Landscape Duel Battle: Non-Sticky Slim HUD & Touch-Scrollable Stage */
+  .arena-battle.is-fullscreen-battle {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 8px 12px 12px !important;
+  }
+  .arena-battle.is-fullscreen-battle .tekken-hud-bar {
+    position: static !important;
+    padding: 5px 8px;
+    gap: 8px;
+  }
+  .arena-battle.is-fullscreen-battle .tekken-hp-pip {
+    width: 19px;
+    height: 12px;
+  }
+  .arena-battle.is-fullscreen-battle .arena-duel-stage {
+    min-height: 88px !important;
+    padding: 6px 12px !important;
+  }
+  .arena-battle.is-fullscreen-battle .arena-stance-bar,
+  .arena-battle.is-fullscreen-battle .arena-powerups,
+  .arena-battle.is-fullscreen-battle .arena-question {
+    margin-top: 6px;
+  }
+  .arena-battle.is-fullscreen-battle .arena-companions .companion-summon-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  /* Landscape Fullscreen Cutscene Plates & Close Controls */
+  .vs-matchup-plates {
+    inset: auto 8px 6px !important;
+    gap: 6px;
+  }
+  .vs-fighter-banner {
+    padding: 4px 8px;
+  }
+  .vs-fighter-banner b {
+    font-size: 12px;
+  }
+  .vs-center-crest {
+    width: 34px;
+    height: 34px;
+  }
+  .vs-center-crest span {
+    font-size: 12px;
+  }
+  .dragon-victory-card,
+  .safar-opening-card {
+    max-height: calc(100dvh - 14px);
+    overflow-y: auto;
   }
 }

@@ -1866,3 +1866,77 @@ textarea {
     white-space: nowrap;
   }
 }
+
+/* Cross-Browser Mobile Touch, Keyboard, Soft-Viewport & Portrait/Landscape Guardrails */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  button,
+  a,
+  [role="button"],
+  [role="tab"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.is-taking-assessment,
+.is-taking-interview {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+@media screen and (max-width: 720px) {
+  .workspace-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .workspace-topbar > * {
+    min-width: 0;
+  }
+  .workspace-main > *,
+  .page-container > *,
+  .builder-layout > *,
+  .interview-shell > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dashboard-grid,
+  .readiness-grid,
+  .stats-grid,
+  .job-sites-grid,
+  .result-columns,
+  .gap-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media screen and (max-height: 540px) and (max-width: 980px), screen and (orientation: landscape) and (max-height: 500px) {
+  .workspace-topbar {
+    gap: 6px;
+  }
+  .assessment-focus-header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .is-taking-interview .room-bar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .is-taking-interview .answer-form {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg-card);
+    z-index: 6;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .resume-builder-grid,
+  .builder-layout {
+    grid-template-columns: 1fr !important;
+  }
+}

@@ -417,7 +417,121 @@ function drawSolarEclipse(ctx, w, h, t, healed = false) {
   ctx.restore();
 }
 
-function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf', questId = 'queen-rescue') {
+function drawWeatherEffect(ctx, w, h, t, weather = 'spring') {
+  ctx.save();
+  if (weather === 'winter') {
+    // Soft boreal frost sheen + falling multi-depth snowflakes + wind drift
+    const frostMist = ctx.createLinearGradient(0, 0, 0, h * 0.45);
+    frostMist.addColorStop(0, 'rgba(186, 230, 253, 0.22)');
+    frostMist.addColorStop(1, 'rgba(186, 230, 253, 0)');
+    ctx.fillStyle = frostMist;
+    ctx.fillRect(0, 0, w, h * 0.45);
+
+    for (let s = 0; s < 48; s += 1) {
+      const layer = (s % 3) + 1;
+      const sx = ((s * 61 + t * (16 + layer * 10) + Math.sin(t * 1.4 + s) * 18) % w + w) % w;
+      const sy = ((s * 37 + t * (28 + layer * 16)) % h + h) % h;
+      ctx.fillStyle = s % 4 === 0 ? 'rgba(224, 242, 254, 0.92)' : 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.3 + layer * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (weather === 'summer') {
+    // Blazing summer sun orb + heat shimmer waves + drifting golden sand/sun motes
+    const sx = w * 0.86;
+    const sy = h * 0.19;
+    const sunG = ctx.createRadialGradient(sx, sy, 4, sx, sy, Math.min(w, h) * 0.34);
+    sunG.addColorStop(0, 'rgba(255, 251, 200, 0.92)');
+    sunG.addColorStop(0.28, 'rgba(251, 191, 36, 0.42)');
+    sunG.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = sunG;
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.min(w, h) * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Heat-haze mirage lines
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.22)';
+    ctx.lineWidth = 1.6;
+    for (let wv = 0; wv < 4; wv += 1) {
+      const wy = h * (0.52 + wv * 0.11);
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 24) {
+        const y = wy + Math.sin(x * 0.03 + t * 3.4 + wv) * 4;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    for (let g = 0; g < 32; g += 1) {
+      const gx = ((g * 73 + t * 55) % w + w) % w;
+      const gy = ((g * 41 - t * 14 + Math.sin(t * 2 + g) * 8) % h + h) % h;
+      ctx.fillStyle = g % 2 === 0 ? 'rgba(253, 224, 71, 0.7)' : 'rgba(251, 146, 60, 0.55)';
+      ctx.beginPath();
+      ctx.arc(gx, gy, (g % 2) + 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (weather === 'spring') {
+    // Falling cherry-pink & emerald spring blossoms swaying in warm sunlight
+    for (let p = 0; p < 34; p += 1) {
+      const px = ((p * 67 + t * 24 + Math.sin(t * 1.9 + p) * 26) % w + w) % w;
+      const py = ((p * 43 + t * (22 + (p % 3) * 9)) % h + h) % h;
+      ctx.fillStyle = p % 3 === 0 ? 'rgba(251, 207, 232, 0.9)' : p % 3 === 1 ? 'rgba(244, 114, 182, 0.78)' : 'rgba(253, 224, 71, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 4.2, 2.2, t * 2.2 + p, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (weather === 'mountains') {
+    // High-altitude alpine fog wisps + wind streaks + distant soaring mountain eagles
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+    ctx.lineWidth = 1.6;
+    for (let g = 0; g < 9; g += 1) {
+      const gx = ((t * 95 + g * 110) % (w + 160)) - 120;
+      const gy = h * (0.14 + (g % 5) * 0.16);
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.quadraticCurveTo(gx + 42, gy - 6, gx + 88, gy);
+      ctx.stroke();
+    }
+    for (let e = 0; e < 18; e += 1) {
+      const ex = ((e * 79 + t * 42) % w + w) % w;
+      const ey = h - ((t * 28 + e * 35) % (h * 0.55));
+      ctx.fillStyle = e % 2 === 0 ? 'rgba(251, 146, 60, 0.65)' : 'rgba(254, 240, 138, 0.52)';
+      ctx.beginPath();
+      ctx.arc(ex, ey, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (weather === 'storm') {
+    // Diagonal monsoon rain + occasional sky lightning flicker
+    if (Math.sin(t * 2.9) > 0.94) {
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.16)';
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+    ctx.lineWidth = 1.2;
+    for (let r = 0; r < 42; r += 1) {
+      const rx = ((r * 47 - t * 140) % w + w) % w;
+      const ry = ((r * 29 + t * 280) % h + h) % h;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx - 7, ry + 14);
+      ctx.stroke();
+    }
+  } else if (weather === 'eclipse') {
+    // Purple shadow lightning sparks & golden corona motes
+    for (let a = 0; a < 28; a += 1) {
+      const ax = ((a * 71 + Math.sin(t * 2 + a) * 20) % w + w) % w;
+      const ay = h - ((t * 30 + a * 33) % h);
+      ctx.fillStyle = a % 2 === 0 ? 'rgba(192, 132, 252, 0.72)' : 'rgba(250, 204, 21, 0.72)';
+      ctx.beginPath();
+      ctx.arc(ax, ay, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf', questId = 'queen-rescue', weather = 'spring') {
   const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.forest;
   const isEclipse = questId === 'eclipse-war';
   const grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -946,9 +1060,12 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
       }
     }
   }
+
+  // Live Map Weather Overlay (Winter snow, Summer sun/heat, Spring blossoms, Mountain wind, Storm rain)
+  drawWeatherEffect(ctx, w, h, t, weather);
 }
 
-export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, koState = '', staggered = false }) {
+export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '', enraged = false, koState = '', staggered = false }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const sparksRef = useRef([]);
@@ -1084,8 +1201,9 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
         ctx.fill();
         ctx.restore();
 
-        // Ambient spores / rain / embers
-        const particleCount = enraged ? 36 : 22;
+        // Ambient weather + stage particles
+        drawWeatherEffect(ctx, w, h, t, weather);
+        const particleCount = enraged ? 30 : 14;
         for (let i = 0; i < particleCount; i += 1) {
           const driftX = biome === 'ocean' ? Math.sin(t * 2 + i) * 18 : Math.sin(t + i) * 9;
           const speedY = biome === 'falls' ? 58 : enraged ? -48 : -20;
@@ -1220,7 +1338,7 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
     };
-  }, [biome, enraged]);
+  }, [biome, enraged, weather]);
 
   return (
     <div ref={wrapRef} className="arena-duel-canvas-wrap" aria-hidden="true">
@@ -1229,7 +1347,7 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
   );
 }
 
-export function RealmMiniMap({ terrain = 'river' }) {
+export function RealmMiniMap({ terrain = 'river', weather = 'spring' }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -1361,12 +1479,32 @@ export function RealmMiniMap({ terrain = 'river' }) {
     ctx.moveTo(9, h - 15);
     ctx.lineTo(23, h - 15);
     ctx.stroke();
-  }, [terrain]);
+
+    // Seasonal accent glyphs on each map card
+    if (weather === 'winter') {
+      ctx.fillStyle = '#ffffff';
+      [[38, 22], [86, 18], [140, 26], [64, 72], [118, 78]].forEach(([sx, sy]) => {
+        ctx.beginPath(); ctx.arc(sx, sy, 2, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (weather === 'summer') {
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.92)';
+      ctx.beginPath(); ctx.arc(154, 18, 9, 0, Math.PI * 2); ctx.fill();
+    } else if (weather === 'spring') {
+      ctx.fillStyle = 'rgba(244, 114, 182, 0.85)';
+      [[42, 26], [88, 32], [134, 48], [62, 74]].forEach(([bx, by]) => {
+        ctx.beginPath(); ctx.ellipse(bx, by, 3, 1.6, 0.5, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (weather === 'mountains') {
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(38, 24); ctx.lineTo(66, 20); ctx.moveTo(116, 18); ctx.lineTo(148, 15); ctx.stroke();
+    }
+  }, [terrain, weather]);
 
   return <canvas ref={canvasRef} className="realm-mini-canvas" width={180} height={104} aria-hidden="true" />;
 }
 
-export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, questId = 'queen-rescue', realmTerrain = 'river' }) {
+export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, questId = 'queen-rescue', realmTerrain = 'river', weather = 'spring' }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const mapSizeRef = useRef({ w: 720, h: 280, dpr: 1 });
@@ -1556,6 +1694,9 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
           ctx.arc(pulseX, pulseY, 16, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        // Render active map Weather Layer (Winter snow, Summer sun/mirage, Spring cherry petals, Mountain wind, Monsoon rain)
+        drawWeatherEffect(ctx, w, h, t, weather);
       }
       if (!reducedMotion) rafId = window.requestAnimationFrame(render);
     };
@@ -1565,7 +1706,7 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
     };
-  }, [progress, activeStage, totalStops, questId, realmTerrain]);
+  }, [progress, activeStage, totalStops, questId, realmTerrain, weather]);
 
   return (
     <div ref={wrapRef} className="arena-map-canvas-wrap" aria-hidden="true">
@@ -1585,6 +1726,8 @@ export default function ArenaVideoCutscene({
   stageNum = 1,
   stageName = '',
   modeTitle = 'Arcade Ladder',
+  weather = 'spring',
+  mapStory = null,
   soundEnabled = true,
   onToggleSound,
   onComplete,
@@ -1697,7 +1840,7 @@ export default function ArenaVideoCutscene({
           const sx = shaking ? (Math.sin(now * 0.09) * 5) : 0;
           const sy = shaking ? (Math.cos(now * 0.11) * 4) : 0;
           ctx.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
-          drawBiomeScene(ctx, w, h, now * 0.001, biome, type, p, companionId, questId);
+          drawBiomeScene(ctx, w, h, now * 0.001, biome, type, p, companionId, questId, weather);
         }
       }
 
@@ -1711,7 +1854,7 @@ export default function ArenaVideoCutscene({
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [playing, duration, biome, type, companionId, questId, soundEnabled, onComplete]);
+  }, [playing, duration, biome, type, companionId, questId, weather, soundEnabled, onComplete]);
 
   const replay = () => {
     unlockArenaAudio();
@@ -1755,7 +1898,21 @@ export default function ArenaVideoCutscene({
   let eyebrow = '';
 
   if (type === 'intro') {
-    if (questId === 'eclipse-war') {
+    if (mapStory) {
+      if (progress < 0.42) {
+        eyebrow = `${mapStory.tag} · ACT 1 / 3 · ${mapStory.weatherLabel}`;
+        sceneTitle = progress < 0.16 ? mapStory.introAct1Title : mapStory.introAct1Rise;
+        caption = mapStory.introAct1Caption;
+      } else if (progress < 0.74) {
+        eyebrow = `${mapStory.tag} · ACT 2 / 3 · SPIRIT ALLIES RALLY`;
+        sceneTitle = mapStory.introAct2Title;
+        caption = mapStory.introAct2Caption;
+      } else {
+        eyebrow = `ACT 3 / 3 · STAGE ${stageNum}: ${(guardian?.place || mapStory.title).toUpperCase()}`;
+        sceneTitle = `Next Duel: ${heroName} VS ${guardian?.name || 'Stage Boss'}`;
+        caption = `${guardian?.title || mapStory.title} — solve your ${trackLabel} trials in ${modeTitle}.`;
+      }
+    } else if (questId === 'eclipse-war') {
       if (progress < 0.42) {
         eyebrow = 'ECLIPSE INVASION · ACT 1 / 3';
         sceneTitle = progress < 0.16 ? 'Emperor Vaitar’s Eclipse darkens all six Fantasy Worlds!' : 'Six Crown Seals shattered across Desert, Forge, Frost & River!';
@@ -1815,7 +1972,21 @@ export default function ArenaVideoCutscene({
       caption = `Shields & fury synchronized — returning to stage combat!`;
     }
   } else {
-    if (questId === 'eclipse-war') {
+    if (mapStory) {
+      if (progress < 0.32) {
+        eyebrow = `FINALE · ACT 1 / 3 · ${(guardian?.name || 'FINAL BOSS').toUpperCase()} FALLS`;
+        sceneTitle = mapStory.finaleAct1Title;
+        caption = mapStory.finaleAct1Caption;
+      } else if (progress < 0.66) {
+        eyebrow = `FINALE · ACT 2 / 3 · ${mapStory.finaleAct2Tag}`;
+        sceneTitle = mapStory.finaleAct2Title;
+        caption = mapStory.finaleAct2Caption;
+      } else {
+        eyebrow = `FINALE · ACT 3 / 3 · ${mapStory.finaleAct3Tag}`;
+        sceneTitle = mapStory.finaleAct3Title;
+        caption = mapStory.finaleAct3Caption;
+      }
+    } else if (questId === 'eclipse-war') {
       if (progress < 0.32) {
         eyebrow = 'FINALE · ACT 1 / 3 · ECLIPSE SHATTERED';
         sceneTitle = 'Emperor Vaitar falls & darkness clears from every Kingdom!';

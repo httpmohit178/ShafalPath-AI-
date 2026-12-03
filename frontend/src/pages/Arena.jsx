@@ -149,55 +149,269 @@ const JUNGLE_ROUTE = [
   { name: 'Agninaag', title: 'Surya Dweep · Island of Dawn', place: 'SUN ISLAND', biome: 'island', emoji: '🦚', reward: 'Dweep Rakshak', attack: 'Solar Flare', element: 'Dawn Flame', lore: 'Radiant crest-beast of Surya Dweep blazing with sunrise energy.' },
   { name: 'Mahashesh', title: 'Rajkumari Durg · Queen’s Citadel', place: 'FINAL BOSS', biome: 'citadel', emoji: '🐉', reward: 'Safal Veer', attack: 'Inferno Breath', element: 'Citadel Fire', lore: 'The seven-crowned sky dragon holding the queen atop Rajkumari Durg.' },
 ];
-const ECLIPSE_ROUTE = [
-  { name: 'Scorch-Wurm Vritra', title: 'Desert Crossing · Blazing Dunes', stageName: 'Desert Crossing Bridge', place: 'STAGE 1 · DESERT', biome: 'desert', emoji: '🦂', reward: 'Sun Seal Shard I', attack: 'Sandstorm Fang', element: 'Dune Fire', lore: 'Emperor Vaitar’s dune vanguard ambushed the royal caravan. Shatter Vritra’s carapace to recover Seal Shard I!' },
-  { name: 'Loha-Asura', title: 'Dwarvish Iron Roads · Molten Forges', stageName: 'Dwarvish Iron Forge', place: 'STAGE 2 · FORGE', biome: 'dwarf', emoji: '⚒️', reward: 'Runed Forge Key', attack: 'Anvil Quake', element: 'Molten Steel', lore: 'Deep beneath the mountain, runed iron juggernaut Loha-Asura locked the Royal Dwarvish Armory.' },
-  { name: 'Him-Yaksh', title: 'Rangers of the North · Frostwatch Peak', stageName: 'Frostwatch Glacier', place: 'STAGE 3 · FROST', biome: 'frost', emoji: '❄️', reward: 'North Star Beacon', attack: 'Blizzard Nova', element: 'Permafrost', lore: 'Blizzard Wraith Him-Yaksh froze the Northern Watchtower. Melt its glacial barrier with unbroken streaks!' },
-  { name: 'Nadi-Makara', title: 'Big River Delta · Flooded Bridge', stageName: 'Big River Crossing', place: 'STAGE 4 · RIVER', biome: 'ocean', emoji: '🐉', reward: 'Delta Vanguard Banner', attack: 'Tidal Maelstrom', element: 'River Surge', lore: 'Sabotaged river sluices roar! Break the river leviathan’s blockade so royal reinforcements can cross.' },
-  { name: 'Senapati Kaelen', title: 'Kimble Imperial City · Siege Gate', stageName: 'Kimble Siege Ramparts', place: 'STAGE 5 · KIMBLE', biome: 'city', emoji: '⚔️', reward: 'Betrayer’s Crown Seal', attack: 'Crimson Twin-Slash', element: 'Shadow Blade', lore: 'Twisted rivalry! Former royal captain Kaelen joined the Eclipse Empire — defeat him to storm the inner city.' },
-  { name: 'Agni-Garud', title: 'Ashen Caldera · Obsidian Skybridge', stageName: 'Obsidian Flame Spire', place: 'STAGE 6 · SPIRE', biome: 'citadel', emoji: '🦅', reward: 'Sovereign Sky Key', attack: 'Inferno Dive', element: 'Ashen Flame', lore: 'Guard wyvern Agni-Garud patrols the burning skybridge leading directly to Vaitar’s throne room.' },
-  { name: 'Emperor Vaitar', title: 'Finale · Obsidian Eclipse Sanctum', stageName: 'Eclipse Throne Sanctum', place: 'FINAL BOSS · STAGE 7', biome: 'eclipse', emoji: '🌑', reward: 'Eclipse Conqueror Crown', attack: 'Total Eclipse Calamity', element: 'Eclipse Void', lore: 'All-out Duel for the Shattered Crown! Defeat Emperor Vaitar, reunite the six Crown Seals, and restore the Kingdom!' },
+const DESERT_ROUTE = [
+  { name: 'Rakta-Shrigal', title: 'Caravan Road · Gold-Dust Dunes', stageName: 'Saffron Dune Ridge', place: 'STAGE 1 · DUNES', biome: 'desert', emoji: '🦂', reward: 'Oasis Waterskin', attack: 'Mirage Ambush', element: 'Solar Sand', lore: 'Summer heatwaves blind travelers while sand-raider Rakta-Shrigal intercepts royal spice caravans.' },
+  { name: 'Chhaya-Sarp', title: 'Red-Rock Vaults · Ancient Caves', stageName: 'Red-Sandstone Vault', place: 'STAGE 2 · VAULTS', biome: 'cave', emoji: '🦇', reward: 'Amber Torch', attack: 'Dune Echo', element: 'Hot Stone', lore: 'Subterranean sandstone vaults shelter stolen water reserves beneath scorching noon skies.' },
+  { name: 'Surya-Kapi', title: 'Dried Oasis Basin · Sun Gate', stageName: 'Broken Aqueduct Pass', place: 'STAGE 3 · OASIS', biome: 'island', emoji: '🐘', reward: 'Sun-Dial Relic', attack: 'Solar Crush', element: 'Summer Blaze', lore: 'Only sharp focus unlocks the sealed Oasis Aqueducts and restores cool spring water.' },
+  { name: 'Nadi-Makara', title: 'Salt Sea Crossing · Mirage Strait', stageName: 'Mirage Salt Bridge', place: 'STAGE 4 · STRAIT', biome: 'ocean', emoji: '🐊', reward: 'Brine Compass', attack: 'Heatwave Snap', element: 'Boiling Tide', lore: 'Salt crystals shimmer across the dry sea where armored Makara guards the southern ford.' },
+  { name: 'Tamra-Kachhap', title: 'Sunken Copper Well · Sub-Oasis', stageName: 'Copper Aquifer Cave', place: 'STAGE 5 · AQUIFER', biome: 'cave-water', emoji: '🐢', reward: 'Cool Well Key', attack: 'Shell Slam', element: 'Buried Water', lore: 'Ancient shelled guardian seals the cool underground aquifer needed to survive the march.' },
+  { name: 'Jwala-Mayur', title: 'Solar Spire · Burning Horizon', stageName: 'High Sun Spire', place: 'STAGE 6 · SPIRE', biome: 'island', emoji: '🦚', reward: 'Oasis Crest', attack: 'Noon Flare', element: 'Blazing Noon', lore: 'Radiant fire-peacock Jwala-Mayur radiates summer sunbeams atop the sandstone monolith.' },
+  { name: 'Vritra-Samrat', title: 'Grand Pyramid of Dawn · Summer Throne', stageName: 'Golden Pyramid Sanctum', place: 'FINAL BOSS · STAGE 7', biome: 'desert', emoji: '🐉', reward: 'Sultan of the Oasis', attack: 'Sandstorm Inferno', element: 'Summer Sun', lore: 'Dune Emperor Vritra hoards the Golden Oasis Crown — defeat him to rain cool blessings across the desert!' },
+];
+
+const FROST_ROUTE = [
+  { name: 'Hima-Vyaghra', title: 'Frostpine Gate · Snowdrift Trail', stageName: 'Snowpine Watch', place: 'STAGE 1 · PINES', biome: 'frost', emoji: '🐺', reward: 'Fur Cloak Clasp', attack: 'Glacier Pounce', element: 'Winter Gale', lore: 'Howling blizzards sweep the northern treeline as frost predator Hima-Vyaghra stalks the gate.' },
+  { name: 'Nisha-Pishach', title: 'Icicle Cavern · Frozen Gorge', stageName: 'Crystal Ice Cavern', place: 'STAGE 2 · GORGE', biome: 'cave', emoji: '🦇', reward: 'Boreal Flint', attack: 'Frost Echo', element: 'Ice Shadow', lore: 'Stalactites of blue ice chime in the dark as winter bats guard the northern timber pass.' },
+  { name: 'Shwet-Gaj', title: 'Frozen Waterfall · Glacier Wall', stageName: 'Frozen Cascade Bridge', place: 'STAGE 3 · GLACIER', biome: 'falls', emoji: '🐘', reward: 'Beacon Ember', attack: 'Avalanche Stomp', element: 'Solid Ice', lore: 'A towering frozen waterfall blocks the path — shatter Shwet-Gaj’s icy armor to cross.' },
+  { name: 'Neel-Makara', title: 'Drift-Ice Fjord · Northern Sea', stageName: 'Iceberg Crossing', place: 'STAGE 4 · FJORD', biome: 'ocean', emoji: '🐊', reward: 'Frost Helm', attack: 'Arctic Surge', element: 'Subzero Tide', lore: 'Floating glaciers drift past northern longboats guarded by the cold-blooded fjord leviathan.' },
+  { name: 'Hima-Kurma', title: 'Subglacial Vault · Boreal Cave', stageName: 'Subzero Sanctuary', place: 'STAGE 5 · VAULT', biome: 'cave-water', emoji: '🐢', reward: 'Aurora Lens', attack: 'Permafrost Barrier', element: 'Glacial Core', lore: 'Deep beneath the snowfields rests the ancient Beacon Flame encased in ice.' },
+  { name: 'Sheetal-Garud', title: 'Whiteout Summit · Northern Light', stageName: 'Aurora Ridge Peak', place: 'STAGE 6 · SUMMIT', biome: 'frost', emoji: '🦅', reward: 'Watchman Seal', attack: 'Snowstorm Dive', element: 'North Wind', lore: 'Green northern lights illuminate the summit where Sheetal-Garud guards the Watchtower.' },
+  { name: 'Him-Yaksh', title: 'Ice Throne Citadel · Eternal Winter', stageName: 'Frostwatch Citadel', place: 'FINAL BOSS · STAGE 7', biome: 'frost', emoji: '❄️', reward: 'Warden of Dawn', attack: 'Absolute Zero', element: 'Winter Crown', lore: 'Frost Sovereign Him-Yaksh cast eternal winter over the North! Break his spell to bring back spring sunlight!' },
+];
+
+const DWARF_ROUTE = [
+  { name: 'Shila-Simha', title: 'Mountain Switchback · Stone Gate', stageName: 'High Cliff Switchback', place: 'STAGE 1 · PASS', biome: 'forest', emoji: '🦁', reward: 'Climb Pick', attack: 'Crag Leap', element: 'Highland Wind', lore: 'Misty cliff trails rise above the clouds where stone-maned guardian Shila-Simha tests footing.' },
+  { name: 'Gufa-Raksh', title: 'Copper Mine Tunnel · Old Pillars', stageName: 'Ancient Mine Hall', place: 'STAGE 2 · MINES', biome: 'cave', emoji: '🦇', reward: 'Dwarf Lantern', attack: 'Tunnel Shriek', element: 'Deep Stone', lore: 'Abandoned dwarvish mine shafts echo beneath granite peaks blocked by subterranean sentinels.' },
+  { name: 'Giri-Gaj', title: 'Cloudline Waterfall · Alpine Pass', stageName: 'Cloudpeak Falls', place: 'STAGE 3 · PEAK', biome: 'falls', emoji: '🐘', reward: 'Mithril Buckle', attack: 'Boulder Crash', element: 'Alpine Torrent', lore: 'Above the snowline, roaring mountain cascades pour from glacier peaks into forge cisterns.' },
+  { name: 'Parvat-Setu', title: 'Chasm Bridge · Suspended Road', stageName: 'Sky-Chasm Bridge', place: 'STAGE 4 · CHASM', biome: 'dwarf', emoji: '⚒️', reward: 'Bridge Key', attack: 'Iron Chain', element: 'Mountain Gale', lore: 'Twin suspension bridges span bottomless gorges guarded by heavy iron automatons.' },
+  { name: 'Ratna-Sarp', title: 'Crystal Vein Cavern · Hidden Forge', stageName: 'Gemstone Forge', place: 'STAGE 5 · CRYSTALS', biome: 'cave-water', emoji: '🐢', reward: 'Ruby Furnace', attack: 'Quartz Armor', element: 'Living Earth', lore: 'Underground spring waters cool molten steel beside ancient gem-encrusted guardian beasts.' },
+  { name: 'Pavan-Garud', title: 'Eagle Nest Crag · Highest Ridge', stageName: 'Sky-Summit Ridge', place: 'STAGE 6 · RIDGE', biome: 'island', emoji: '🦅', reward: 'Crown Hammer', attack: 'Gale Strike', element: 'Summit Gale', lore: 'Strong mountain winds roar across the exposed granite ridge before the Great Forge Gate.' },
+  { name: 'Loha-Asura', title: 'Grand Mountain Forge · Crown Anvil', stageName: 'Heart of the Mountain', place: 'FINAL BOSS · STAGE 7', biome: 'dwarf', emoji: '⚒️', reward: 'Highland Sovereign', attack: 'Earthshaker Smash', element: 'Molten Mountain', lore: 'Forgelord Loha-Asura sealed the Sacred Mountain Anvil — defeat him to light all alpine beacons!' },
+];
+
+const CITY_ROUTE = [
+  { name: 'Prahar-Simha', title: 'West Harbor Gate · Rainy Walls', stageName: 'West Gate Bastion', place: 'STAGE 1 · WEST GATE', biome: 'city', emoji: '⚔️', reward: 'Gatehouse Key', attack: 'Shield Charge', element: 'Rain & Steel', lore: 'Heavy monsoon rain pours over Kimble’s stone gates while traitor guards lock the outer walls.' },
+  { name: 'Nala-Pishach', title: 'Storm Sewer Vaults · Under-City', stageName: 'Old Aqueduct Vaults', place: 'STAGE 2 · AQUEDUCT', biome: 'cave', emoji: '🦇', reward: 'Sewer Map', attack: 'Thunder Screech', element: 'Dark Stone', lore: 'Flooded underground cisterns offer a secret path beneath Kimble City’s fortified ramparts.' },
+  { name: 'Megh-Kapi', title: 'Clocktower Cascade · Canal District', stageName: 'Grand Canal Plaza', place: 'STAGE 3 · PLAZA', biome: 'falls', emoji: '🐘', reward: 'Bell Signal', attack: 'Canal Surge', element: 'Stormwater', lore: 'Overgrown canal sluices flood the merchant quarter until the massive canal guardian falls.' },
+  { name: 'Setu-Makara', title: 'Royal Dockyard · Sea Wall', stageName: 'Kimble Harbor Docks', place: 'STAGE 4 · DOCKS', biome: 'ocean', emoji: '🐊', reward: 'Admiralty Seal', attack: 'Pier Breaker', element: 'Harbor Wave', lore: 'Smuggler ships wait near the rain-lashed sea wall where armored Makara guards the chains.' },
+  { name: 'Kosh-Sarp', title: 'Treasury Cistern · Vault Ward', stageName: 'Imperial Treasury', place: 'STAGE 5 · TREASURY', biome: 'cave-water', emoji: '🐢', reward: 'Vault Signet', attack: 'Iron Shell', element: 'Sealed Ward', lore: 'Break the guarded treasury ward to equip the trapped palace defenders inside Kimble Keep.' },
+  { name: 'Vajra-Garud', title: 'Lightning Belfry · High Ramparts', stageName: 'Bell Tower Battlement', place: 'STAGE 6 · BELFRY', biome: 'citadel', emoji: '🦅', reward: 'Palace Banner', attack: 'Storm Talon', element: 'Thunderstorm', lore: 'Lightning flashes over Kimble’s spires as sky patrols circle the inner courtyard.' },
+  { name: 'Senapati Kaelen', title: 'Kimble Throne Hall · Coup Duel', stageName: 'Imperial Throne Room', place: 'FINAL BOSS · STAGE 7', biome: 'city', emoji: '⚔️', reward: 'Liberator of Kimble', attack: 'Usurper Twin-Blade', element: 'Storm Sovereign', lore: 'Former royal commander Kaelen betrayed Kimble City — defeat him under stormlight to reclaim the Crown!' },
 ];
 
 const FANTASY_ATLAS_MAPS = [
-  { id: 'river', title: 'Big River Kingdom', subtitle: 'Mid-Sized Aquatic & Forest', terrain: 'river', questId: 'queen-rescue', stageBonus: 'Balanced Forest & River Trails' },
-  { id: 'eclipse', title: 'Eclipse Wastelands', subtitle: 'Shattered Realms & Citadels', terrain: 'eclipse', questId: 'eclipse-war', stageBonus: 'Shadow Siege & High-Stakes Duels' },
-  { id: 'desert', title: 'Desert Crossing', subtitle: 'Mid-Sized Dune Terrain', terrain: 'desert', questId: 'eclipse-war', stageBonus: 'Scorching Heat · Tactical Stage' },
-  { id: 'frost', title: 'Rangers of the North', subtitle: 'Mid/Large Arctic Terrain', terrain: 'frost', questId: 'eclipse-war', stageBonus: 'Glacial Peaks · Armor-Test Stage' },
-  { id: 'city', title: 'Kimble Imperial City', subtitle: 'Mid/Large Urban Bastion', terrain: 'city', questId: 'eclipse-war', stageBonus: 'Siege Ramparts · Fast Clashes' },
-  { id: 'dwarf', title: 'Dwarvish Iron Roads', subtitle: 'Mountain & Underground Forges', terrain: 'dwarf', questId: 'queen-rescue', stageBonus: 'Cavern Echoes · Deep Forges' },
+  {
+    id: 'river',
+    title: 'Big River Kingdom',
+    subtitle: 'Spring · Aquatic & Forest',
+    terrain: 'river',
+    weather: 'spring',
+    weatherBadge: '🌸 Spring Blossoms',
+    questId: 'queen-rescue',
+    stageBonus: 'Cherry Petals · Royal Rescue',
+    route: JUNGLE_ROUTE,
+    storyTitle: 'Royal Spring Crusade · Save & Marry the Queen',
+    storyHook: 'Spring cherry blossoms fall across Big River Kingdom as Mahashesh abducts the Queen beyond Vindhya Aranya!',
+    victoryHeadline: 'Queen rescued & Shahi Vivah Royal Wedding celebrated!',
+    victorySummary: 'Spring blossoms rain across Big River Kingdom as Mahashesh falls and the King marries the Queen!',
+    completeHeadline: 'Shahi Vivah · Spring Kingdom & Royal Wedding Restored!',
+    completeReward: 'Royal Marriage · Spring Sovereign',
+    mapStory: {
+      tag: 'SPRING CRUSADE',
+      weatherLabel: 'SPRING BLOSSOM BREEZE',
+      introAct1Title: 'Under blooming spring skies, Mahashesh seizes the Queen!',
+      introAct1Rise: 'Crimson sky-fire chains lift the Queen above Big River Valley!',
+      introAct1Caption: 'March across forests, waterfalls, and dawn islands to rescue the Queen.',
+      introAct2Title: 'Six Elemental Spirit Allies rally under falling petals!',
+      introAct2Caption: 'Defeat bosses along Big River Road to unlock every Spirit Creature.',
+      finaleAct1Title: 'Mahashesh crashes down — the Queen breaks free!',
+      finaleAct1Caption: 'Spring sunlight beams across Rajkumari Durg as crimson chains shatter.',
+      finaleAct2Tag: 'SHAHI VARMALA CEREMONY',
+      finaleAct2Title: 'Under golden blossom arches, King & Queen exchange garlands!',
+      finaleAct2Caption: 'Flower petals and sacred embers glow above Big River Valley.',
+      finaleAct3Tag: 'KING MARRIES QUEEN · SPRING UTSAV',
+      finaleAct3Title: 'The King marries the Queen amidst royal fireworks!',
+      finaleAct3Caption: 'Spring blossoms & all 6 Spirit Allies celebrate across the Kingdom!',
+    },
+  },
+  {
+    id: 'desert',
+    title: 'Desert Crossing',
+    subtitle: 'Summer · Scorching Dunes',
+    terrain: 'desert',
+    weather: 'summer',
+    weatherBadge: '☀️ Summer Heatwave',
+    questId: 'desert-sun',
+    stageBonus: 'Blazing Noon · Oasis Caravan',
+    route: DESERT_ROUTE,
+    storyTitle: 'Caravan of the Scorching Sun · Oasis Crown',
+    storyHook: 'Under relentless summer heatwaves, Dune Emperor Vritra sealed the Oasis Wells & hijacked the Royal Caravan!',
+    victoryHeadline: 'Oasis Crown reclaimed & Cool Rains bless the Desert!',
+    victorySummary: 'Dune Emperor Vritra falls and crystal Oasis springs burst open across the golden dunes!',
+    completeHeadline: 'Desert Freed · Sultan of the Golden Oasis!',
+    completeReward: 'Oasis Crown Restored · Sun Sovereign',
+    mapStory: {
+      tag: 'SUMMER DESERT MARCH',
+      weatherLabel: 'SCORCHING SUMMER HEAT',
+      introAct1Title: 'Noon mirage fires erupt across Desert Crossing!',
+      introAct1Rise: 'Dune Emperor Vritra locks away the Oasis Crown & wells!',
+      introAct1Caption: 'Brave the blistering dunes, copper aquifers, and sun spires to break the drought.',
+      introAct2Title: 'Desert Spirit Allies shield your caravan from the heat!',
+      introAct2Caption: 'Master every scenario & round to melt Vritra’s sandstone armor.',
+      finaleAct1Title: 'Vritra’s sandstone citadel crumbles into golden dust!',
+      finaleAct1Caption: 'Ancient oasis sluices roar back to life across every dune.',
+      finaleAct2Tag: 'OASIS WATERS FLOW',
+      finaleAct2Title: 'Cool emerald springs quench Desert Crossing!',
+      finaleAct2Caption: 'Golden banners fly over the restored pyramid sanctuaries.',
+      finaleAct3Tag: 'SULTAN OF THE OASIS',
+      finaleAct3Title: 'Peace and prosperity return to the Summer Dunes!',
+      finaleAct3Caption: 'The King raises the Oasis Crown as celebrations echo across the desert.',
+    },
+  },
+  {
+    id: 'frost',
+    title: 'Rangers of the North',
+    subtitle: 'Winter · Endless Snowfall',
+    terrain: 'frost',
+    weather: 'winter',
+    weatherBadge: '❄️ Winter Snowfall',
+    questId: 'winter-north',
+    stageBonus: 'Subzero Frost · Beacon Quest',
+    route: FROST_ROUTE,
+    storyTitle: 'Siege of Eternal Winter · Northern Beacons',
+    storyHook: 'Blinding winter snowstorms engulf the North! Frost Sovereign Him-Yaksh froze all 7 Watchtower Beacons!',
+    victoryHeadline: 'Winter curse broken & Aurora Dawn warms the North!',
+    victorySummary: 'Him-Yaksh falls and blazing Northern Beacons melt eternal ice back into morning warmth!',
+    completeHeadline: 'Beacons Lit · Warden of the Northern Dawn!',
+    completeReward: 'Eternal Winter Broken · Dawn Warden',
+    mapStory: {
+      tag: 'WINTER SIEGE',
+      weatherLabel: 'BLINDING WINTER SNOWFALL',
+      introAct1Title: 'Subzero gales sweep Rangers of the North!',
+      introAct1Rise: 'Him-Yaksh extinguishes the Great Beacon and freezes the fjords!',
+      introAct1Caption: 'Battle snow beasts across icicle caverns and aurora peaks to rekindle dawn.',
+      introAct2Title: 'Spirit Companions ignite warm elemental flames against the snow!',
+      introAct2Caption: 'Keep combos hot to shatter icy shields before blizzards freeze your hearts.',
+      finaleAct1Title: 'Him-Yaksh’s ice throne shatters under northern lights!',
+      finaleAct1Caption: 'Golden dawn rays pierce the blizzard clouds across Frostwatch.',
+      finaleAct2Tag: 'ALL SEVEN BEACONS LIT',
+      finaleAct2Title: 'Bonfires blaze from Pinewall Gate to Crystal Fjord!',
+      finaleAct2Caption: 'Snow turns to sparkling mist as trapped Northern Rangers celebrate.',
+      finaleAct3Tag: 'WARDEN OF DAWN',
+      finaleAct3Title: 'Spring sunlight greets the liberated Northern Realms!',
+      finaleAct3Caption: 'The King stands victorious beneath the Aurora with all 6 Spirit Allies!',
+    },
+  },
+  {
+    id: 'dwarf',
+    title: 'Dwarvish Iron Roads',
+    subtitle: 'Mountains · Alpine Peaks',
+    terrain: 'dwarf',
+    weather: 'mountains',
+    weatherBadge: '⛰️ High Mountains',
+    questId: 'mountain-forges',
+    stageBonus: 'Alpine Winds · Forge Citadel',
+    route: DWARF_ROUTE,
+    storyTitle: 'Reclaim the High Mountain Forges',
+    storyHook: 'Fierce mountain winds howl above alpine cliffs as Forgelord Loha-Asura seals the Dwarvish Sky-Anvils!',
+    victoryHeadline: 'Mountain Forges relit & Highland Pass opened!',
+    victorySummary: 'Loha-Asura crashes into the anvil pit and the Great Dwarvish Mountain Beacons blaze once more!',
+    completeHeadline: 'Forges Reignited · Sovereign of the Peaks!',
+    completeReward: 'Sacred Mountain Hammer · Peak Hero',
+    mapStory: {
+      tag: 'HIGH MOUNTAIN ASCENT',
+      weatherLabel: 'ALPINE GALES & FORGE EMBERS',
+      introAct1Title: 'Thunder echoes off granite peaks on the Dwarvish Iron Roads!',
+      introAct1Rise: 'Forgelord Loha-Asura locks the mountain gates & Mithril Mines!',
+      introAct1Caption: 'Ascend cliff switchbacks, chasm bridges, and gemstone mines to reclaim the forge.',
+      introAct2Title: 'Elemental Spirits soar alongside you above the clouds!',
+      introAct2Caption: 'Crack mountain armor with precise answers and fearless summons.',
+      finaleAct1Title: 'Loha-Asura’s iron armor cracks at the summit anvil!',
+      finaleAct1Caption: 'Molten gold and emerald embers cascade down the high cliffside.',
+      finaleAct2Tag: 'GREAT FORGES RELIT',
+      finaleAct2Title: 'Mountain chimneys roar with victorious golden steam!',
+      finaleAct2Caption: 'The Dwarvish Guild pledges the Crown Hammer to the King.',
+      finaleAct3Tag: 'SOVEREIGN OF THE PEAKS',
+      finaleAct3Title: 'All alpine roads shine clear from valley to summit!',
+      finaleAct3Caption: 'Mountain eagles & Spirit Companions circle the celebrating peak citadel!',
+    },
+  },
+  {
+    id: 'city',
+    title: 'Kimble Imperial City',
+    subtitle: 'Monsoon · Urban Bastion',
+    terrain: 'city',
+    weather: 'storm',
+    weatherBadge: '⛈️ Monsoon Siege',
+    questId: 'city-siege',
+    stageBonus: 'Lightning & Rain · Urban Coup',
+    route: CITY_ROUTE,
+    storyTitle: 'Liberation of Kimble City · Rain & Rebellion',
+    storyHook: 'Under pounding monsoon rain, rebel general Kaelen seized Kimble Imperial City — fight ward by ward to retake the Throne!',
+    victoryHeadline: 'Kimble City liberated & Traitor General defeated!',
+    victorySummary: 'Storm clouds part above Kimble’s spires as General Kaelen surrenders the Imperial Crown!',
+    completeHeadline: 'City Reclaimed · Champion of Kimble!',
+    completeReward: 'Kimble Restored · Imperial Sovereign',
+    mapStory: {
+      tag: 'MONSOON CITY LIBERATION',
+      weatherLabel: 'TORRENTIAL MONSOON STORM',
+      introAct1Title: 'Lightning cracks over Kimble City’s flooded battlements!',
+      introAct1Rise: 'Traitor General Kaelen bars the 7 Wards and captures the Treasury!',
+      introAct1Caption: 'Storm the harbor docks, aqueduct vaults, and bell tower under monsoon skies.',
+      introAct2Title: 'Spirit Companions descend into Kimble Plaza beside you!',
+      introAct2Caption: 'Win fast arcade clashes to rally every citizen ward.',
+      finaleAct1Title: 'General Kaelen’s crimson blades shatter in the Throne Room!',
+      finaleAct1Caption: 'The monsoon storm breaks as warm sunlight pierces Kimble Belfry.',
+      finaleAct2Tag: 'SEVEN WARDS LIBERATED',
+      finaleAct2Title: 'Royal banners unfurl from Harbor Docks to Imperial Keep!',
+      finaleAct2Caption: 'Citizens cheer along lantern-lit plazas across the freed capital.',
+      finaleAct3Tag: 'IMPERIAL SOVEREIGN',
+      finaleAct3Title: 'Peace & lawful rule return to Kimble City!',
+      finaleAct3Caption: 'Fireworks bloom above the palace domes as victory bells ring!',
+    },
+  },
+  {
+    id: 'eclipse',
+    title: 'Eclipse Wastelands',
+    subtitle: 'Eclipse · Shattered Realms',
+    terrain: 'eclipse',
+    weather: 'eclipse',
+    weatherBadge: '🌑 Solar Eclipse',
+    questId: 'eclipse-war',
+    stageBonus: 'Void Corona · Grand Coronation',
+    route: ECLIPSE_ROUTE,
+    storyTitle: 'Eclipse Invasion · Shattered Realms',
+    storyHook: 'Emperor Vaitar triggered a Total Solar Eclipse across the realm — unite all 6 Crown Seals and overthrow the Overlord!',
+    victoryHeadline: 'Emperor Vaitar crushed & Sunlight Restored!',
+    victorySummary: 'The Total Eclipse breaks, sunlight floods every citadel, and all Fantasy Realms hail the Sovereign!',
+    completeHeadline: 'Eclipse Shattered · Grand Coronation Finale!',
+    completeReward: 'Eclipse Overthrown · Grand Sovereign',
+    mapStory: {
+      tag: 'ECLIPSE INVASION',
+      weatherLabel: 'TOTAL SOLAR ECLIPSE',
+      introAct1Title: 'Emperor Vaitar’s Eclipse darkens all six Fantasy Worlds!',
+      introAct1Rise: 'Six Crown Seals shatter as void lightning strikes the citadels!',
+      introAct1Caption: 'Cross desert, forge, frost, and Kimble City to defeat Vaitar’s warlords.',
+      introAct2Title: 'Six Elemental Spirit Allies unite beneath the Royal Banner!',
+      introAct2Caption: 'Awaken every guardian spirit to break Vaitar’s Eclipse Sanctum.',
+      finaleAct1Title: 'Emperor Vaitar falls & sunlight bursts across the sky!',
+      finaleAct1Caption: 'All six Crown Seals snap back into radiant alignment.',
+      finaleAct2Tag: 'REALMS REUNITED',
+      finaleAct2Title: 'Desert, Forges, Frostwatch & Big River shine again!',
+      finaleAct2Caption: 'Every kingdom captain salutes atop the restored spires.',
+      finaleAct3Tag: 'GRAND CORONATION',
+      finaleAct3Title: 'Long Live the Sovereign of All Fantasy Realms!',
+      finaleAct3Caption: 'Golden fireworks light the clear sky with all 6 Spirit Allies saluting you!',
+    },
+  },
 ];
 
 const QUEST_CAMPAIGNS = {
   'queen-rescue': {
     id: 'queen-rescue',
     tag: 'QUEST I',
-    title: 'Big River Rescue · Royal Wedding',
-    subtitle: 'Cross forests, waterfalls & citadel to save and marry the Queen',
+    title: 'Big River Kingdom · Spring Rescue',
+    subtitle: '🌸 Spring Petals · Rescue & marry the Queen across 7 lush stages',
     iconKind: 'queen-quest',
     defaultTerrain: 'river',
-    wildlife: ['🦚', '🐘', '🐒', '🦜', '🐢', '🐬'],
-    route: JUNGLE_ROUTE,
-    completeHeadline: 'Shahi Vivah · The King marries the Queen!',
-    victoryHeadline: 'Queen rescued & Royal Wedding celebrated!',
-    victoryBanner: 'MAHASHESH DEFEATED · ROYAL WEDDING FINALE',
-    completeReward: 'Royal Marriage & Victory · Safal Veer',
-    progressKeyPrefix: 'safalpath-safar-yatra-progress-v2',
   },
   'eclipse-war': {
     id: 'eclipse-war',
     tag: 'QUEST II',
-    title: 'Eclipse Invasion · Shattered Realms',
-    subtitle: 'Fight across Desert, Forges, Frost & Kimble City to crush Emperor Vaitar',
+    title: 'Eclipse Invasion · All Realms',
+    subtitle: '🌑 Solar Eclipse · Fight across 6 realms & crush Emperor Vaitar',
     iconKind: 'eclipse-quest',
     defaultTerrain: 'eclipse',
-    wildlife: ['🦅', '⚔️', '❄️', '🌋', '🦁', '👑'],
-    route: ECLIPSE_ROUTE,
-    completeHeadline: 'Eclipse Shattered · Grand Coronation & All Realms Freed!',
-    victoryHeadline: 'Emperor Vaitar crushed — The Crown & Realms Are Restored!',
-    victoryBanner: 'ECLIPSE CONQUERED · GRAND CORONATION FINALE',
-    completeReward: 'Eclipse Empire Defeated · Sovereign Crown',
-    progressKeyPrefix: 'safalpath-quest-eclipse-war-v1',
   },
 };
 const SAFAL_YATRA_PROGRESS_KEY = 'safalpath-safar-yatra-progress-v2';
@@ -373,10 +587,12 @@ export default function Arena() {
   const [mistakes, setMistakes] = useState([]);
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('safalpath-arena-sound') !== 'off');
   const [activeQuest, setActiveQuest] = useState('queen-rescue');
+  const activeMapMeta = FANTASY_ATLAS_MAPS.find((m) => m.terrain === realmTerrain) || FANTASY_ATLAS_MAPS[0];
   const questMeta = QUEST_CAMPAIGNS[activeQuest] || QUEST_CAMPAIGNS['queen-rescue'];
-  const activeRoute = questMeta.route;
+  const activeRoute = activeMapMeta.route;
+  const activeWeather = activeMapMeta.weather || 'spring';
   const heroDisplayName = `KING ${user?.name?.split(' ')[0]?.toUpperCase() || 'HERO'}`;
-  const questProgressKey = activeQuest === 'queen-rescue' ? SAFAL_YATRA_PROGRESS_KEY : `${questMeta.progressKeyPrefix}-${currentUserId}`;
+  const questProgressKey = realmTerrain === 'river' ? SAFAL_YATRA_PROGRESS_KEY : `safalpath-atlas-${realmTerrain}-${currentUserId}`;
   const [jungleProgress, setJungleProgress] = useState(() => Math.max(0, Math.min(activeRoute.length, Number(localStorage.getItem(questProgressKey)) || 0)));
   const jungleStage = Math.min(jungleProgress, activeRoute.length - 1);
   const [selectedMapStop, setSelectedMapStop] = useState(jungleStage);
@@ -566,11 +782,11 @@ export default function Arena() {
       clearedRouteStage = routeStage;
       const nextProgress = Math.min(activeRoute.length, routeStage + 1);
       setJungleProgress(nextProgress); localStorage.setItem(questProgressKey, String(nextProgress));
-      const defeatKey = activeQuest === 'eclipse-war' ? `eclipse-${routeStage}` : routeStage;
+      const defeatKey = realmTerrain === 'river' ? routeStage : `${realmTerrain}-${routeStage}`;
       const updatedDefeats = { ...guardianDefeats, [defeatKey]: (guardianDefeats[defeatKey] || 0) + 1 };
       setGuardianDefeats(updatedDefeats);
       localStorage.setItem(SAFAL_DEFEATS_KEY, JSON.stringify(updatedDefeats));
-      setReward(routeStage === activeRoute.length - 1 ? questMeta.completeReward : `${activeRoute[routeStage].name} defeated · ${activeRoute[routeStage].reward}`);
+      setReward(routeStage === activeRoute.length - 1 ? activeMapMeta.completeReward : `${activeRoute[routeStage].name} defeated · ${activeRoute[routeStage].reward}`);
       const chestRoll = mode === 'scenarios' || maxCombo >= 3 || Math.random() < 0.55;
       setRelicChest(chestRoll ? { points: [50, 75, 100][Math.floor(Math.random() * 3)], opened: false } : null);
       setShowDefeat(false);
@@ -981,19 +1197,17 @@ export default function Arena() {
   const claimedBounties = DAILY_BOUNTIES.filter((b) => dailyBounties[b.id]?.claimed).length;
   const scoutStop = activeRoute[selectedMapStop] || activeRoute[jungleStage];
   const scoutStatus = selectedMapStop < jungleProgress ? 'cleared' : selectedMapStop === jungleStage && jungleProgress < activeRoute.length ? 'current' : 'locked';
-  const scoutDefeats = guardianDefeats[activeQuest === 'eclipse-war' ? `eclipse-${selectedMapStop}` : selectedMapStop] || 0;
-  const placeSuffix = activeGuardian?.biome?.includes('cave') || activeGuardian?.biome === 'dwarf' ? 'Stronghold' : activeQuest === 'eclipse-war' ? 'Realm' : 'Arena';
+  const scoutDefeats = guardianDefeats[realmTerrain === 'river' ? selectedMapStop : `${realmTerrain}-${selectedMapStop}`] || 0;
+  const placeSuffix = activeGuardian?.biome?.includes('cave') || activeGuardian?.biome === 'dwarf' ? 'Stronghold' : activeMapMeta.terrain === 'river' ? 'Arena' : 'Realm';
   const activeModeMeta = MODES[mode] || MODES.arcade;
   const currentStageNum = Math.min((run.jungleStage ?? jungleStage) + 1, activeRoute.length);
-  const currentStageName = activeGuardian?.stageName || FANTASY_ATLAS_MAPS.find((m) => m.terrain === realmTerrain)?.title || activeGuardian?.place || 'Realm Arena';
+  const currentStageName = activeGuardian?.stageName || activeMapMeta.title || activeGuardian?.place || 'Realm Arena';
   const selectRealmMap = (mapEntry) => {
     if (active || mapMarch) return;
     unlockArenaAudio();
     playArenaSound('powerup', soundEnabled);
     setRealmTerrain(mapEntry.terrain);
-    if (mapEntry.questId && QUEST_CAMPAIGNS[mapEntry.questId]) {
-      setActiveQuest(mapEntry.questId);
-    }
+    setActiveQuest(mapEntry.questId || 'eclipse-war');
     setReward('');
     setShowAtlasModal(false);
   };
@@ -1029,25 +1243,25 @@ export default function Arena() {
             : '';
 
   return <div className="arena-page space-y-6">
-    {showOpening && <ArenaVideoCutscene type="intro" questId={activeQuest} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { if (run.questions.length) { beginTravel(); } else { setShowOpening(false); start(true); } }} onClose={() => setShowOpening(false)} />}
+    {showOpening && <ArenaVideoCutscene type="intro" questId={activeQuest} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { if (run.questions.length) { beginTravel(); } else { setShowOpening(false); start(true); } }} onClose={() => setShowOpening(false)} />}
 
-    {showTravel && <ArenaVideoCutscene type="travel" questId={activeQuest} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={beginBattle} onClose={() => { setShowTravel(false); setActive(true); }} />}
+    {showTravel && <ArenaVideoCutscene type="travel" questId={activeQuest} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={beginBattle} onClose={() => { setShowTravel(false); setActive(true); }} />}
 
-    {previewGuardian && <ArenaVideoCutscene type="travel" questId={activeQuest} guardian={previewGuardian} heroName={heroDisplayName} stageNum={activeRoute.findIndex((g) => g.name === previewGuardian.name) + 1} stageName={previewGuardian.stageName || previewGuardian.title} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => setPreviewGuardian(null)} onClose={() => setPreviewGuardian(null)} />}
+    {previewGuardian && <ArenaVideoCutscene type="travel" questId={activeQuest} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={previewGuardian} heroName={heroDisplayName} stageNum={activeRoute.findIndex((g) => g.name === previewGuardian.name) + 1} stageName={previewGuardian.stageName || previewGuardian.title} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => setPreviewGuardian(null)} onClose={() => setPreviewGuardian(null)} />}
 
-    {unlockCutscene && <ArenaVideoCutscene type="unlock" questId={activeQuest} companion={unlockCutscene.comp} guardian={unlockCutscene.guardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} onClose={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} />}
+    {unlockCutscene && <ArenaVideoCutscene type="unlock" questId={activeQuest} weather={activeWeather} mapStory={activeMapMeta.mapStory} companion={unlockCutscene.comp} guardian={unlockCutscene.guardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} onClose={() => { const isFinal = unlockCutscene.isFinalRouteStage; setUnlockCutscene(null); if (isFinal) setShowRescueVideo(true); else setShowVictory(true); }} />}
 
-    {showRescueVideo && <ArenaVideoCutscene type="rescue" questId={activeQuest} guardian={activeRoute[activeRoute.length - 1]} heroName={heroDisplayName} stageNum={activeRoute.length} stageName={activeRoute[activeRoute.length - 1]?.stageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowRescueVideo(false); setShowVictory(true); }} onClose={() => { setShowRescueVideo(false); setShowVictory(true); }} />}
+    {showRescueVideo && <ArenaVideoCutscene type="rescue" questId={activeQuest} weather={activeWeather} mapStory={activeMapMeta.mapStory} guardian={activeRoute[activeRoute.length - 1]} heroName={heroDisplayName} stageNum={activeRoute.length} stageName={activeRoute[activeRoute.length - 1]?.stageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { setShowRescueVideo(false); setShowVictory(true); }} onClose={() => { setShowRescueVideo(false); setShowVictory(true); }} />}
 
-    {summonCutscene && <ArenaVideoCutscene type="summon" questId={activeQuest} companion={summonCutscene.comp} impactLabel={summonCutscene.popupText} guardian={activeGuardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={completeSummonCutscene} onClose={completeSummonCutscene} />}
+    {summonCutscene && <ArenaVideoCutscene type="summon" questId={activeQuest} weather={activeWeather} mapStory={activeMapMeta.mapStory} companion={summonCutscene.comp} impactLabel={summonCutscene.popupText} guardian={activeGuardian} heroName={heroDisplayName} stageNum={currentStageNum} stageName={currentStageName} modeTitle={activeModeMeta.title} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={completeSummonCutscene} onClose={completeSummonCutscene} />}
 
     {showAtlasModal && (
       <div className="fantasy-atlas-overlay" role="dialog" aria-modal="true" aria-labelledby="fantasy-atlas-title">
         <section className="fantasy-atlas-scroll">
           <button type="button" className="atlas-close-seal" onClick={() => setShowAtlasModal(false)} aria-label="Close Fantasy Map Atlas">×</button>
           <header className="atlas-scroll-header">
-            <small>Select a map for this quest</small>
-            <h2 id="fantasy-atlas-title">Fantasy Worlds</h2>
+            <small>Select a map for this quest · Each World has its own Story &amp; Live Weather</small>
+            <h2 id="fantasy-atlas-title">Fantasy Worlds Atlas</h2>
           </header>
           <div className="atlas-carousel-frame">
             <button type="button" className="atlas-nav-arrow" onClick={() => { const idx = FANTASY_ATLAS_MAPS.findIndex((m) => m.terrain === realmTerrain); const prev = FANTASY_ATLAS_MAPS[(idx - 1 + FANTASY_ATLAS_MAPS.length) % FANTASY_ATLAS_MAPS.length]; selectRealmMap(prev); }} aria-label="Previous Realm Map"><ChevronLeft size={22}/></button>
@@ -1062,11 +1276,11 @@ export default function Arena() {
                     onClick={() => selectRealmMap(mapItem)}
                   >
                     <strong>{mapItem.title}</strong>
-                    <small>{mapItem.subtitle}</small>
+                    <small>{mapItem.weatherBadge} · {mapItem.subtitle}</small>
                     <div className="atlas-mini-frame">
-                      <RealmMiniMap terrain={mapItem.terrain} />
+                      <RealmMiniMap terrain={mapItem.terrain} weather={mapItem.weather} />
                     </div>
-                    <span>{mapItem.stageBonus}</span>
+                    <span>{mapItem.storyTitle}</span>
                   </button>
                 );
               })}
@@ -1074,22 +1288,22 @@ export default function Arena() {
             <button type="button" className="atlas-nav-arrow" onClick={() => { const idx = FANTASY_ATLAS_MAPS.findIndex((m) => m.terrain === realmTerrain); const next = FANTASY_ATLAS_MAPS[(idx + 1) % FANTASY_ATLAS_MAPS.length]; selectRealmMap(next); }} aria-label="Next Realm Map"><ChevronRight size={22}/></button>
           </div>
           <footer className="atlas-scroll-footer">
-            <button type="button" className="atlas-wood-btn" onClick={selectRandomRealmMap}><Shuffle size={14}/> Random Map · This Atlas</button>
-            <button type="button" className="atlas-wood-btn primary" onClick={() => setShowAtlasModal(false)}><Compass size={14}/> Battle on Selected World</button>
+            <button type="button" className="atlas-wood-btn" onClick={selectRandomRealmMap}><Shuffle size={14}/> Random World Map</button>
+            <button type="button" className="atlas-wood-btn primary" onClick={() => setShowAtlasModal(false)}><Compass size={14}/> Play {activeMapMeta.title}</button>
           </footer>
         </section>
       </div>
     )}
 
-    {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE · {questMeta.tag}</span><h2 id="arena-bestiary-title">{questMeta.title} Bestiary</h2><p>Inspect each creature guardian’s biome, signature move, lore, and preview its animated VS clash cutscene.</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{activeRoute.map((guardian, idx) => { const dKey = activeQuest === 'eclipse-war' ? `eclipse-${idx}` : idx; const count = guardianDefeats[dKey] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} questId={activeQuest} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> VS Clash</button></div></div></article>; })}</div></section></div>}
+    {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE · {activeMapMeta.title.toUpperCase()}</span><h2 id="arena-bestiary-title">{activeMapMeta.storyTitle}</h2><p>{activeMapMeta.storyHook}</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{activeRoute.map((guardian, idx) => { const dKey = realmTerrain === 'river' ? idx : `${realmTerrain}-${idx}`; const count = guardianDefeats[dKey] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} questId={activeQuest} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> VS Clash</button></div></div></article>; })}</div></section></div>}
 
-    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (activeQuest === 'eclipse-war' ? 'ECLIPSE K.O.!' : '💐 SHAHI VIVAH!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="victory-garland">{activeQuest === 'eclipse-war' ? '☀️👑' : '💐💍'}</span><span className="victory-queen">{activeQuest === 'eclipse-war' ? <><ArenaIconSvg kind="sun-crown" size={46}/><QueenSvg size={58}/></> : <QueenSvg size={68}/>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeQuest === 'eclipse-war' ? 'eclipse' : 'citadel'} questId={activeQuest} size={62}/></span><span className="victory-crown">👑</span></> : <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? questMeta.victoryBanner : `STAGE CLEARED · ${questMeta.tag}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? questMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? (activeQuest === 'eclipse-war' ? `Emperor Vaitar is crushed, all six Crown Seals are restored, and peace returns across the Fantasy Realms (${run.score.toLocaleString()} pts)!` : `Mahashesh is defeated and the King marries the Queen in a grand Shahi Vivah celebration (${run.score.toLocaleString()} pts)!`) : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. Next Battle Stage unlocked.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${questMeta.title}` : 'Advance to Next Stage'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
+    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (realmTerrain === 'river' ? '💐 SHAHI VIVAH!' : '👑 REALM SAVED!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="victory-garland">{realmTerrain === 'river' ? '💐💍' : '☀️👑'}</span><span className="victory-queen">{realmTerrain === 'river' ? <QueenSvg size={68}/> : <><ArenaIconSvg kind="sun-crown" size={46}/><QueenSvg size={58}/></>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeRoute[activeRoute.length - 1]?.biome || 'eclipse'} questId={activeQuest} size={62}/></span><span className="victory-crown">👑</span></> : <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? activeMapMeta.title.toUpperCase() : `STAGE CLEARED · ${activeMapMeta.weatherBadge.toUpperCase()}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? activeMapMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? `${activeMapMeta.victorySummary} (${run.score.toLocaleString()} pts)` : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. Next Battle Stage unlocked.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${activeMapMeta.title}` : 'Advance to Next Stage'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
 
     {showDefeat && <div className="arena-defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-defeat-title"><div className="defeat-embers" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 41 + 9) % 100}%`, animationDelay: `${(index % 7) * 0.18}s` }}/>)}</div><section className="arena-defeat-card"><button type="button" className="dragon-victory-close" onClick={() => setShowDefeat(false)} aria-label="Close battle summary">×</button><div className="arena-defeat-scene" aria-hidden="true"><span className="defeat-guardian"><BossMonsterSvg biome={activeRoute[lastOutcome.guardianIndex]?.biome || 'citadel'} questId={activeQuest} size={78}/></span><span className="defeat-broken-shield">💔</span><span className="defeat-slash">⚡</span></div><span className="eyebrow defeat-eyebrow"><Skull size={14}/> STAGE HELD · TRY AGAIN</span><h2 id="arena-defeat-title">{activeRoute[lastOutcome.guardianIndex]?.name} stood strong!</h2><p>The boss countered with {activeRoute[lastOutcome.guardianIndex]?.attack || 'a heavy blow'} ({lastOutcome.remainingHp} vitality left). Your effort still earned leaderboard points and XP.</p><div className="victory-score-strip defeat-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 10} XP</b><small>Effort XP</small></span></div><div className="dragon-victory-actions">{mistakes.length > 0 && <button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</button>}<button type="button" className={mistakes.length > 0 ? 'secondary-button' : 'primary-button'} onClick={() => start(true)}><RotateCcw size={15}/> Rematch {activeRoute[lastOutcome.guardianIndex]?.name}</button><button type="button" className="secondary-button" onClick={() => setShowDefeat(false)}>Back to map</button></div></section></div>}
 
-    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {questMeta.tag} · {questMeta.title.toUpperCase()}</span><h1>{activeQuest === 'eclipse-war' ? 'Cross Desert, Forges & North. Shatter Emperor Vaitar.' : 'Cross forests, caves, and rivers. Rescue the Queen.'}</h1><p>{questMeta.subtitle}. Choose a Fantasy Realm map, pick a battle mode, and defeat every stage boss with your Spirit Allies.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> Fantasy Atlas Maps</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Watch Intro</button><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Music & SFX On' : 'Audio Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><KingHeroSvg size={94}/><i>{activeQuest === 'eclipse-war' ? <ArenaIconSvg kind="eclipse-quest" size={38}/> : <CompanionSvg id="garuda" size={38}/>}</i></div></header>
+    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {activeMapMeta.title.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span><h1>{activeMapMeta.storyTitle}</h1><p>{activeMapMeta.storyHook} Choose a Fantasy Map below — each realm brings distinct live weather and its own 7-stage story campaign.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> Fantasy Atlas Maps</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Watch Intro</button><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Music & SFX On' : 'Audio Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><KingHeroSvg size={94}/><i>{realmTerrain === 'river' ? <CompanionSvg id="garuda" size={38}/> : <ArenaIconSvg kind="eclipse-quest" size={38}/>}</i></div></header>
 
-    <div className="adventure-quest-switcher" role="tablist" aria-label="Choose Adventure Storyline">
+    <div className="adventure-quest-switcher" role="tablist" aria-label="Quick Switch Story Campaign">
       {Object.values(QUEST_CAMPAIGNS).map((campaign) => {
         const isCurrent = activeQuest === campaign.id;
         return (
@@ -1111,7 +1325,7 @@ export default function Arena() {
           >
             <span className="quest-card-emblem"><ArenaIconSvg kind={campaign.iconKind} size={38}/></span>
             <span className="quest-card-copy">
-              <small>{campaign.tag} · STORY CAMPAIGN</small>
+              <small>{campaign.tag} · QUICK CAMPAIGN</small>
               <b>{campaign.title}</b>
               <em>{campaign.subtitle}</em>
             </span>
@@ -1123,7 +1337,7 @@ export default function Arena() {
     <section className="parchment-atlas-strip" aria-label="Fantasy Worlds Map Selector">
       <div className="parchment-atlas-head">
         <div>
-          <small>SELECT A MAP FOR THIS QUEST</small>
+          <small>SELECT A MAP · EACH WORLD HAS UNIQUE WEATHER &amp; STORY</small>
           <h3>Fantasy Worlds Atlas</h3>
         </div>
         <div className="parchment-atlas-actions">
@@ -1141,22 +1355,25 @@ export default function Arena() {
             onClick={() => selectRealmMap(mapItem)}
           >
             <b>{mapItem.title}</b>
-            <small>{mapItem.subtitle}</small>
+            <small>{mapItem.weatherBadge}</small>
             <div className="atlas-mini-frame">
-              <RealmMiniMap terrain={mapItem.terrain} />
+              <RealmMiniMap terrain={mapItem.terrain} weather={mapItem.weather} />
             </div>
           </button>
         ))}
       </div>
     </section>
 
-    <section ref={questMapRef} className={`jungle-route theme-card adventure-world-map parchment-world-map quest-map-${activeQuest} terrain-${realmTerrain} ${mapMarch ? 'is-marching' : ''}`} aria-label="Adventure quest route">
-      <ArenaMapCanvas progress={mapMarch ? mapMarch.stage : jungleProgress} activeStage={mapMarch ? mapMarch.stage : jungleStage} totalStops={activeRoute.length} questId={activeQuest} realmTerrain={realmTerrain} />
+    <section ref={questMapRef} className={`jungle-route theme-card adventure-world-map parchment-world-map quest-map-${activeQuest} terrain-${realmTerrain} weather-${activeWeather} ${mapMarch ? 'is-marching' : ''}`} aria-label="Adventure quest route">
+      <ArenaMapCanvas progress={mapMarch ? mapMarch.stage : jungleProgress} activeStage={mapMarch ? mapMarch.stage : jungleStage} totalStops={activeRoute.length} questId={activeQuest} realmTerrain={realmTerrain} weather={activeWeather} />
       <header>
         <div>
-          <span className="eyebrow"><MapPin size={14}/> {questMeta.tag} WORLD MAP · {FANTASY_ATLAS_MAPS.find((m) => m.terrain === realmTerrain)?.title?.toUpperCase() || 'FANTASY ATLAS'} · {Math.round((jungleProgress / activeRoute.length) * 100)}% CONQUERED</span>
-          <h2>{jungleProgress >= activeRoute.length ? questMeta.completeHeadline : `${questMeta.title} · Stage ${jungleStage + 1}/${activeRoute.length}`}</h2>
-          <p>{jungleProgress >= activeRoute.length ? 'All 7 realms conquered! Start a new campaign or switch Fantasy Worlds above.' : `Next Confrontation: ${heroDisplayName} VS ${activeRoute[jungleStage]?.name} at ${activeRoute[jungleStage]?.stageName || activeRoute[jungleStage]?.place}.`}</p>
+          <div className="map-weather-header-row">
+            <span className="eyebrow"><MapPin size={14}/> {activeMapMeta.title.toUpperCase()} · {Math.round((jungleProgress / activeRoute.length) * 100)}% CONQUERED</span>
+            <span className={`map-weather-pill is-${activeWeather}`}>{activeMapMeta.weatherBadge}</span>
+          </div>
+          <h2>{jungleProgress >= activeRoute.length ? activeMapMeta.completeHeadline : `${activeMapMeta.storyTitle} · Stage ${jungleStage + 1}/${activeRoute.length}`}</h2>
+          <p>{jungleProgress >= activeRoute.length ? 'All 7 stages conquered! Switch to any of the 6 Fantasy Worlds above for a new weather biome & storyline.' : `Next Confrontation: ${heroDisplayName} VS ${activeRoute[jungleStage]?.name} at ${activeRoute[jungleStage]?.stageName || activeRoute[jungleStage]?.place}.`}</p>
         </div>
         <span className="jungle-map-compass" aria-hidden="true"><ArenaIconSvg kind="compass" size={34}/></span>
       </header>
@@ -1267,19 +1484,19 @@ export default function Arena() {
     <section className={`arena-lobby theme-card ${mode === 'scenarios' ? 'treasure-hunt-lobby' : ''} ${mode === 'endless' ? 'survival-lobby' : ''}`}>
       <div className={`arena-monster-card jungle-encounter-card biome-${activeRoute[jungleStage].biome}`}>
         <div className="arena-monster-stage">
-          <span className="arena-monster" aria-hidden="true">{mode === 'scenarios' ? <ArenaIconSvg kind="chest" size={56}/> : jungleProgress >= activeRoute.length ? (activeQuest === 'eclipse-war' ? <ArenaIconSvg kind="sun-crown" size={58}/> : <QueenSvg size={58}/>) : <BossMonsterSvg biome={activeRoute[jungleStage].biome} questId={activeQuest} size={62}/>}</span>
+          <span className="arena-monster" aria-hidden="true">{mode === 'scenarios' ? <ArenaIconSvg kind="chest" size={56}/> : jungleProgress >= activeRoute.length ? (realmTerrain === 'river' ? <QueenSvg size={58}/> : <ArenaIconSvg kind="sun-crown" size={58}/>) : <BossMonsterSvg biome={activeRoute[jungleStage].biome} questId={activeQuest} size={62}/>}</span>
           <i className="monster-floor-shadow" aria-hidden="true"/>
         </div>
-        <div><span className="eyebrow">{reward ? 'LATEST ENCOUNTER' : `STAGE ${jungleStage + 1} MATCHUP · ${heroDisplayName} VS ${activeRoute[jungleStage].name.toUpperCase()}`}</span>
-          <h2>{jungleProgress >= activeRoute.length ? `All Stages Clear, ${questMeta.tag}!` : `${activeRoute[jungleStage].stageName || activeRoute[jungleStage].title} — ${activeRoute[jungleStage].name}`}</h2>
-          <p>{reward || `${activeModeMeta.title} (${activeModeMeta.badge}): ${activeRoute[jungleStage].lore}`}</p>
-          {reward && <b className="arena-reward"><Sparkles size={15}/> {questMeta.title} reward · {reward}</b>}
+        <div><span className="eyebrow">{reward ? 'LATEST ENCOUNTER' : `STAGE ${jungleStage + 1} MATCHUP · ${activeMapMeta.weatherBadge.toUpperCase()} · ${heroDisplayName} VS ${activeRoute[jungleStage].name.toUpperCase()}`}</span>
+          <h2>{jungleProgress >= activeRoute.length ? `All Stages Clear — ${activeMapMeta.title}!` : `${activeRoute[jungleStage].stageName || activeRoute[jungleStage].title} — ${activeRoute[jungleStage].name}`}</h2>
+          <p>{reward || `${activeModeMeta.title} (${activeModeMeta.badge}) · ${activeMapMeta.storyTitle}: ${activeRoute[jungleStage].lore}`}</p>
+          {reward && <b className="arena-reward"><Sparkles size={15}/> {activeMapMeta.title} reward · {reward}</b>}
         </div>
       </div>
       {mistakes.length > 0 && <details className="arena-review-panel"><summary>Review {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</summary><ol>{mistakes.map((item, index) => <li key={`${index}-${item.q}`}><b>{item.q}</b><p><span>Your answer:</span> {item.chosen}</p><p><span>Best answer:</span> {item.options[item.answer]}</p><small>{item.explanation || EXPLANATIONS[item.q] || 'Review the idea, then try another example on your next trail.'}</small></li>)}</ol><button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice missed questions</button></details>}
       <div className="arena-mode-picker"><span>CHOOSE QUESTION &amp; BATTLE MODE · {trackLabel.toUpperCase()}</span>{Object.entries(MODES).map(([id, option]) => <button type="button" disabled={generatingQuestions} className={`arena-mode-option mode-${id} ${mode === id ? 'selected' : ''}`} key={id} onClick={() => setMode(id)}><em className="mode-style-tag">{option.badge}</em><b>{option.title}</b><small>{id === 'rivalry' ? dailyModifier.detail : option.detail}</small></button>)}</div>
       {questionNotice && <p className="arena-question-source local" role="status">{questionNotice}</p>}
-      <div className="arena-lobby-footer"><span>Stage {jungleStage + 1} · {activeModeMeta.title} · Map March → Widescreen VS Clash → Stage Duel</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Preparing {activeModeMeta.title}…</> : mapMarch ? <><Swords size={16}/> Marching along map…</> : <><Sparkles size={16}/>{jungleProgress === activeRoute.length - 1 ? `Challenge Final Boss: ${activeRoute[jungleStage].name}` : jungleProgress >= activeRoute.length ? `Begin New ${questMeta.title}` : `Fight ${activeRoute[jungleStage].name} (Stage ${jungleStage + 1})`}</>}</button></div>
+      <div className="arena-lobby-footer"><span>Stage {jungleStage + 1} · {activeMapMeta.weatherBadge} · {activeModeMeta.title} · Map March → Widescreen VS Clash → Stage Duel</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Preparing {activeModeMeta.title}…</> : mapMarch ? <><Swords size={16}/> Marching along map…</> : <><Sparkles size={16}/>{jungleProgress === activeRoute.length - 1 ? `Challenge Final Boss: ${activeRoute[jungleStage].name}` : jungleProgress >= activeRoute.length ? `Begin New ${activeMapMeta.title}` : `Fight ${activeRoute[jungleStage].name} (Stage ${jungleStage + 1})`}</>}</button></div>
     </section>
 
     <section className="arena-stats"><article><Trophy/><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></article><article><Sparkles/><b>{best.toLocaleString()}</b><small>Best run</small></article><article><Shield/><b>{wins}</b><small>Victories</small></article><article><Flame/><b>{dailyBest.toLocaleString()}</b><small>Today’s best</small></article></section>
@@ -1312,9 +1529,9 @@ export default function Arena() {
     <section className="arena-achievement-board theme-card"><header><div><span className="eyebrow"><Medal size={13}/> ARENA QUEST BOARD</span><h2>Earn your battle titles.</h2><p>Achievements save on this device and unlock as your play style improves.</p></div><span className="arena-achievement-count">{arenaBadges.length}/{ARENA_BADGES.length} unlocked</span></header><div className="arena-achievement-grid">{ARENA_BADGES.map((badge) => { const unlocked = arenaBadges.includes(badge.id); return <article key={badge.id} className={unlocked ? 'unlocked' : ''}>{unlocked ? <BadgeCheck size={19}/> : <LockKeyhole size={18}/>}<span><b>{badge.title}</b><small>{badge.detail}</small></span>{newBadges.includes(badge.id) && <i>NEW</i>}</article>; })}</div></section>
 
     {active && <div className="arena-battle-fullscreen-overlay" role="dialog" aria-modal="true" aria-label="Skill Up Arena Fullscreen Battle">
-      <section className={`arena-battle is-fullscreen-battle theme-card ${mode === 'scenarios' ? 'treasure-hunt-battle' : ''} ${mode === 'endless' ? 'survival-battle' : ''} ${battleFx ? `fx-${battleFx}` : ''} ${koState ? `ko-${koState}` : ''} ${isEnraged ? 'monster-enraged' : ''} ${run.lives === 1 ? 'low-lives' : ''}`}>
+      <section className={`arena-battle is-fullscreen-battle theme-card weather-${activeWeather} ${mode === 'scenarios' ? 'treasure-hunt-battle' : ''} ${mode === 'endless' ? 'survival-battle' : ''} ${battleFx ? `fx-${battleFx}` : ''} ${koState ? `ko-${koState}` : ''} ${isEnraged ? 'monster-enraged' : ''} ${run.lives === 1 ? 'low-lives' : ''}`}>
         <div className="battle-stage-marquee">
-          <span>STAGE {currentStageNum} · {currentStageName.toUpperCase()}</span>
+          <span>STAGE {currentStageNum} · {currentStageName.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span>
           <b>{activeModeMeta.title.toUpperCase()} · {activeModeMeta.badge}</b>
         </div>
         <div className="tekken-hud-bar">
@@ -1357,8 +1574,8 @@ export default function Arena() {
           </div>
         </div>
 
-        <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'} ${staggered ? 'boss-staggered' : ''} ${run.combo >= 2 ? 'combo-hot' : ''}`}>
-          <ArenaDuelCanvas biome={activeGuardian?.biome || 'forest'} fx={battleFx} enraged={isEnraged} koState={koState} staggered={staggered} />
+        <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'} weather-${activeWeather} ${staggered ? 'boss-staggered' : ''} ${run.combo >= 2 ? 'combo-hot' : ''}`}>
+          <ArenaDuelCanvas biome={activeGuardian?.biome || 'forest'} weather={activeWeather} fx={battleFx} enraged={isEnraged} koState={koState} staggered={staggered} />
           <div className="tekken-announcer-pill">{arenaCallout}</div>
           <div className="arena-ambient-particles" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
           <div className="duel-hero-side">
