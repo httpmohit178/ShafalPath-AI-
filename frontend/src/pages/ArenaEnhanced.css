@@ -4883,3 +4883,172 @@
     animation: none !important;
   }
 }
+
+/* Mobile Portrait Safety & Scrollable Cutscene Cards */
+@media screen and (max-width: 720px) {
+  .jungle-route-scroll {
+    touch-action: pan-x pan-y;
+  }
+  .arena-video-card {
+    max-height: calc(100dvh - 14px);
+    overflow-y: auto;
+  }
+  .arena-video-card.is-fullscreen-card {
+    overflow-y: auto;
+  }
+  .arena-video-card.is-fullscreen-card .arena-video-stage {
+    min-height: 220px;
+    flex: 0 0 auto;
+  }
+  .arena-video-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .arena-video-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+}
+
+/* Mobile Landscape Console Mode (Short landscape height <= 540px on phones/small tablets) */
+@media screen and (max-height: 540px) and (max-width: 980px) {
+  .arena-video-overlay {
+    padding: 0;
+  }
+
+  .arena-video-card {
+    max-height: calc(100dvh - 10px);
+    overflow-y: auto;
+  }
+
+  .arena-video-card.is-fullscreen-card {
+    display: grid !important;
+    grid-template-columns: 1.22fr 1fr;
+    grid-template-rows: 100%;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .arena-video-card.is-fullscreen-card .arena-video-stage {
+    height: 100% !important;
+    min-height: 0 !important;
+    border-bottom: 0 !important;
+    border-right: 1px solid rgba(255, 215, 115, 0.25);
+  }
+
+  .arena-video-card.is-fullscreen-card .arena-video-copy {
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px max(16px, env(safe-area-inset-right)) 12px 16px !important;
+  }
+
+  .arena-video-card.is-fullscreen-card .arena-video-copy h2 {
+    font-size: 17px;
+    line-height: 1.25;
+    margin: 4px 0;
+  }
+
+  .arena-video-card.is-fullscreen-card .arena-video-copy p {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .arena-video-card.is-fullscreen-card .arena-video-actions {
+    margin-top: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .arena-video-card.is-fullscreen-card .arena-video-actions > button {
+    min-height: 40px;
+  }
+
+  .arena-video-card.is-fullscreen-card .arena-video-actors .arena-svg {
+    transform: scale(0.84);
+  }
+
+  .cutscene-stage-callout {
+    top: 40px;
+    font-size: 9px;
+    padding: 4px 10px;
+  }
+
+  .wedding-varmala-emblem {
+    bottom: 64px;
+    font-size: 13px;
+    padding: 3px 9px;
+  }
+
+  /* Fullscreen Spirit Duel Battle in Landscape */
+  .arena-battle-fullscreen-overlay {
+    padding: 6px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+
+  .arena-battle.is-fullscreen-battle {
+    max-height: calc(100dvh - 12px);
+    padding: 10px 12px 12px !important;
+    border-radius: 16px;
+  }
+
+  .tekken-hud-bar {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .tekken-fighter-plate.boss-plate {
+    text-align: right !important;
+  }
+
+  .arena-battle.is-fullscreen-battle .arena-duel-stage {
+    min-height: 102px !important;
+    padding: 8px 14px !important;
+    margin-top: 6px !important;
+  }
+
+  .duel-hero-stage,
+  .arena-enemy-stage {
+    width: 62px;
+    height: 62px;
+  }
+
+  .arena-battle.is-fullscreen-battle .arena-companions .companion-summon-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .arena-battle.is-fullscreen-battle .arena-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px;
+  }
+
+  .arena-battle.is-fullscreen-battle .arena-options button {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .arena-battle.is-fullscreen-battle .arena-question h2 {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  /* Quest Map & Stage Cards in Landscape */
+  .adventure-quest-switcher {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rpg-campaign-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+}

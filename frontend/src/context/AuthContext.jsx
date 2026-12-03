@@ -11,7 +11,13 @@ export const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 });
 
-const getDemoUser = () => JSON.parse(localStorage.getItem('safalpath_demo_user') || 'null');
+const getDemoUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem('safalpath_demo_user') || 'null');
+  } catch {
+    return null;
+  }
+};
 const touchDemoStreak = (user) => {
   const today = new Date().toISOString().slice(0, 10);
   const yesterdayDate = new Date(`${today}T00:00:00.000Z`); yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);

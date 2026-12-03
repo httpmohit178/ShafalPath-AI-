@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Zap, ListChecks, CheckCircle2, GraduationCap, ArrowRight } from 'lucide-react';
+import { Flame, Zap, ListChecks, Trophy, CheckCircle2, GraduationCap, ArrowRight, Sparkles } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { API, useAuth } from '../context/AuthContext';
-import { Sparkles } from 'lucide-react';
 import AriaAvatar from '../components/AriaAvatar';
 import { DEGREES, TARGET_ROLES, getRoleProfile } from '../lib/roleProfile';
 
