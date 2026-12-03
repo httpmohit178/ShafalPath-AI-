@@ -5,48 +5,71 @@ export function KingHeroSvg({ className = '', size = 76 }) {
     <svg className={`arena-svg arena-king-svg ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="kingCape" x1="15" y1="45" x2="55" y2="112" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#d84f36" />
-          <stop offset="100%" stopColor="#821e19" />
+          <stop offset="0%" stopColor="#ef5e3e" />
+          <stop offset="55%" stopColor="#aa281e" />
+          <stop offset="100%" stopColor="#5e1210" />
         </linearGradient>
         <linearGradient id="kingArmor" x1="35" y1="52" x2="85" y2="108" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#35684c" />
-          <stop offset="100%" stopColor="#1b3a29" />
+          <stop offset="0%" stopColor="#488a64" />
+          <stop offset="55%" stopColor="#264e38" />
+          <stop offset="100%" stopColor="#13291d" />
         </linearGradient>
+        <radialGradient id="kingSkin" cx="42%" cy="35%" r="60%">
+          <stop offset="0%" stopColor="#ffdcba" />
+          <stop offset="65%" stopColor="#e8a774" />
+          <stop offset="100%" stopColor="#b57449" />
+        </radialGradient>
         <linearGradient id="kingGold" x1="30" y1="15" x2="85" y2="55" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffe58f" />
-          <stop offset="50%" stopColor="#ebb13e" />
-          <stop offset="100%" stopColor="#b07319" />
+          <stop offset="0%" stopColor="#fff3b0" />
+          <stop offset="45%" stopColor="#ebb13e" />
+          <stop offset="100%" stopColor="#915a10" />
         </linearGradient>
         <linearGradient id="kingBlade" x1="88" y1="16" x2="108" y2="75" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="60%" stopColor="#cbe8f6" />
-          <stop offset="100%" stopColor="#72a7c4" />
+          <stop offset="55%" stopColor="#cceafa" />
+          <stop offset="100%" stopColor="#649ab8" />
         </linearGradient>
+        <radialGradient id="groundShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="rgba(0,0,0,0.48)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0)" />
+        </radialGradient>
       </defs>
-      {/* Flowing royal cape */}
-      <path className="svg-cape" d="M36 56 C16 70, 14 96, 22 108 L52 104 L48 56 Z" fill="url(#kingCape)" />
-      {/* Torso & armor */}
+      {/* Grounded contact shadow */}
+      <ellipse cx="60" cy="109" rx="34" ry="7" fill="url(#groundShadow)" />
+      {/* Flowing royal cape with fold shading */}
+      <path className="svg-cape" d="M36 56 C14 70, 12 96, 22 108 L52 104 L48 56 Z" fill="url(#kingCape)" />
+      <path className="svg-cape" d="M38 58 C24 72, 22 92, 28 104 L36 103 C31 90, 32 72, 41 59 Z" fill="#ff9473" opacity="0.22" />
+      {/* Armored shoulder pauldrons */}
+      <ellipse cx="37" cy="60" rx="10" ry="7" fill="url(#kingGold)" stroke="#7a4c11" strokeWidth="1.2" />
+      <ellipse cx="83" cy="60" rx="10" ry="7" fill="url(#kingGold)" stroke="#7a4c11" strokeWidth="1.2" />
+      {/* Torso & chest plate */}
       <path d="M38 56 C38 48, 82 48, 82 56 L86 98 C86 105, 34 105, 34 98 Z" fill="url(#kingArmor)" stroke="#f0c76e" strokeWidth="2" />
+      <path d="M44 58 C50 53, 70 53, 76 58 L74 80 L46 80 Z" fill="#ffffff" opacity="0.08" />
       <path d="M46 62 L60 74 L74 62" stroke="url(#kingGold)" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-      <circle cx="60" cy="76" r="5" fill="url(#kingGold)" />
+      <circle cx="60" cy="76" r="5.5" fill="url(#kingGold)" stroke="#7c4e0e" strokeWidth="1" />
+      <circle cx="60" cy="76" r="2.2" fill="#e84a38" />
       {/* Belt */}
-      <rect x="37" y="84" width="46" height="6" rx="3" fill="url(#kingGold)" />
-      {/* Head & beard */}
-      <circle cx="60" cy="40" r="17" fill="#f2bc8d" stroke="#8f5b38" strokeWidth="1.5" />
+      <rect x="37" y="84" width="46" height="6.5" rx="3" fill="url(#kingGold)" />
+      {/* Head & contoured beard */}
+      <circle cx="60" cy="40" r="17" fill="url(#kingSkin)" stroke="#8f5b38" strokeWidth="1.4" />
       <path d="M45 43 C47 55, 73 55, 75 43 C70 49, 50 49, 45 43 Z" fill="#3a251d" />
-      {/* Eyes */}
-      <circle cx="53.5" cy="37" r="2.2" fill="#231814" />
-      <circle cx="66.5" cy="37" r="2.2" fill="#231814" />
-      <circle cx="54.2" cy="36.2" r="0.8" fill="#fff" />
-      <circle cx="67.2" cy="36.2" r="0.8" fill="#fff" />
-      {/* Royal Crown */}
-      <path d="M42 29 L45 14 L54 22 L60 10 L66 22 L75 14 L78 29 Z" fill="url(#kingGold)" stroke="#8a5a12" strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx="60" cy="21" r="2.6" fill="#df4b38" />
-      {/* Sword in right hand */}
+      <path d="M49 33 Q54 31 58 34 M62 34 Q66 31 71 33" stroke="#3a251d" strokeWidth="1.6" strokeLinecap="round" />
+      {/* Expressive Eyes */}
+      <circle cx="53.5" cy="37" r="2.2" fill="#1e1411" />
+      <circle cx="66.5" cy="37" r="2.2" fill="#1e1411" />
+      <circle cx="54.2" cy="36.2" r="0.85" fill="#fff" />
+      <circle cx="67.2" cy="36.2" r="0.85" fill="#fff" />
+      {/* Royal Crown with jewel glint */}
+      <path d="M42 29 L45 14 L54 22 L60 10 L66 22 L75 14 L78 29 Z" fill="url(#kingGold)" stroke="#7a4c0e" strokeWidth="1.4" strokeLinejoin="round" />
+      <circle cx="60" cy="21" r="2.8" fill="#df4b38" />
+      <circle cx="59.3" cy="20.2" r="0.9" fill="#ffd4ce" />
+      {/* Tempered Steel Sword */}
       <g className="svg-weapon">
-        <path d="M94 18 L101 12 L99 68 L91 68 Z" fill="url(#kingBlade)" stroke="#55829c" strokeWidth="1.2" />
+        <path d="M94 18 L101 12 L99 68 L91 68 Z" fill="url(#kingBlade)" stroke="#4c7a96" strokeWidth="1.2" />
+        <line x1="95.5" y1="16" x2="95.5" y2="66" stroke="#ffffff" strokeWidth="1.4" opacity="0.85" />
         <rect x="85" y="66" width="20" height="5" rx="2.5" fill="url(#kingGold)" />
         <rect x="92.5" y="71" width="5" height="12" rx="2" fill="#5e3922" />
+        <circle cx="95" cy="84" r="3" fill="url(#kingGold)" />
       </g>
     </svg>
   );
@@ -57,32 +80,39 @@ export function QueenSvg({ className = '', size = 76 }) {
     <svg className={`arena-svg arena-queen-svg ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="queenDress" x1="35" y1="52" x2="85" y2="112" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#d64a74" />
+          <stop offset="0%" stopColor="#e2557f" />
           <stop offset="55%" stopColor="#9d2852" />
-          <stop offset="100%" stopColor="#5e1736" />
+          <stop offset="100%" stopColor="#52122e" />
         </linearGradient>
         <linearGradient id="queenGold" x1="35" y1="12" x2="85" y2="55" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fff0a6" />
-          <stop offset="100%" stopColor="#d49328" />
+          <stop offset="0%" stopColor="#fff4b8" />
+          <stop offset="50%" stopColor="#ebb84b" />
+          <stop offset="100%" stopColor="#a86e18" />
         </linearGradient>
+        <radialGradient id="queenSkin" cx="42%" cy="35%" r="60%">
+          <stop offset="0%" stopColor="#ffe4cc" />
+          <stop offset="70%" stopColor="#f2bc8f" />
+          <stop offset="100%" stopColor="#cc8b60" />
+        </radialGradient>
       </defs>
-      {/* Flowing royal dupatta */}
-      <path className="svg-cape" d="M36 52 C18 64, 18 95, 28 106 L44 98 L44 54 Z" fill="#f7b955" opacity="0.88" />
-      {/* Gown / Saree */}
+      <ellipse cx="60" cy="109" rx="32" ry="6.5" fill="rgba(0,0,0,0.38)" />
+      {/* Flowing silk dupatta */}
+      <path className="svg-cape" d="M36 52 C18 64, 18 95, 28 106 L44 98 L44 54 Z" fill="#f7b955" opacity="0.9" />
       <path d="M41 55 C41 48, 79 48, 79 55 L90 106 C70 111, 50 111, 30 106 Z" fill="url(#queenDress)" stroke="url(#queenGold)" strokeWidth="2" />
-      <path d="M44 57 L74 98" stroke="url(#queenGold)" strokeWidth="3" opacity="0.85" />
-      {/* Hair */}
-      <ellipse cx="60" cy="39" rx="20" ry="20" fill="#2c1d1a" />
-      {/* Face */}
-      <circle cx="60" cy="40" r="15.5" fill="#f5c59c" />
-      <circle cx="54" cy="39" r="2" fill="#231814" />
-      <circle cx="66" cy="39" r="2" fill="#231814" />
-      <circle cx="60" cy="34" r="1.4" fill="#d63b4e" />
+      <path d="M44 57 L74 98" stroke="url(#queenGold)" strokeWidth="3.2" opacity="0.9" />
+      <path d="M51 60 L69 98" stroke="#ffffff" strokeWidth="1" opacity="0.18" />
+      {/* Hair with depth */}
+      <ellipse cx="60" cy="39" rx="20.5" ry="20.5" fill="#231614" />
+      <circle cx="60" cy="40" r="15.5" fill="url(#queenSkin)" />
+      <circle cx="54" cy="39" r="2" fill="#1e1411" />
+      <circle cx="66" cy="39" r="2" fill="#1e1411" />
+      <circle cx="54.6" cy="38.2" r="0.8" fill="#fff" />
+      <circle cx="66.6" cy="38.2" r="0.8" fill="#fff" />
+      <circle cx="60" cy="34" r="1.5" fill="#d63b4e" />
       <path d="M55 46 Q60 50 65 46" stroke="#b6534b" strokeWidth="1.8" strokeLinecap="round" fill="none" />
       {/* Royal Tiara */}
       <path d="M44 28 L49 16 L55 23 L60 11 L65 23 L71 16 L76 28 Z" fill="url(#queenGold)" stroke="#8e5e14" strokeWidth="1.2" />
-      <circle cx="60" cy="21" r="2.3" fill="#2cc295" />
-      {/* Earrings */}
+      <circle cx="60" cy="21" r="2.5" fill="#2cc295" />
       <circle cx="44" cy="43" r="2.5" fill="url(#queenGold)" />
       <circle cx="76" cy="43" r="2.5" fill="url(#queenGold)" />
     </svg>
@@ -95,17 +125,22 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
       <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="garudaWing" x1="10" y1="20" x2="90" y2="75" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffd770" />
-            <stop offset="100%" stopColor="#c4661d" />
+            <stop offset="0%" stopColor="#ffe58c" />
+            <stop offset="55%" stopColor="#e5892d" />
+            <stop offset="100%" stopColor="#8c3c11" />
           </linearGradient>
         </defs>
-        <path className="svg-wing-l" d="M45 50 C20 18, 6 26, 8 44 C18 48, 30 55, 45 58 Z" fill="url(#garudaWing)" stroke="#7c3a11" strokeWidth="1.5" />
-        <path className="svg-wing-r" d="M55 50 C80 18, 94 26, 92 44 C82 48, 70 55, 55 58 Z" fill="url(#garudaWing)" stroke="#7c3a11" strokeWidth="1.5" />
-        <ellipse cx="50" cy="57" rx="14" ry="20" fill="#a8481d" stroke="#ffd873" strokeWidth="1.8" />
-        <circle cx="50" cy="36" r="12" fill="#fff6d6" stroke="#b67224" strokeWidth="1.5" />
-        <path d="M47 38 L55 41 L47 45 Z" fill="#f29b22" />
-        <circle cx="46" cy="34" r="2" fill="#1d1814" />
-        <circle cx="54" cy="34" r="2" fill="#1d1814" />
+        <ellipse cx="50" cy="87" rx="22" ry="5" fill="rgba(0,0,0,0.34)" />
+        <path className="svg-wing-l" d="M45 50 C18 14, 4 24, 7 45 C18 48, 30 55, 45 58 Z" fill="url(#garudaWing)" stroke="#7c3a11" strokeWidth="1.4" />
+        <path className="svg-wing-r" d="M55 50 C82 14, 96 24, 93 45 C82 48, 70 55, 55 58 Z" fill="url(#garudaWing)" stroke="#7c3a11" strokeWidth="1.4" />
+        <ellipse cx="50" cy="57" rx="14.5" ry="20.5" fill="#9a4018" stroke="#ffd873" strokeWidth="1.8" />
+        <path d="M43 53 Q50 61 57 53" stroke="#ffd873" strokeWidth="1.6" fill="none" opacity="0.7" />
+        <circle cx="50" cy="36" r="12" fill="#fff7dc" stroke="#b67224" strokeWidth="1.5" />
+        <path d="M47 38 L55 41 L47 45 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="0.8" />
+        <circle cx="46" cy="34" r="2.1" fill="#1d1814" />
+        <circle cx="54" cy="34" r="2.1" fill="#1d1814" />
+        <circle cx="46.6" cy="33.3" r="0.7" fill="#fff" />
+        <circle cx="54.6" cy="33.3" r="0.7" fill="#fff" />
       </svg>
     );
   }
@@ -114,11 +149,14 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
       <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="nilaBody" x1="15" y1="25" x2="85" y2="80" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#7ff0ff" />
-            <stop offset="100%" stopColor="#1b7496" />
+            <stop offset="0%" stopColor="#a8f7ff" />
+            <stop offset="50%" stopColor="#35a9cf" />
+            <stop offset="100%" stopColor="#145875" />
           </linearGradient>
         </defs>
+        <ellipse cx="52" cy="87" rx="24" ry="5" fill="rgba(56,189,248,0.28)" />
         <path d="M18 66 C18 35, 55 20, 78 40 C87 48, 92 50, 92 55 C82 57, 75 56, 70 59 C62 68, 42 74, 24 72 L12 83 L17 70 Z" fill="url(#nilaBody)" stroke="#d2fbff" strokeWidth="1.6" />
+        <path d="M32 45 C48 33, 66 36, 76 46" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" opacity="0.45" />
         <path d="M45 30 L52 15 L58 31 Z" fill="#2c92b5" />
         <circle cx="72" cy="45" r="2.4" fill="#102b3b" />
         <circle cx="72.8" cy="44.2" r="0.9" fill="#fff" />
@@ -131,19 +169,22 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
     return (
       <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="suryaFire" x1="15" y1="15" x2="85" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fff088" />
-            <stop offset="50%" stopColor="#f78b2d" />
-            <stop offset="100%" stopColor="#c42b2b" />
-          </linearGradient>
+          <radialGradient id="suryaFire" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#fff6a8" />
+            <stop offset="45%" stopColor="#ff922b" />
+            <stop offset="100%" stopColor="#b02222" />
+          </radialGradient>
         </defs>
-        <path className="svg-wing-l" d="M48 56 C20 28, 10 38, 15 58 C26 60, 38 62, 48 64 Z" fill="url(#suryaFire)" />
-        <path className="svg-wing-r" d="M52 56 C80 28, 90 38, 85 58 C74 60, 62 62, 52 64 Z" fill="url(#suryaFire)" />
-        <path d="M50 22 L44 10 L50 15 L56 10 Z" fill="#ffe169" />
-        <ellipse cx="50" cy="54" rx="13" ry="18" fill="url(#suryaFire)" stroke="#ffe89c" strokeWidth="1.5" />
-        <circle cx="50" cy="36" r="10.5" fill="#ffbe44" />
-        <circle cx="46" cy="35" r="2" fill="#2c120d" />
-        <circle cx="54" cy="35" r="2" fill="#2c120d" />
+        <ellipse cx="50" cy="86" rx="24" ry="5.5" fill="rgba(251,146,60,0.35)" />
+        <path className="svg-wing-l" d="M48 56 C18 26, 8 38, 14 58 C26 60, 38 62, 48 64 Z" fill="url(#suryaFire)" stroke="#ffe599" strokeWidth="1" />
+        <path className="svg-wing-r" d="M52 56 C82 26, 92 38, 86 58 C74 60, 62 62, 52 64 Z" fill="url(#suryaFire)" stroke="#ffe599" strokeWidth="1" />
+        <path d="M50 22 L43 8 L50 14 L57 8 Z" fill="#ffe169" />
+        <ellipse cx="50" cy="54" rx="13.5" ry="18.5" fill="url(#suryaFire)" stroke="#ffe89c" strokeWidth="1.5" />
+        <circle cx="50" cy="36" r="10.5" fill="#ffbe44" stroke="#fff2b2" strokeWidth="1.2" />
+        <circle cx="46" cy="35" r="2.1" fill="#2c120d" />
+        <circle cx="54" cy="35" r="2.1" fill="#2c120d" />
+        <circle cx="46.5" cy="34.2" r="0.7" fill="#fff59d" />
+        <circle cx="54.5" cy="34.2" r="0.7" fill="#fff59d" />
         <path d="M48 39 L50 44 L52 39 Z" fill="#fff099" />
       </svg>
     );
@@ -152,19 +193,22 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
   return (
     <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="vanyaFur" x1="20" y1="20" x2="80" y2="85" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#d9f7e1" />
-          <stop offset="100%" stopColor="#43875f" />
-        </linearGradient>
+        <radialGradient id="vanyaFur" cx="40%" cy="32%" r="65%">
+          <stop offset="0%" stopColor="#ecfff1" />
+          <stop offset="55%" stopColor="#72c48f" />
+          <stop offset="100%" stopColor="#28593c" />
+        </radialGradient>
       </defs>
-      <path d="M26 38 L22 14 L42 29 Z" fill="#4f946b" stroke="#c8f2d4" strokeWidth="1.5" />
-      <path d="M74 38 L78 14 L58 29 Z" fill="#4f946b" stroke="#c8f2d4" strokeWidth="1.5" />
-      <circle cx="50" cy="52" r="24" fill="url(#vanyaFur)" stroke="#2c6344" strokeWidth="2" />
+      <ellipse cx="50" cy="86" rx="23" ry="5" fill="rgba(0,0,0,0.34)" />
+      <path d="M26 38 L21 13 L42 29 Z" fill="#42855c" stroke="#c8f2d4" strokeWidth="1.5" />
+      <path d="M74 38 L79 13 L58 29 Z" fill="#42855c" stroke="#c8f2d4" strokeWidth="1.5" />
+      <circle cx="50" cy="52" r="24" fill="url(#vanyaFur)" stroke="#235237" strokeWidth="2" />
       <path d="M35 55 L50 72 L65 55 L50 62 Z" fill="#ffffffcc" />
-      <ellipse cx="40" cy="47" rx="3.4" ry="4" fill="#173826" />
-      <ellipse cx="60" cy="47" rx="3.4" ry="4" fill="#173826" />
-      <circle cx="40.5" cy="45.8" r="1.3" fill="#9effc4" />
-      <circle cx="60.5" cy="45.8" r="1.3" fill="#9effc4" />
+      <path d="M45 33 L50 41 L55 33" stroke="#1e4d31" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.65" />
+      <ellipse cx="40" cy="47" rx="3.4" ry="4" fill="#10291b" />
+      <ellipse cx="60" cy="47" rx="3.4" ry="4" fill="#10291b" />
+      <circle cx="40.5" cy="45.8" r="1.4" fill="#a7ffcb" />
+      <circle cx="60.5" cy="45.8" r="1.4" fill="#a7ffcb" />
       <path d="M46 58 L54 58 L50 63 Z" fill="#1c3b29" />
     </svg>
   );
@@ -172,47 +216,50 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
 
 export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) {
   if (biome === 'cave') {
-    // Shilak Raksh — Shadow Cave Bat-Demon
     return (
       <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="batWing" x1="10" y1="20" x2="120" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#6c598c" />
-            <stop offset="100%" stopColor="#231c33" />
+            <stop offset="0%" stopColor="#826da6" />
+            <stop offset="100%" stopColor="#1e172c" />
           </linearGradient>
+          <radialGradient id="batBody" cx="42%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#58497a" />
+            <stop offset="100%" stopColor="#1c1529" />
+          </radialGradient>
         </defs>
+        <ellipse cx="65" cy="108" rx="34" ry="7" fill="rgba(0,0,0,0.45)" />
         <path className="svg-wing-l" d="M52 54 C24 14, 6 26, 6 58 C18 52, 24 62, 33 56 C40 64, 46 60, 52 66 Z" fill="url(#batWing)" stroke="#9b8bc2" strokeWidth="1.5" />
         <path className="svg-wing-r" d="M78 54 C106 14, 124 26, 124 58 C112 52, 106 62, 97 56 C90 64, 84 60, 78 66 Z" fill="url(#batWing)" stroke="#9b8bc2" strokeWidth="1.5" />
         <path d="M48 34 L40 12 L58 26 Z" fill="#3a2f52" stroke="#9b8bc2" strokeWidth="1.4" />
         <path d="M82 34 L90 12 L72 26 Z" fill="#3a2f52" stroke="#9b8bc2" strokeWidth="1.4" />
-        <ellipse cx="65" cy="56" rx="22" ry="26" fill="#2e2640" stroke="#8575ad" strokeWidth="2" />
-        <ellipse cx="56" cy="50" rx="4.5" ry="3.2" fill="#e964ff" />
-        <ellipse cx="74" cy="50" rx="4.5" ry="3.2" fill="#e964ff" />
-        <circle cx="56" cy="50" r="1.4" fill="#fff" />
-        <circle cx="74" cy="50" r="1.4" fill="#fff" />
+        <ellipse cx="65" cy="56" rx="22" ry="26" fill="url(#batBody)" stroke="#9c8bc7" strokeWidth="2" />
+        <ellipse cx="56" cy="50" rx="5" ry="3.4" fill="#e964ff" />
+        <ellipse cx="74" cy="50" rx="5" ry="3.4" fill="#e964ff" />
+        <circle cx="56" cy="50" r="1.5" fill="#fff" />
+        <circle cx="74" cy="50" r="1.5" fill="#fff" />
         <path d="M54 64 L58 72 L62 65 L68 65 L72 72 L76 64" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
   if (biome === 'falls') {
-    // Megh-Kapi — Armored Waterfall Elephant Titan
     return (
       <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="eleSkin" x1="25" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#6ec3cc" />
-            <stop offset="100%" stopColor="#265f75" />
-          </linearGradient>
+          <radialGradient id="eleSkin" cx="40%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#8ce2eb" />
+            <stop offset="55%" stopColor="#4396ab" />
+            <stop offset="100%" stopColor="#1b4859" />
+          </radialGradient>
         </defs>
+        <ellipse cx="65" cy="109" rx="38" ry="7.5" fill="rgba(0,0,0,0.42)" />
         <ellipse cx="26" cy="55" rx="18" ry="25" fill="#378196" stroke="#a6edf2" strokeWidth="2" />
         <ellipse cx="104" cy="55" rx="18" ry="25" fill="#378196" stroke="#a6edf2" strokeWidth="2" />
         <circle cx="65" cy="52" r="28" fill="url(#eleSkin)" stroke="#c7f8ff" strokeWidth="2" />
-        {/* Golden crown plate */}
-        <path d="M44 34 L65 22 L86 34 L79 44 L51 44 Z" fill="#f0bf52" stroke="#8a5e18" strokeWidth="1.5" />
-        {/* Tusks */}
+        <path d="M44 34 L65 21 L86 34 L79 44 L51 44 Z" fill="#f0bf52" stroke="#8a5e18" strokeWidth="1.5" />
+        <circle cx="65" cy="33" r="3" fill="#38bdf8" />
         <path d="M44 62 C30 72, 26 86, 36 93 C41 85, 45 76, 51 67 Z" fill="#fffbe8" stroke="#c9b47b" strokeWidth="1.5" />
         <path d="M86 62 C100 72, 104 86, 94 93 C89 85, 85 76, 79 67 Z" fill="#fffbe8" stroke="#c9b47b" strokeWidth="1.5" />
-        {/* Trunk */}
         <path d="M58 60 C58 84, 66 98, 79 92 C83 89, 82 81, 75 82 C70 83, 69 72, 72 60 Z" fill="#39859c" stroke="#b6f3fa" strokeWidth="1.6" />
         <circle cx="52" cy="50" r="3.4" fill="#fff176" />
         <circle cx="78" cy="50" r="3.4" fill="#fff176" />
@@ -222,15 +269,16 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
     );
   }
   if (biome === 'ocean') {
-    // Makara — Sapphire Sea Leviathan
     return (
       <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="makaraScale" x1="20" y1="20" x2="110" y2="100" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#46d4b5" />
-            <stop offset="100%" stopColor="#165a6e" />
-          </linearGradient>
+          <radialGradient id="makaraScale" cx="40%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#6cf5d5" />
+            <stop offset="55%" stopColor="#269e8e" />
+            <stop offset="100%" stopColor="#0f4252" />
+          </radialGradient>
         </defs>
+        <ellipse cx="65" cy="108" rx="36" ry="7" fill="rgba(14,165,233,0.34)" />
         <path d="M36 30 L45 14 L54 27 L65 10 L76 27 L85 14 L94 30 Z" fill="#2aa3a0" stroke="#9ffae8" strokeWidth="1.4" />
         <ellipse cx="65" cy="60" rx="34" ry="27" fill="url(#makaraScale)" stroke="#98f5ea" strokeWidth="2" />
         <path d="M34 65 Q65 88 96 65" fill="#103d4d" stroke="#7de8db" strokeWidth="2" />
@@ -243,15 +291,16 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
     );
   }
   if (biome === 'cave-water') {
-    // Jal-Sarp — Rune-Carved Sunken Shell Guardian
     return (
       <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="shellGrad" x1="25" y1="20" x2="105" y2="95" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#6be3d4" />
-            <stop offset="100%" stopColor="#1c5c75" />
-          </linearGradient>
+          <radialGradient id="shellGrad" cx="40%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#8ff5e8" />
+            <stop offset="55%" stopColor="#359da1" />
+            <stop offset="100%" stopColor="#134559" />
+          </radialGradient>
         </defs>
+        <ellipse cx="65" cy="108" rx="34" ry="7" fill="rgba(20,184,166,0.34)" />
         <path d="M22 65 C22 30, 108 30, 108 65 Z" fill="url(#shellGrad)" stroke="#c7fff8" strokeWidth="2.2" />
         <path d="M44 45 L65 36 L86 45 L80 62 L50 62 Z" stroke="#fff099" strokeWidth="2" fill="#21728a" />
         <circle cx="65" cy="76" r="19" fill="#329aa3" stroke="#b6f7f2" strokeWidth="2" />
@@ -264,16 +313,16 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
     );
   }
   if (biome === 'island') {
-    // Agninaag — Solar Fire-Peacock Crest-Beast
     return (
       <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
         <defs>
           <radialGradient id="sunPlume" cx="50%" cy="55%" r="55%">
-            <stop offset="0%" stopColor="#fff28a" />
+            <stop offset="0%" stopColor="#fff7a8" />
             <stop offset="60%" stopColor="#f29132" />
-            <stop offset="100%" stopColor="#a83328" />
+            <stop offset="100%" stopColor="#99281f" />
           </radialGradient>
         </defs>
+        <ellipse cx="65" cy="108" rx="34" ry="7" fill="rgba(249,115,22,0.34)" />
         <path d="M16 74 C14 26, 116 26, 114 74 C96 66, 34 66, 16 74 Z" fill="url(#sunPlume)" stroke="#ffe58c" strokeWidth="2" />
         <circle cx="34" cy="48" r="5" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
         <circle cx="65" cy="34" r="5.5" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
@@ -287,35 +336,31 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
     );
   }
   if (biome === 'citadel') {
-    // Mahashesh — Seven-Crowned Sky Dragon Final Boss
     return (
       <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 136 124" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="dragonBody" x1="25" y1="15" x2="110" y2="105" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#f05a36" />
-            <stop offset="55%" stopColor="#9c2329" />
-            <stop offset="100%" stopColor="#4f1224" />
-          </linearGradient>
+          <radialGradient id="dragonBody" cx="40%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#ff6b42" />
+            <stop offset="50%" stopColor="#a82229" />
+            <stop offset="100%" stopColor="#3d0b1a" />
+          </radialGradient>
           <linearGradient id="dragonWing" x1="10" y1="20" x2="125" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ff9f43" />
-            <stop offset="100%" stopColor="#7a1b24" />
+            <stop offset="0%" stopColor="#ffb354" />
+            <stop offset="100%" stopColor="#69121b" />
           </linearGradient>
         </defs>
+        <ellipse cx="68" cy="112" rx="42" ry="8" fill="rgba(220,38,38,0.38)" />
         <path className="svg-wing-l" d="M52 54 C18 12, 5 24, 8 62 C22 54, 34 62, 50 66 Z" fill="url(#dragonWing)" stroke="#ffd275" strokeWidth="1.5" />
         <path className="svg-wing-r" d="M84 54 C118 12, 131 24, 128 62 C114 54, 102 62, 86 66 Z" fill="url(#dragonWing)" stroke="#ffd275" strokeWidth="1.5" />
-        {/* Horns & Crown */}
         <path d="M46 33 L32 10 L56 26 Z" fill="#ffd166" stroke="#854512" strokeWidth="1.4" />
         <path d="M90 33 L104 10 L80 26 Z" fill="#ffd166" stroke="#854512" strokeWidth="1.4" />
         <path d="M54 27 L61 11 L68 23 L75 11 L82 27 Z" fill="#ffe17d" />
-        {/* Dragon Head & Jaws */}
         <ellipse cx="68" cy="58" rx="25" ry="27" fill="url(#dragonBody)" stroke="#ffc966" strokeWidth="2" />
         <ellipse cx="68" cy="70" rx="16" ry="11" fill="#ffc46b" opacity="0.22" />
-        {/* Glowing Fire Eyes */}
         <path d="M51 47 L62 51 L53 54 Z" fill="#fff266" />
         <path d="M85 47 L74 51 L83 54 Z" fill="#fff266" />
-        {/* Fangs & Fire glow */}
         <path d="M54 71 L58 80 L63 72 L73 72 L78 80 L82 71" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <circle cx="68" cy="84" r="5" fill="#ff9f43" opacity="0.7" />
+        <circle cx="68" cy="84" r="5" fill="#ff9f43" opacity="0.82" />
       </svg>
     );
   }
@@ -323,27 +368,27 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
   return (
     <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="tigerFur" x1="25" y1="20" x2="105" y2="100" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffb347" />
-          <stop offset="100%" stopColor="#c95b1e" />
-        </linearGradient>
+        <radialGradient id="tigerFur" cx="40%" cy="32%" r="65%">
+          <stop offset="0%" stopColor="#ffc96b" />
+          <stop offset="55%" stopColor="#eb7d2d" />
+          <stop offset="100%" stopColor="#943910" />
+        </radialGradient>
       </defs>
+      <ellipse cx="65" cy="108" rx="36" ry="7" fill="rgba(0,0,0,0.42)" />
       <circle cx="36" cy="30" r="11" fill="#e07428" stroke="#45210d" strokeWidth="2" />
       <circle cx="94" cy="30" r="11" fill="#e07428" stroke="#45210d" strokeWidth="2" />
       <circle cx="65" cy="58" r="32" fill="url(#tigerFur)" stroke="#4f250c" strokeWidth="2.2" />
-      {/* Stripes */}
       <path d="M65 26 L61 39 L65 37 L69 39 Z" fill="#2d1709" />
       <path d="M36 52 L48 56 L38 61 Z" fill="#2d1709" />
       <path d="M94 52 L82 56 L92 61 Z" fill="#2d1709" />
-      {/* Snout */}
       <ellipse cx="65" cy="70" rx="16" ry="12" fill="#fff2de" />
       <path d="M59 64 L71 64 L65 71 Z" fill="#b84237" />
-      {/* Fierce Eyes */}
+      {/* Whiskers & Fierce Eyes */}
+      <path d="M40 68 L28 65 M40 72 L29 74 M90 68 L102 65 M90 72 L101 74" stroke="#3b1d0c" strokeWidth="1.2" strokeLinecap="round" opacity="0.65" />
       <ellipse cx="52" cy="51" rx="4.5" ry="3.5" fill="#ffe66d" />
       <ellipse cx="78" cy="51" rx="4.5" ry="3.5" fill="#ffe66d" />
       <circle cx="52" cy="51" r="1.8" fill="#1a110a" />
       <circle cx="78" cy="51" r="1.8" fill="#1a110a" />
-      {/* Fangs */}
       <path d="M57 74 L60 82 L63 75 M67 75 L70 82 L73 74" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
     </svg>
   );

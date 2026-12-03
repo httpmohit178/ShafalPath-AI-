@@ -2400,3 +2400,203 @@
     margin-top: 10px;
   }
 }
+
+
+/* === Realistic Live Duel Canvas, Energy Beams & Hit-Stop Shading === */
+.arena-duel-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arena-duel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arena-video-canvas {
+  transition: transform 0.14s linear;
+}
+
+.duel-energy-beam {
+  width: 46px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), #fde047, #ffffff);
+  box-shadow: 0 0 14px #facc15, 0 0 26px rgba(249, 115, 22, 0.75);
+}
+
+.duel-energy-beam.crit {
+  width: 68px;
+  height: 10px;
+  background: linear-gradient(90deg, rgba(251, 146, 60, 0.25), #fde047, #ffffff);
+  box-shadow: 0 0 18px #f59e0b, 0 0 36px #ef4444;
+}
+
+.duel-energy-beam.to-hero {
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.2), #fb7185, #fecdd3);
+  box-shadow: 0 0 14px #f43f5e, 0 0 24px rgba(225, 29, 72, 0.65);
+}
+
+.duel-energy-beam.to-hero.shielded {
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.2), #38bdf8, #cffafe);
+  box-shadow: 0 0 16px #38bdf8, 0 0 28px rgba(14, 165, 233, 0.7);
+}
+
+.arena-battle.fx-hit .arena-enemy-stage,
+.arena-battle.fx-crit .arena-enemy-stage {
+  animation: enemyHitRecoil 0.42s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.arena-battle.fx-crit .arena-enemy-stage .arena-svg,
+.arena-battle.ko-monster-ko .arena-enemy-stage .arena-svg {
+  filter: brightness(1.85) drop-shadow(0 0 18px #fde047);
+}
+
+.arena-battle.monster-enraged .arena-enemy-stage {
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45), 0 0 24px rgba(239, 68, 68, 0.35);
+}
+
+@keyframes enemyHitRecoil {
+  0% { transform: translateX(0) scale(1); }
+  22% { transform: translateX(12px) scale(0.92) rotate(5deg); filter: brightness(2) contrast(1.25); }
+  55% { transform: translateX(-5px) scale(1.03) rotate(-2deg); }
+  100% { transform: translateX(0) scale(1); filter: none; }
+}
+
+@media (max-width: 480px) {
+  .duel-energy-beam {
+    width: 34px;
+    height: 6px;
+  }
+  .duel-energy-beam.crit {
+    width: 46px;
+    height: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-video-canvas,
+  .arena-battle.fx-hit .arena-enemy-stage,
+  .arena-battle.fx-crit .arena-enemy-stage {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* === Expended Single-Use Creature Summons & Garuda/Nila Status Styles === */
+.arena-options button.removed {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+
+.arena-feedback.blocked {
+  color: #28709a;
+}
+
+.dark .arena-feedback.blocked {
+  color: #92c8e7;
+}
+
+.companion-btn {
+  position: relative;
+}
+
+.companion-btn.used {
+  opacity: 0.58;
+  filter: grayscale(0.88);
+  padding-right: 42px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(100, 116, 139, 0.08),
+    rgba(100, 116, 139, 0.08) 6px,
+    rgba(148, 163, 184, 0.04) 6px,
+    rgba(148, 163, 184, 0.04) 12px
+  );
+  border-color: rgba(148, 163, 184, 0.45);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.companion-btn.used b {
+  text-decoration: line-through;
+}
+
+.companion-used-seal {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 2px 5px;
+  border: 1px solid rgba(185, 28, 28, 0.45);
+  border-radius: 5px;
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+  font-size: 7px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.dark .companion-used-seal {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+
+/* === Zero-Rotation Mobile Portrait Playability Guarantees === */
+.jungle-route-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+
+@media (max-width: 520px) {
+  .actor-travel-party {
+    bottom: 16px;
+    transform: scale(0.7);
+    transform-origin: left bottom;
+  }
+  .actor-travel-boss {
+    right: 3%;
+    bottom: 16px;
+    transform: scale(0.74);
+    transform-origin: right bottom;
+  }
+  .dragon-victory-overlay {
+    padding: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .dragon-victory-card {
+    max-height: calc(100svh - 20px);
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+  .dragon-victory-scene {
+    max-width: 100%;
+    height: 118px;
+  }
+  .skill-arena-rank-list li {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .skill-arena-rank-score {
+    margin-left: auto;
+  }
+  .arena-lobby-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .arena-lobby-footer button {
+    width: 100%;
+    justify-content: center;
+    min-height: 46px;
+  }
+}

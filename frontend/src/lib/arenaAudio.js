@@ -203,6 +203,43 @@ function playSwordSlash(delay = 0, heavy = false) {
   noise.stop(start + 0.25);
 }
 
+function playSubImpact(delay = 0, peak = 0.14) {
+  const ctx = getContext();
+  if (!ctx || !masterGain) return;
+  const start = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(92, start);
+  osc.frequency.exponentialRampToValueAtTime(28, start + 0.26);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.linearRampToValueAtTime(peak, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.3);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(start);
+  osc.stop(start + 0.32);
+}
+
+function playMetalRing(delay = 0, pitch = 1480) {
+  const ctx = getContext();
+  if (!ctx || !masterGain) return;
+  const start = ctx.currentTime + delay;
+  [1, 1.49].forEach((ratio, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(pitch * ratio, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(idx === 0 ? 0.045 : 0.03, start + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(start);
+    osc.stop(start + 0.3);
+  });
+}
+
 /**
  * Plays rich, layered Web Audio foley & harmonic sound effects for Arena events.
  */
@@ -211,20 +248,27 @@ export function playArenaSound(kind, enabled = true) {
   try {
     if (kind === 'hit') {
       playSwordSlash(0, false);
+      playMetalRing(0.02, 1460);
+      playSubImpact(0.02, 0.11);
       playDrumHit(140, 0.07, 0.04, true);
       playPluckNote(523.25, 0.22, 0.06, 0.05);
     } else if (kind === 'crit') {
       playSwordSlash(0, true);
+      playMetalRing(0.01, 1760);
+      playSubImpact(0.01, 0.16);
       playDrumHit(105, 0.12, 0.03, true);
       playPluckNote(523.25, 0.3, 0.07, 0.04);
       playPluckNote(659.25, 0.34, 0.07, 0.09);
       playPluckNote(1046.5, 0.42, 0.08, 0.14);
     } else if (kind === 'wrong') {
+      playSubImpact(0, 0.13);
       playDrumHit(88, 0.11, 0, true);
       playPluckNote(174.61, 0.26, 0.06, 0.02);
       playPluckNote(138.59, 0.32, 0.06, 0.12);
     } else if (kind === 'blocked') {
       // Resonant metallic shield clang
+      playMetalRing(0, 1180);
+      playSubImpact(0, 0.1);
       playPluckNote(622.25, 0.28, 0.07, 0);
       playPluckNote(932.33, 0.28, 0.05, 0.01);
       playDrumHit(180, 0.06, 0, true);

@@ -428,7 +428,7 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
   }
 
   // Atmospheric biome particles + travel dust trail
-  for (let i = 0; i < 24; i += 1) {
+  for (let i = 0; i < 26; i += 1) {
     const px = ((i * 61 + t * (biome === 'falls' ? 36 : 24) * (i % 2 ? 1 : -0.6)) % w + w) % w;
     const py = ((i * 37 - t * 28) % h + h) % h;
     ctx.fillStyle = pal.particle;
@@ -438,6 +438,14 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+
+  // Low drifting ground mist / depth fog for atmospheric depth
+  const mistGrad = ctx.createLinearGradient(0, h * 0.62, 0, h);
+  mistGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  mistGrad.addColorStop(0.7, biome === 'citadel' ? 'rgba(180, 45, 35, 0.16)' : 'rgba(215, 240, 232, 0.14)');
+  mistGrad.addColorStop(1, 'rgba(8, 14, 18, 0.42)');
+  ctx.fillStyle = mistGrad;
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
 
   // Summon Creature Fullscreen Clash VFX
   if (type === 'summon') {
@@ -474,6 +482,122 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
       });
     }
   }
+}
+
+export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, koState = '' }) {
+  const wrapRef = useRef(null);
+  const canvasRef = useRef(null);
+  const sparksRef = useRef([]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || (!fx && !koState)) return;
+    const w = canvas.width || 600;
+    const h = canvas.height || 160;
+    const count = fx === 'crit' || koState === 'monster-ko' ? 36 : 22;
+    const originX = fx === 'lunge' || fx === 'blocked' ? w * 0.22 : w * 0.78;
+    const originY = h * 0.48;
+    const hue = fx === 'crit' ? '#fde047' : fx === 'blocked' ? '#67e8f9' : fx === 'lunge' ? '#f87171' : '#a7f3d0';
+    for (let i = 0; i < count; i += 1) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1.6 + Math.random() * (fx === 'crit' || koState === 'monster-ko' ? 5.2 : 3.4);
+      sparksRef.current.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.2,
+        life: 1,
+        decay: 0.025 + Math.random() * 0.02,
+        color: i % 3 === 0 ? '#ffffff' : hue,
+        size: 1.8 + Math.random() * 2.2,
+      });
+    }
+  }, [fx, koState]);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return undefined;
+
+    const syncSize = () => {
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+    };
+    syncSize();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncSize) : null;
+    ro?.observe(wrap);
+
+    const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let rafId = 0;
+
+    const render = (now) => {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const t = now * 0.001;
+        const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.forest;
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle atmospheric light beams & biome depth wash
+        drawGodRays(ctx, w, h, t * 0.7, pal.ray);
+
+        // Falling waterfall mist or drifting elemental spores / volcanic embers
+        const particleCount = enraged ? 28 : 16;
+        for (let i = 0; i < particleCount; i += 1) {
+          const driftX = biome === 'ocean' ? Math.sin(t * 2 + i) * 18 : Math.sin(t + i) * 8;
+          const speedY = biome === 'falls' ? 55 : enraged ? -44 : -18;
+          const px = ((i * 53 + driftX + t * 14) % w + w) % w;
+          const py = ((i * 29 + t * speedY) % h + h) % h;
+          ctx.fillStyle = enraged && i % 2 === 0 ? '#fb7185' : pal.particle;
+          ctx.globalAlpha = 0.25 + 0.4 * Math.abs(Math.sin(t * 2.6 + i));
+          ctx.beginPath();
+          ctx.arc(px, py, (i % 3) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Live physics sparks on impact
+        if (sparksRef.current.length) {
+          sparksRef.current = sparksRef.current.filter((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.14;
+            p.vx *= 0.97;
+            p.life -= p.decay;
+            if (p.life <= 0) return false;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = p.size;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - p.vx * 2.1, p.y - p.vy * 2.1);
+            ctx.stroke();
+            ctx.restore();
+            return true;
+          });
+        }
+      }
+      if (!reducedMotion) rafId = window.requestAnimationFrame(render);
+    };
+
+    rafId = window.requestAnimationFrame(render);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
+  }, [biome, enraged]);
+
+  return (
+    <div ref={wrapRef} className="arena-duel-canvas-wrap" aria-hidden="true">
+      <canvas ref={canvasRef} className="arena-duel-canvas" />
+    </div>
+  );
 }
 
 export default function ArenaVideoCutscene({
@@ -690,7 +814,13 @@ export default function ArenaVideoCutscene({
     <div className={`arena-video-overlay ${type === 'summon' ? 'is-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-labelledby="arena-video-title">
       <section className={`arena-video-card type-${type} biome-${biome}`}>
         <div ref={stageRef} className={`arena-video-stage ${summonImpacted ? 'summon-impact' : ''}`}>
-          <canvas ref={canvasRef} width={760} height={270} className="arena-video-canvas" />
+          <canvas
+            ref={canvasRef}
+            width={760}
+            height={270}
+            className="arena-video-canvas"
+            style={{ transform: `scale(${(1 + progress * 0.045).toFixed(3)})` }}
+          />
 
           {/* Cinematic letterbox bars & vignette */}
           <div className="arena-video-vignette" aria-hidden="true" />
