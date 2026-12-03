@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { API, useAuth } from '../context/AuthContext';
 import { BadgeCheck, BookOpen, ChevronLeft, ChevronRight, Compass, Film, Flame, Heart, Loader2, LockKeyhole, MapPin, Medal, RefreshCw, RotateCcw, Shield, Shuffle, Skull, Sparkles, Swords, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
-import { ECLIPSE_COMPANIONS, ECLIPSE_PROLOGUE, ECLIPSE_REALMS, LEGENDARY_RELIC_ITEMS, SUMMON_EVOLUTION_RANKS } from '../lib/eclipseCampaign';
+import { ECLIPSE_COMPANIONS, ECLIPSE_PROLOGUE, ECLIPSE_REALMS, SUMMON_EVOLUTION_RANKS } from '../lib/eclipseCampaign';
 import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from '../components/ArenaArt';
 import ArenaVideoCutscene, { ArenaDuelCanvas, ArenaMapCanvas, RealmMiniMap } from '../components/ArenaCutscenes';
 import { setGlobalWeather, useGlobalWeather } from '../components/GlobalWeatherOverlay';
@@ -177,51 +177,52 @@ const questionsForLearner = (user, category) => {
   const unique = new Map([...roleQuestions, ...degreeQuestions, ...(BANKS[category] || BANKS.technology)].map((item) => [item[0], item]));
   return [...unique.values()];
 };
-const ECLIPSE_CAMPAIGN_ROUTE = ECLIPSE_REALMS.map((realm) => ({
-  name: realm.bossName,
-  title: realm.storyTitle,
-  stageName: realm.title,
-  place: `MAP ${realm.mapNumber} · ${realm.levelRange.toUpperCase()}`,
-  biome: realm.biome,
-  weather: realm.weather,
-  emoji: realm.mapNumber === 7 ? '🌑' : realm.mapNumber === 6 ? '✨' : realm.mapNumber === 4 ? '🔥' : realm.mapNumber === 3 ? '❄️' : realm.mapNumber === 2 ? '☀️' : realm.mapNumber === 5 ? '🌊' : '🌲',
-  reward: `${realm.gearReward} · ${realm.sealReward}`,
-  attack: realm.bossAttack,
-  element: realm.bossElement,
-  lore: realm.bossLore,
-  quests: realm.quests,
-  secretQuest: realm.secretQuest || null,
-  choicePrompt: realm.choicePrompt || null,
-  mechanicTip: realm.mechanicTip,
-  realmId: realm.id,
-}));
-
-const FANTASY_ATLAS_MAPS = ECLIPSE_REALMS.map((realm, idx) => ({
-  ...realm,
-  stageIndex: idx,
-  questId: realm.id === 'void' ? 'eclipse-war' : 'queen-rescue',
-  bossBiome: realm.biome,
-  victoryStamp: realm.mapNumber === 6 ? '💐 ROYAL WEDDING!' : realm.mapNumber === 7 ? '🌅 7 REALMS SAVED!' : `✨ SEAL ${realm.mapNumber}/7 CLAIMED!`,
-  completeHeadline: realm.mapNumber === 6 ? 'Grand Royal Wedding & Heart of Valoria!' : realm.mapNumber === 7 ? 'Eclipse: Seven Realms Reborn in Dawn!' : `${realm.title} Conquered · Divine Seal Lit!`,
-  completeReward: `${realm.gearReward} · ${realm.sealReward}`,
-  route: ECLIPSE_CAMPAIGN_ROUTE,
-}));
+const FANTASY_ATLAS_MAPS = ECLIPSE_REALMS.map((realm, idx) => {
+  const realmStages = (realm.stages || []).map((stg, sIdx) => ({
+    name: stg.name,
+    title: stg.title,
+    stageName: realm.title,
+    place: `STAGE ${sIdx + 1}`,
+    biome: stg.biome || realm.biome,
+    weather: realm.weather,
+    emoji: realm.mapNumber === 7 ? '🌑' : realm.mapNumber === 6 ? '✨' : realm.mapNumber === 4 ? '🔥' : realm.mapNumber === 3 ? '❄️' : realm.mapNumber === 2 ? '☀️' : realm.mapNumber === 5 ? '🌊' : '🌲',
+    reward: sIdx === 6 ? `${realm.gearReward} · ${realm.sealReward}` : `Stage ${sIdx + 1} Seal · +100 pts`,
+    attack: stg.attack || realm.bossAttack,
+    element: stg.element || realm.bossElement,
+    lore: stg.lore || realm.bossLore,
+    quests: realm.quests,
+    secretQuest: sIdx === 6 || sIdx === 3 ? (realm.secretQuest || null) : null,
+    choicePrompt: sIdx === 6 ? (realm.choicePrompt || null) : null,
+    mechanicTip: realm.mechanicTip,
+    realmId: realm.id,
+  }));
+  return {
+    ...realm,
+    stageIndex: idx,
+    questId: realm.id === 'void' ? 'eclipse-war' : 'queen-rescue',
+    bossBiome: realm.biome,
+    victoryStamp: realm.mapNumber === 6 ? '💐 ROYAL WEDDING!' : realm.mapNumber === 7 ? '🌅 7 REALMS SAVED!' : `✨ MAP ${realm.mapNumber} SEALED!`,
+    completeHeadline: realm.mapNumber === 6 ? 'Grand Royal Wedding & Heart of Valoria!' : realm.mapNumber === 7 ? 'Eclipse: Seven Realms Reborn in Dawn!' : `${realm.title} Conquered · Stage 7 Cleared!`,
+    completeReward: `${realm.gearReward} · ${realm.sealReward}`,
+    route: realmStages,
+  };
+});
 
 const QUEST_CAMPAIGNS = {
   'queen-rescue': {
     id: 'queen-rescue',
-    tag: 'ACTS I–VI · VALORIA RESCUE',
+    tag: 'MAPS 1–6 · VALORIA RESCUE',
     title: 'Eclipse: Rise of the Last Summoner',
-    subtitle: '💎 Forgotten Forest to Celestial Empire · Rescue King Aldric & Queen Seraphina + Royal Wedding',
+    subtitle: '💎 Forgotten Forest to Celestial Empire · 7 Stages per Realm · Royal Rescue & Wedding',
     iconKind: 'queen-quest',
     defaultTerrain: 'river',
     defaultRealmId: 'forest',
   },
   'eclipse-war': {
     id: 'eclipse-war',
-    tag: 'ACT VII · FINAL WAR',
-    title: 'The Void Dimension · Devourer of Worlds',
-    subtitle: '🌑 Seven Void Gates · Confront Shunyasur (शून्यासुर) & Choose From Three Endings',
+    tag: 'MAP 7 · FINAL WAR',
+    title: 'The Void Dimension · Shunyasur',
+    subtitle: '🌑 Seven Void Stages · Confront Shunyasur (शून्यासुर) & Choose From Three Endings',
     iconKind: 'eclipse-quest',
     defaultTerrain: 'eclipse',
     defaultRealmId: 'void',
@@ -333,12 +334,12 @@ const DAILY_BOUNTIES = [
   { id: 'mode-trial', title: 'Mode Specialist', detail: 'Finish a Speed Blitz, Tactical Scenarios, or Champion Defense run', reward: 120 },
 ];
 const COMPANIONS = [
-  { id: 'wolf', name: 'Shadow Wolf', role: 'Map 1 · Soul Summon', effect: '-20 HP Pounce + +100 pts', unlockOrder: 0 },
-  { id: 'garuda', name: 'Lyra Voidburst', role: 'Void Mage Ally', effect: '-15 HP + Remove 2 options', unlockOrder: 1 },
-  { id: 'dolphin', name: 'Elara Blessing', role: 'Forest Healer Ally', effect: 'Shield + Heal +1 ❤️', unlockOrder: 2 },
-  { id: 'phoenix', name: 'Ice Phoenix', role: 'Map 3 · Frostfall', effect: 'Fury 2× · -15 HP · +10s', unlockOrder: 3 },
-  { id: 'vajra', name: 'Infernal Dragon', role: 'Map 4 · Inferno Abyss', effect: '-30 HP + Shatter Armor!', unlockOrder: 4 },
-  { id: 'leviathan', name: 'Leviathan', role: 'Map 5 · Sunken Atlantis', effect: '+1 ❤️ · Shatter + 150 pts', unlockOrder: 5 },
+  { id: 'wolf', name: 'Vanya', role: 'Forest Spirit', effect: '-20 HP Strike + +100 pts', unlockOrder: 0 },
+  { id: 'garuda', name: 'Garuda', role: 'Sky Vanguard', effect: '-15 HP + Remove 2 options', unlockOrder: 1 },
+  { id: 'dolphin', name: 'Nila', role: 'Tide Healer', effect: 'Shield + Heal +1 ❤️', unlockOrder: 2 },
+  { id: 'phoenix', name: 'Agni', role: 'Ember Phoenix', effect: 'Fury 2× · -15 HP · +10s', unlockOrder: 3 },
+  { id: 'vajra', name: 'Vajra', role: 'Thunder Guardian', effect: '-30 HP + Shatter Armor!', unlockOrder: 4 },
+  { id: 'leviathan', name: 'Sagara', role: 'Ocean Spirit', effect: '+1 ❤️ · Shatter + 150 pts', unlockOrder: 5 },
 ];
 const PLAYABLE_HEROES = [
   { id: 'king', name: 'Arav', role: 'Sovereign Blade', icon: '⚔️', abilityName: 'Royal Decree Strike', abilityDesc: '30 DMG · -1 Boss Armor · +10s' },
@@ -370,8 +371,8 @@ export default function Arena() {
   const [lastBattleXp, setLastBattleXp] = useState(0);
   const [showArenaOverview, setShowArenaOverview] = useState(() => {
     try {
-      if (!sessionStorage.getItem('safalpath-arena-overview-seen')) {
-        sessionStorage.setItem('safalpath-arena-overview-seen', '1');
+      if (!localStorage.getItem('safalpath-arena-overview-seen-v3')) {
+        localStorage.setItem('safalpath-arena-overview-seen-v3', '1');
         return true;
       }
     } catch { /* ignore */ }
@@ -414,7 +415,6 @@ export default function Arena() {
   const [storyChoices, setStoryChoices] = useState(() => { try { return JSON.parse(localStorage.getItem(`safalpath-eclipse-choices-${currentUserId}`) || '{}') || {}; } catch { return {}; } });
   const [secretQuestsDone, setSecretQuestsDone] = useState(() => { try { return JSON.parse(localStorage.getItem(`safalpath-eclipse-secrets-${currentUserId}`) || '{}') || {}; } catch { return {}; } });
   const [pendingChoicePrompt, setPendingChoicePrompt] = useState(null);
-  const [usedRelic, setUsedRelic] = useState(false);
   const summonRank = useMemo(() => [...SUMMON_EVOLUTION_RANKS].reverse().find((r) => wins >= r.minWins) || SUMMON_EVOLUTION_RANKS[0], [wins]);
   const goldCoins = useMemo(() => (wins * 75) + (Object.keys(secretQuestsDone).length * 50) + Math.floor(totalArenaPts / 25), [wins, secretQuestsDone, totalArenaPts]);
   const activeMapMeta = FANTASY_ATLAS_MAPS.find((m) => m.id === selectedRealmId) || FANTASY_ATLAS_MAPS.find((m) => m.terrain === realmTerrain) || FANTASY_ATLAS_MAPS[0];
@@ -462,12 +462,9 @@ export default function Arena() {
   const [usedCompanions, setUsedCompanions] = useState(() => readUsedCompanions(usedCompanionsKey));
   const [activeCompanion, setActiveCompanion] = useState(null);
   const [summonCutscene, setSummonCutscene] = useState(null);
-  const [stance, setStance] = useState('valor');
   const [bossArmor, setBossArmor] = useState(2);
   const [maxBossArmor, setMaxBossArmor] = useState(2);
   const [staggered, setStaggered] = useState(false);
-  const [shrineOpen, setShrineOpen] = useState(false);
-  const [shrineUsed, setShrineUsed] = useState(false);
   const [whetstoneBonus, setWhetstoneBonus] = useState(0);
   const timeoutRef = useRef(null);
   const mapMarchRef = useRef(null);
@@ -681,11 +678,11 @@ export default function Arena() {
 
   const stopPctFor = (idx, total) => Math.min(89, 5 + (Math.max(0, Math.min(idx, total - 1)) / Math.max(1, total - 1)) * 83);
 
-  const openCutsceneAfterMarch = (stage, skipOpening) => {
+  const openCutsceneAfterMarch = () => {
     if (mapMarchRef.current) window.clearTimeout(mapMarchRef.current);
     setMapMarch(null);
-    if (skipOpening || stage > 0) { setShowOpening(false); setShowTravel(true); }
-    else { setShowTravel(false); setShowOpening(true); }
+    setShowOpening(false);
+    setShowTravel(true);
   };
 
   const getStageBattleStats = (rules, isFinalBoss) => {
@@ -753,7 +750,7 @@ export default function Arena() {
     setActiveCompanion(null); setSummonCutscene(null);
     const initArmor = stage === activeRoute.length - 1 || mode === 'gauntlet' ? 3 : 2;
     setBossArmor(initArmor); setMaxBossArmor(initArmor); setStaggered(false);
-    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0); setHeroAbilityUsed(false); setUsedRelic(false); setUsedRelic(false); setPendingChoicePrompt(null);
+    setWhetstoneBonus(0); setHeroAbilityUsed(false); setPendingChoicePrompt(null);
     setMistakes([]); setReward('');
     setShowRescueVideo(false);
     setGeneratingQuestions(false);
@@ -810,7 +807,7 @@ export default function Arena() {
     setShieldActive(false); setFuryActive(false); setCritLanded(false);
     setActiveCompanion(null); setSummonCutscene(null);
     setBossArmor(2); setMaxBossArmor(2); setStaggered(false);
-    setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0); setHeroAbilityUsed(false); setUsedRelic(false); setUsedRelic(false); setPendingChoicePrompt(null);
+    setWhetstoneBonus(0); setHeroAbilityUsed(false); setPendingChoicePrompt(null);
     setMistakes([]); setReward(''); setActive(true);
   };
 
@@ -839,90 +836,39 @@ export default function Arena() {
     if (comp.id === 'wolf') {
       dmg = 20 + rankDmg;
       bonusPts = 100;
-      popupText = `🐺 SHADOW WOLF${rankLabel} -${dmg} HP!`;
+      popupText = `🐺 VANYA${rankLabel} -${dmg} HP!`;
     } else if (comp.id === 'garuda') {
       dmg = 15 + rankDmg;
       bonusPts = 75;
-      popupText = `🔮 LYRA VOIDBURST${rankLabel} -${dmg} HP!`;
+      popupText = `🦅 GARUDA${rankLabel} -${dmg} HP!`;
       fxTone = 'hit';
       removeOptions = true;
     } else if (comp.id === 'dolphin') {
       heal = 1;
       grantShield = true;
-      popupText = `🌿 ELARA BLESSING${rankLabel} +1 ❤️ · SHIELD!`;
+      popupText = `💧 NILA${rankLabel} +1 ❤️ · SHIELD!`;
       fxTone = 'blocked';
     } else if (comp.id === 'phoenix') {
       dmg = 15 + rankDmg;
       bonusPts = 75;
       bonusTime = 10;
       grantFury = true;
-      popupText = `❄️ ICE PHOENIX${rankLabel} -${dmg} HP · 2× · +10s!`;
+      popupText = `🔥 AGNI${rankLabel} -${dmg} HP · 2× · +10s!`;
     } else if (comp.id === 'vajra') {
       dmg = 30 + rankDmg;
       bonusPts = 120;
       shatterArmor = true;
-      popupText = `🔥 INFERNAL DRAGON${rankLabel} -${dmg} HP · SHATTER!`;
+      popupText = `⚡ VAJRA${rankLabel} -${dmg} HP · SHATTER!`;
     } else if (comp.id === 'leviathan') {
       dmg = 15 + rankDmg;
       heal = 1;
       bonusPts = 150;
       shatterArmor = true;
-      popupText = `🌊 LEVIATHAN${rankLabel} +1 ❤️ · SHATTER!`;
+      popupText = `🌊 SAGARA${rankLabel} +1 ❤️ · SHATTER!`;
       fxTone = 'blocked';
     }
 
     setSummonCutscene({ comp, dmg, bonusPts, heal, bonusTime, popupText, fxTone, removeOptions, grantShield, grantFury, shatterArmor });
-  };
-
-  const useRelicItem = (relic) => {
-    if (!active || usedRelic || answerState || koState || shrineOpen || summonCutscene) return;
-    unlockArenaAudio();
-    playArenaSound('relic', soundEnabled);
-    setUsedRelic(true);
-    let dmg = 0;
-    let heal = 0;
-    let extraTime = 0;
-    let fxTone = 'hit';
-    if (relic.id === 'dragon-heart') {
-      setWhetstoneBonus((w) => w + 20);
-      setDamagePopup({ id: Date.now(), text: '🐉 DRAGON HEART · +20 NEXT STRIKE!', tone: 'crit' });
-    } else if (relic.id === 'divine-eye' && current?.options) {
-      setRemovedOptions((prev) => {
-        if (prev.length >= 2) return prev;
-        const cand = shuffle(current.options.map((_, idx) => idx).filter((idx) => idx !== current.answer && !prev.includes(idx)));
-        return [...prev, ...cand.slice(0, 2 - prev.length)];
-      });
-      setDamagePopup({ id: Date.now(), text: '👁️ DIVINE EYE · WEAKNESS EXPOSED!', tone: 'hit' });
-    } else if (relic.id === 'time-fragment') {
-      extraTime = 14;
-      setDamagePopup({ id: Date.now(), text: '⏳ TIME FRAGMENT · +14s SLOW!', tone: 'hit' });
-    } else if (relic.id === 'heart-valoria') {
-      heal = 1;
-      setShieldActive(true);
-      fxTone = 'blocked';
-      setDamagePopup({ id: Date.now(), text: '❤️ HEART OF VALORIA · SHIELD +1 ❤️!', tone: 'blocked' });
-    } else if (relic.id === 'godslayer-rune') {
-      dmg = 35;
-      fxTone = 'crit';
-      setBossArmor(0);
-      setStaggered(true);
-      setDamagePopup({ id: Date.now(), text: '⚡ GODSLAYER RUNE -35 HP · ARMOR BREAK!', tone: 'crit' });
-    }
-    const nextHp = Math.max(0, run.hp - dmg);
-    const nextLives = Math.min(run.maxLives, run.lives + heal);
-    if (dmg > 0 || fxTone === 'blocked') setBattleFx(fxTone);
-    setRun((prev) => ({ ...prev, hp: nextHp, lives: nextLives, seconds: prev.seconds + extraTime }));
-    if (nextHp <= 0) {
-      setKoState('monster-ko');
-      timeoutRef.current = window.setTimeout(() => {
-        finish(true, run.score + 120, Math.max(run.maxCombo || 0, run.combo), nextLives, 0, true);
-      }, 750);
-    } else {
-      timeoutRef.current = window.setTimeout(() => {
-        setBattleFx('');
-        setDamagePopup(null);
-      }, 950);
-    }
   };
 
   const completeSummonCutscene = () => {
@@ -966,31 +912,8 @@ export default function Arena() {
     }
   };
 
-  const claimShrineBlessing = (choice) => {
-    if (!shrineOpen) return;
-    unlockArenaAudio();
-    playArenaSound('powerup', soundEnabled);
-    setShrineOpen(false);
-    setShrineUsed(true);
-    if (choice === 'heal') {
-      setRun((prev) => ({ ...prev, lives: Math.min(prev.maxLives, prev.lives + 1) }));
-      setDamagePopup({ id: Date.now(), text: '💧 AMRIT BLESSING +1 ❤️!', tone: 'blocked' });
-    } else if (choice === 'whetstone') {
-      setWhetstoneBonus(15);
-      setDamagePopup({ id: Date.now(), text: '⚔️ BLADE HONED +15 DMG!', tone: 'crit' });
-    } else if (choice === 'oracle' && current?.options) {
-      setRemovedOptions((prev) => {
-        if (prev.length >= 2) return prev;
-        const cand = shuffle(current.options.map((_, idx) => idx).filter((idx) => idx !== current.answer && !prev.includes(idx)));
-        return [...prev, ...cand.slice(0, 1)];
-      });
-      setDamagePopup({ id: Date.now(), text: '🔮 ORACLE EYE · 1 OPTION REMOVED!', tone: 'hit' });
-    }
-    timeoutRef.current = window.setTimeout(() => setDamagePopup(null), 900);
-  };
-
   const triggerHeroAbility = () => {
-    if (!active || heroAbilityUsed || answerState || koState || shrineOpen || summonCutscene) return;
+    if (!active || heroAbilityUsed || answerState || koState || summonCutscene) return;
     unlockArenaAudio();
     setHeroAbilityUsed(true);
 
@@ -1060,7 +983,7 @@ export default function Arena() {
   };
 
   const choose = (index) => {
-    if (!active || answerState || koState || shrineOpen) return;
+    if (!active || answerState || koState) return;
     const correct = index === current.answer;
     if (!correct) setMistakes((items) => [...items, { q: current.q, options: current.options, answer: current.answer, chosen: index < 0 ? 'Time expired' : current.options[index], explanation: current.explanation || EXPLANATIONS[current.q] || '' }]);
     const shieldBlocked = !correct && shieldActive;
@@ -1069,17 +992,15 @@ export default function Arena() {
     if (isCrit) setCritLanded(true);
     const dmgMultiplier = furyActive ? 2 : 1;
     const critBonusDmg = nextCombo >= 3 ? 10 : 0;
-    const stanceBonusDmg = stance === 'berserk' ? 15 : 0;
-    const rawDamage = correct ? run.damage * dmgMultiplier + critBonusDmg + stanceBonusDmg + whetstoneBonus : 0;
+    const rawDamage = correct ? run.damage * dmgMultiplier + critBonusDmg + whetstoneBonus : 0;
     const staggerMult = staggered && correct ? 1.5 : 1;
     const totalDamage = Math.round(rawDamage * staggerMult);
     const allClearFinisher = correct && run.round + 1 >= run.maxRounds && mistakes.length === 0;
     const hp = allClearFinisher ? 0 : Math.max(0, run.hp - totalDamage);
     const furyScoreMult = furyActive ? 1.5 : 1;
-    const stanceScoreMult = stance === 'berserk' ? 1.35 : 1;
     const staggerPts = staggered && correct ? 150 : 0;
     const survivalScale = mode === 'endless' ? 1 + Math.min(nextCombo, 5) * 0.15 : 1;
-    const gainedPts = correct ? Math.round((100 + Math.min(run.combo, 4) * 25) * run.multiplier * furyScoreMult * stanceScoreMult * survivalScale) + staggerPts : 0;
+    const gainedPts = correct ? Math.round((100 + Math.min(run.combo, 4) * 25) * run.multiplier * furyScoreMult * survivalScale) + staggerPts : 0;
     const score = run.score + gainedPts;
     const maxCombo = Math.max(run.maxCombo || 0, nextCombo);
     const bonusLife = mode === 'endless' && correct && nextCombo > 0 && nextCombo % 3 === 0 && run.lives < run.maxLives ? 1 : 0;
@@ -1090,7 +1011,6 @@ export default function Arena() {
     let extraSeconds = 0;
     if (correct) {
       if (whetstoneBonus) setWhetstoneBonus(0);
-      if (stance === 'aegis' && nextCombo % 2 === 0 && !shieldActive) setShieldActive(true);
       if (staggered) {
         nextStagger = false;
         nextArmor = maxBossArmor;
@@ -1142,25 +1062,21 @@ export default function Arena() {
         setRemovedOptions([]);
         setBattleFx('');
         setDamagePopup(null);
-        const stanceTime = stance === 'aegis' ? 4 : 0;
-        setRun((prev) => ({ ...prev, round, hp, lives, combo: nextCombo, maxCombo, score, seconds: run.roundSeconds + extraSeconds + stanceTime }));
+        setRun((prev) => ({ ...prev, round, hp, lives, combo: nextCombo, maxCombo, score, seconds: run.roundSeconds + extraSeconds }));
         setAnswerState('');
-        if (!shrineUsed && round === Math.floor(run.maxRounds / 2)) {
-          setShrineOpen(true);
-        }
       }, 800);
     }
   };
 
   useEffect(() => {
-    if (!active || answerState || koState || summonCutscene || shrineOpen) return undefined;
+    if (!active || answerState || koState || summonCutscene) return undefined;
     if (run.seconds === 0) { choose(-1); return undefined; }
     const timer = window.setInterval(() => setRun((prev) => ({ ...prev, seconds: Math.max(0, prev.seconds - 1) })), 1000);
     return () => window.clearInterval(timer);
-  }, [active, answerState, koState, summonCutscene, shrineOpen, run.round, run.seconds]);
+  }, [active, answerState, koState, summonCutscene, run.round, run.seconds]);
 
   useEffect(() => {
-    if (!active || answerState || koState || summonCutscene || shrineOpen) return undefined;
+    if (!active || answerState || koState || summonCutscene) return undefined;
     const onKeyDown = (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const idxMap = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
@@ -1174,7 +1090,7 @@ export default function Arena() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [active, answerState, koState, summonCutscene, shrineOpen, run.round, run.questions, removedOptions]);
+  }, [active, answerState, koState, summonCutscene, run.round, run.questions, removedOptions]);
 
   const activeGuardian = activeRoute[run.jungleStage] || activeRoute[jungleStage];
   const hpPercent = run.maxHp ? Math.max(0, Math.round((run.hp / run.maxHp) * 100)) : 0;
@@ -1196,7 +1112,7 @@ export default function Arena() {
   const activeStageStats = getStageBattleStats(activeModeWithDaily, isFinalBossNext);
   const currentStageNum = Math.min((run.jungleStage ?? jungleStage) + 1, activeRoute.length);
   const currentStageName = activeGuardian?.stageName || activeMapMeta.title || activeGuardian?.place || 'Realm Arena';
-  const selectRealmMap = (mapEntry, openStoryIntro = true) => {
+  const selectRealmMap = (mapEntry, openStoryIntro = false) => {
     if (active || mapMarch) return;
     unlockArenaAudio();
     playArenaSound('powerup', soundEnabled);
@@ -1294,7 +1210,7 @@ export default function Arena() {
                     onClick={() => selectRealmMap(mapItem)}
                   >
                     <strong>Map {mapItem.mapNumber}: {mapItem.title}</strong>
-                    <small>{mapItem.weatherBadge} · {mapItem.levelRange}</small>
+                    <small>{mapItem.weatherBadge} · {mapItem.actLabel}</small>
                     <div className="atlas-mini-frame">
                       <RealmMiniMap terrain={mapItem.terrain} weather={mapItem.weather} />
                     </div>
@@ -1319,7 +1235,7 @@ export default function Arena() {
 
     {showDefeat && <div className="arena-defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-defeat-title"><div className="defeat-embers" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 41 + 9) % 100}%`, animationDelay: `${(index % 7) * 0.18}s` }}/>)}</div><section className="arena-defeat-card"><button type="button" className="dragon-victory-close" onClick={() => setShowDefeat(false)} aria-label="Close battle summary">×</button><div className="arena-defeat-scene" aria-hidden="true"><span className="defeat-guardian"><BossMonsterSvg biome={activeRoute[lastOutcome.guardianIndex]?.biome || 'citadel'} questId={activeQuest} size={78}/></span><span className="defeat-broken-shield">💔</span><span className="defeat-slash">⚡</span></div><span className="eyebrow defeat-eyebrow"><Skull size={14}/> STAGE HELD · TRY AGAIN</span><h2 id="arena-defeat-title">{activeRoute[lastOutcome.guardianIndex]?.name} stood strong!</h2><p>The boss countered with {activeRoute[lastOutcome.guardianIndex]?.attack || 'a heavy blow'} ({lastOutcome.remainingHp} vitality left). Your effort still earned leaderboard points and XP.</p><div className="victory-score-strip defeat-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 10} XP</b><small>Effort XP</small></span></div><div className="dragon-victory-actions">{mistakes.length > 0 && <button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</button>}<button type="button" className={mistakes.length > 0 ? 'secondary-button' : 'primary-button'} onClick={() => start(true)}><RotateCcw size={15}/> Rematch {activeRoute[lastOutcome.guardianIndex]?.name}</button><button type="button" className="secondary-button" onClick={() => setShowDefeat(false)}>Back to map</button></div></section></div>}
 
-    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {activeMapMeta.title.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span><h1>{activeMapMeta.storyTitle}</h1><p>{activeMapMeta.storyHook}</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'} · {category.toUpperCase()}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowArenaOverview(true); }}><Compass size={14}/> Arena Guide</button><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> Switch World</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Story</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Audio On' : 'Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><PlayableHeroSvg heroId={selectedHeroId} size={94}/><i>{realmTerrain === 'river' ? <CompanionSvg id="garuda" size={38}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={40}/>}</i></div></header>
+    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {activeMapMeta.title.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span><h1>{activeMapMeta.storyTitle}</h1><p>{activeMapMeta.storyHook}</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'} · {category.toUpperCase()}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowArenaOverview(true); }}><BookOpen size={14}/> Chronicle</button><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> 7 Maps</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Story</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Audio On' : 'Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><PlayableHeroSvg heroId={selectedHeroId} size={94}/><i>{realmTerrain === 'river' ? <CompanionSvg id="garuda" size={38}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={40}/>}</i></div></header>
 
     <div className="arena-hub-tabs" role="tablist" aria-label="Skill Up Arena sections">
       <button type="button" role="tab" aria-selected={arenaTab === 'play'} className={arenaTab === 'play' ? 'active' : ''} onClick={() => setArenaTab('play')}>⚔️ Campaign &amp; Battle</button>
@@ -1662,7 +1578,7 @@ export default function Arena() {
           <div className="tekken-fighter-plate hero-plate">
             <div className="tekken-plate-head">
               <b>{activeCompanion ? `${activeCompanion.name.toUpperCase()} & ${heroDisplayName}` : heroDisplayName}</b>
-              <span className="tekken-stance-tag">{stance.toUpperCase()}</span>
+              <span className="tekken-stance-tag">{activeHeroMeta.role.toUpperCase()}</span>
             </div>
             <div className="tekken-hearts-bar" aria-label={`${run.lives} hearts remaining`}>
               {Array.from({ length: run.maxLives }, (_, i) => (
@@ -1738,14 +1654,11 @@ export default function Arena() {
         <div className="arena-battle-tactics-strip">
           <div className="arena-combo-meter" aria-label={`Combo ${run.combo}`}>
             <div className="combo-pips">{[1, 2, 3, 4, 5].map((pip) => <i key={pip} className={run.combo >= pip ? 'lit' : ''}/>)}</div>
-            <span className="arena-combo">{shieldActive ? '🛡️ SHIELD READY' : furyActive ? '⚡ FURY 2×' : whetstoneBonus ? '⚔️ +15 HONED' : run.combo >= 3 ? `🔥 ${run.combo}× CRIT!` : run.combo >= 1 ? `${run.combo}× COMBO` : 'COMBO READY'}</span>
+            <span className="arena-combo">{shieldActive ? '🛡️ SHIELD READY' : furyActive ? '⚡ FURY 2×' : run.combo >= 3 ? `🔥 ${run.combo}× CRIT!` : run.combo >= 1 ? `${run.combo}× COMBO` : 'COMBO READY'}</span>
           </div>
-          <div className="arena-stance-bar" role="group" aria-label="Battle Stance">
-            <span>STANCE &amp; HERO POWER</span>
+          <div className="arena-stance-bar" role="group" aria-label="Warrior Signature Ability">
+            <span>{activeHeroMeta.name.toUpperCase()} SPECIAL ART</span>
             <div className="stance-pills">
-              <button type="button" className={stance === 'valor' ? 'active' : ''} onClick={() => setStance('valor')} disabled={Boolean(answerState)}>⚔️ Valor <small>Balanced</small></button>
-              <button type="button" className={stance === 'berserk' ? 'active berserk' : ''} onClick={() => setStance('berserk')} disabled={Boolean(answerState)}>🔥 Berserk <small>+15 DMG · 1.35×</small></button>
-              <button type="button" className={stance === 'aegis' ? 'active aegis' : ''} onClick={() => setStance('aegis')} disabled={Boolean(answerState)}>🛡️ Aegis <small>+4s · Shield 2×</small></button>
               <button
                 type="button"
                 className={`hero-signature-ability-btn hero-${selectedHeroId} ${heroAbilityUsed ? 'used' : 'ready'}`}
@@ -1759,22 +1672,8 @@ export default function Arena() {
           </div>
         </div>
 
-        {shrineOpen && (
-          <div className="arena-shrine-event" role="dialog" aria-label="Mid-Battle Shrine Blessing">
-            <div className="shrine-copy">
-              <span className="eyebrow"><Sparkles size={13}/> BATTLEFIELD SHRINE · CHOOSE ONE BLESSING</span>
-              <b>An ancient spirit altar opens before the next wave! (Timer paused)</b>
-            </div>
-            <div className="shrine-options">
-              <button type="button" onClick={() => claimShrineBlessing('heal')}>💧 Drink Amrit <small>+1 ❤️ Heart</small></button>
-              <button type="button" onClick={() => claimShrineBlessing('whetstone')}>⚔️ Hone Blade <small>+15 Next Hit DMG</small></button>
-              <button type="button" onClick={() => claimShrineBlessing('oracle')}>🔮 Oracle Eye <small>Remove 1 wrong option</small></button>
-            </div>
-          </div>
-        )}
-
         <div className="arena-companions">
-          <span>EXTRACTED SUMMONS (RANK {summonRank.rank} · {summonRank.name.toUpperCase()}) · ONCE PER EXPEDITION</span>
+          <span>COMPANIONS &amp; SPIRIT SUMMONS (RANK {summonRank.rank} · {summonRank.name.toUpperCase()}) · CUTSCENE ASSIST</span>
           <div className="companion-summon-row">
             {COMPANIONS.map((comp) => {
               const isUnlocked = unlockedCompanions.includes(comp.id);
@@ -1786,30 +1685,14 @@ export default function Arena() {
                   className={`companion-btn ${!isUnlocked ? 'locked-creature' : used ? 'used' : ''} ${activeCompanion?.id === comp.id ? 'active-ally' : ''}`}
                   disabled={!isUnlocked || used || Boolean(answerState) || Boolean(koState) || Boolean(summonCutscene)}
                   onClick={() => summonCompanion(comp)}
-                  title={!isUnlocked ? `Defeat Map ${comp.unlockOrder + 1} Boss to unlock ${comp.name}!` : used ? `${comp.name} resting until next expedition` : comp.effect}
+                  title={!isUnlocked ? `Defeat Stage Boss to unlock ${comp.name}!` : used ? `${comp.name} resting until next expedition` : comp.effect}
                 >
                   <CompanionSvg id={comp.id} size={28}/>
-                  <span><b>{comp.name}</b><small>{!isUnlocked ? `🔒 Clear Map #${comp.unlockOrder}` : used ? 'Resting' : comp.effect}</small></span>
+                  <span><b>{comp.name}</b><small>{!isUnlocked ? `🔒 Stage #${comp.unlockOrder + 1}` : used ? 'Resting' : comp.effect}</small></span>
                   {!isUnlocked ? <i className="companion-lock-seal">LOCKED</i> : used ? <i className="companion-used-seal">USED</i> : null}
                 </button>
               );
             })}
-          </div>
-          <div className="eclipse-relic-belt" role="group" aria-label="Legendary Power-Ups">
-            <span>LEGENDARY POWER-UPS ({usedRelic ? 'USED THIS BATTLE' : 'CHOOSE 1 RELIC'})</span>
-            <div className="eclipse-relic-pills">
-              {LEGENDARY_RELIC_ITEMS.map((relic) => (
-                <button
-                  key={relic.id}
-                  type="button"
-                  disabled={usedRelic || Boolean(answerState) || Boolean(koState) || Boolean(summonCutscene)}
-                  onClick={() => useRelicItem(relic)}
-                  title={relic.effect}
-                >
-                  {relic.icon} {relic.name} <small>{relic.short}</small>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 

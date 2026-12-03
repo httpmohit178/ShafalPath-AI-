@@ -81,15 +81,15 @@
 ## 5. Skill Up Arena: _Eclipse: Rise of the Last Summoner_
 
 ### 5.1 Seven-Realm Storyline (`ECLIPSE_REALMS`)
-| Map | Level | Realm & Weather | Asur Boss & Mechanic | Quests, Secrets & Major Rewards |
+| Map | Story Act | Realm & Weather | Stage 7 Asur Boss & Mechanic | 7-Stage Flow, Story & Major Rewards |
 | --- | --- | --- | --- | --- |
-| **1** | `Lv 1–15` | **The Forgotten Forest** (`🌸 Whispering Woods`) | **Vrikshasur (वृक्षासुर)** · Break 3 Root Seals (`×1.5` dmg) | 4 main quests + Secret Quest *The Old Wedding Tree* · Unlocks *Shadow Wolf*, *Forest Guardian Charm*, *1st Divine Clue*. |
-| **2** | `Lv 15–30` | **Lost Desert Kingdom (Qasira)** (`☀️ Mirage`) | **Pretasur (प्रेतासुर)** · Break 4 Sun Seals | Protect *Princess Evelyne* vs Duke Malrec · Unlocks *Sand Dragon*, *Sunblade Weapon*, Royal Throne Choice. |
-| **3** | `Lv 30–45` | **Frostfall Kingdom** (`❄️ Glacial Blizzard`) | **Himasur (हिमासुर)** · Break Frozen Pillars | Treaty with *Queen Isolde*, raid *Ashen Citadel*, rescue **King Aldric** · Unlocks *Ice Phoenix*, *Frost Armor*, *Royal Signet*, Captives Choice. |
-| **4** | `Lv 45–60` | **Inferno Abyss** (`🔥 Volcanic Abyss`) | **Bhasmasur (भस्मासुर)** · Overload volcanic armor | Storm *Moonless Tower*, rescue **Queen Seraphina** · Unlocks *Infernal Dragon*, *Flame Sword*, *Royal Reunion*, Escape Choice. |
-| **5** | `Lv 60–75` | **Sunken Atlantis** (`🌊 Abyssal Maelstrom`) | **Samudrasur (समुद्रासुर)** · Calm 3 Ocean Runes | Recover Memory Crystal, learn *Oracle's Truth* · Unlocks *Leviathan*, *Memory Crystal*, Council-Led Valoria vow. |
-| **6** | `Lv 75–90` | **Celestial Empire** (`✨ Celestial Dawn`) | **Narakasur (नरकासुर)** · Three-Form Asur | Pass Trial of the Seven, celebrate **Royal Wedding Vow Renewal** · *Vajra* / *Heart of Valoria*, Guardian Choice. |
-| **7** | `Lv 90–100` | **The Void Dimension** (`🌑 Void Shattering`) | **Shunyasur (शून्यासुर)** · 3 Phases Void War | *Seven Void Gates*, *Origin Memory*, *Last Summoning* · **Three Final Endings**: *Eclipse*, *Guardian*, or *Sacrifice Ending*. |
+| **1** | `Act I (7 Stages)` | **The Forgotten Forest** (`🌸 Whispering Woods`) | **Vrikshasur (वृक्षासुर)** · Break 3 Root Seals (`×1.5` dmg) | Stages 1–6 (*Van-Pishach* to *Rakt-Shwan*) → Secret Quest *The Old Wedding Tree* · Unlocks Spirit *Vanya*, *Forest Guardian Charm*, *1st Divine Clue*. |
+| **2** | `Act II (7 Stages)` | **Lost Desert Kingdom (Qasira)** (`☀️ Mirage`) | **Pretasur (प्रेतासुर)** · Break 4 Sun Seals | Stages 1–6 (*Maru-Skandh* to *Swarna-Sarp*) protecting *Princess Evelyne* · Spirit *Garuda*, *Sunblade*, Royal Throne Choice. |
+| **3** | `Act III (7 Stages)` | **Frostfall Kingdom** (`❄️ Glacial Blizzard`) | **Himasur (हिमासुर)** · Break Frozen Pillars | Stages 1–6 (*Sheeta-Bhediya* to *Kaal-Dwarpal*) + Ashen Citadel rescuing **King Aldric** · Spirit *Nila*, *Frost Armor*, *Royal Signet*. |
+| **4** | `Act IV (7 Stages)` | **Inferno Abyss** (`🔥 Volcanic Abyss`) | **Bhasmasur (भस्मासुर)** · Overload volcanic armor | Stages 1–6 (*Vedi-Pishach* to *Varkhul-Senapati*) + Moonless Tower rescuing **Queen Seraphina** · Spirit *Agni*, *Flame Sword*, *Royal Reunion*. |
+| **5** | `Act V (7 Stages)` | **Sunken Atlantis** (`🌊 Abyssal Maelstrom`) | **Samudrasur (समुद्रासुर)** · Calm 3 Ocean Runes | Stages 1–6 (*Tarang-Pishach* to *Sindhu-Dwarpal*) + *Oracle's Truth* · Spirit *Sagara*, *Memory Crystal*, Council-Led Valoria vow. |
+| **6** | `Act VI (7 Stages)` | **Celestial Empire** (`✨ Celestial Dawn`) | **Narakasur (नरकासुर)** · Three-Form Asur | Stages 1–6 (*Chhaya-Pankh* to *Tri-Roop Senapati*) + **Royal Wedding Vow Renewal** · Spirit *Vajra*, *Heart of Valoria*, Guardian Choice. |
+| **7** | `Act VII (7 Stages)` | **The Void Dimension** (`🌑 Void Shattering`) | **Shunyasur (शून्यासुर)** · 3 Phases Void War | Stages 1–6 (*Dwar-Asur I* to *Antim-Prahari*) + *Origin Memory* · **Three Final Endings**: *Eclipse*, *Guardian*, or *Sacrifice Ending*. |
 
 ### 5.2 Playable Heroes, Companions, Evolution & Relics
 - **4 Playable Heroes (`PLAYABLE_HEROES`):** *Arav* (`Royal Decree Strike`: `30 DMG`, `-1 Armor`, `+10s`), *Aria* (`Chrono-Nova Pulse`: eliminates `2` wrong options, `+12s`, `20 DMG`), *Rudra* (`Shadow Twin-Slash`: `2× Fury`, `+15` next strike, `25 DMG`), *Kavach* (`Immortal Bulwark`: `+1 Heart`, Aegis Shield, `15 DMG`).

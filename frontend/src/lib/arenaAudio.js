@@ -379,6 +379,12 @@ export function playArenaSound(kind, enabled = true) {
       playMetalClash(0, 920);
       playSubImpact(0, 0.11);
       playOrchestralPad(311.13, 0.45, 0.04, 0.02);
+    } else if (kind === 'vs') {
+      playTaikoDrum(72, 0.16, 0, true);
+      playMetalClash(0.05, 760);
+      playSwordSlash(0.1, true);
+      playOrchestralPad(146.83, 0.85, 0.06, 0.02);
+      playPluckNote(293.66, 0.32, 0.058, 0.12);
     } else if (kind === 'powerup' || kind === 'summon') {
       playTaikoDrum(92, 0.09, 0, false);
       playOrchestralPad(220, 0.65, 0.048, 0);
@@ -534,6 +540,22 @@ const MUSIC_THEMES = {
   eclipse: { tempo: 260, lead: 'pluck', bass: [87.31, 92.5, 82.41, 77.78], notes: [174.61, 207.65, 246.94, 293.66, 277.18, 246.94, 207.65, 174.61], drums: true },
   rescue: { tempo: 310, lead: 'flute', bass: [130.81, 164.81, 196.0, 261.63], notes: [523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33], drums: true },
 };
+
+export function speakArenaAnnounce(rawText = '', enabled = true) {
+  if (!enabled || !rawText || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    const clean = String(rawText).replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.rate = 0.94;
+    utter.pitch = 0.88;
+    utter.volume = 0.82;
+    window.speechSynthesis.speak(utter);
+  } catch {
+    /* ignore speech synthesis errors */
+  }
+}
 
 export function stopArenaMusic() {
   if (musicTimer) {

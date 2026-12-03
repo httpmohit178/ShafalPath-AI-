@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Compass, FastForward, Pause, Play, RotateCcw, Sparkles, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from './ArenaArt';
-import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
+import { playArenaSound, speakArenaAnnounce, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
 
 const isCompactDevice = () => typeof window !== 'undefined' && (window.innerWidth <= 980 || window.matchMedia?.('(pointer: coarse)')?.matches);
 
@@ -9,12 +9,12 @@ const easeOutCubic = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 const easeInOutSine = (x) => -(Math.cos(Math.PI * Math.max(0, Math.min(1, x))) - 1) / 2;
 
 const DURATION_MS = {
-  overview: 13500,
-  intro: 12000,
-  travel: 6400,
-  rescue: 11500,
-  summon: 5800,
-  unlock: 6800,
+  overview: 11500,
+  intro: 8500,
+  travel: 4200,
+  rescue: 8500,
+  summon: 4200,
+  unlock: 5000,
 };
 
 const COMPANION_THEMES = {
@@ -1983,10 +1983,17 @@ export default function ArenaVideoCutscene({
     unlockArenaAudio();
     if (type === 'rescue') playArenaSound('victory', soundEnabled);
     else if (type === 'unlock') playArenaSound('summon', soundEnabled);
-    else if (type === 'summon') {
+    else if (type === 'travel') {
+      playArenaSound('vs', soundEnabled);
+      speakArenaAnnounce(`${heroName} versus ${guardian?.name || 'Asur'}!`, soundEnabled);
+    } else if (type === 'summon') {
       playArenaSound('summon', soundEnabled);
       playArenaSound(`summon-${companionId}`, soundEnabled);
+      speakArenaAnnounce(`${companion?.name || 'Spirit Ally'}, unleash spirit strike!`, soundEnabled);
     } else playArenaSound('powerup', soundEnabled);
+    return () => {
+      try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch { /* ignore */ }
+    };
   }, [type, guardian?.name, companionId]);
 
   useEffect(() => {
@@ -2130,17 +2137,17 @@ export default function ArenaVideoCutscene({
 
   if (type === 'overview') {
     if (progress < 0.34) {
-      eyebrow = 'ECLIPSE: RISE OF THE LAST SUMMONER · PROLOGUE (1 / 3)';
-      sceneTitle = 'Seven Realms · Awakened by the Black Crystal!';
-      caption = 'In Eldoria, a mysterious Black Crystal awakens you as The Last Summoner. Journey across 7 Realms—Forgotten Forest to the Void Dimension—against Shunyasur’s prophecy.';
+      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 1 / 3 · THE 4 CHAMPIONS';
+      sceneTitle = 'Four Warriors & the Black Crystal Rise Against the Asurs!';
+      caption = 'Ancient chronicles recall no gods left to fight—instead, four mortal warriors (Arav, Aria, Rudra & Kavach) awaken unique combat arts in Eldoria to battle Shunyasur’s Asur legions across 7 Maps.';
     } else if (progress < 0.68) {
-      eyebrow = 'ECLIPSE: RISE OF THE LAST SUMMONER · ROYAL RESCUE (2 / 3)';
-      sceneTitle = 'Save King Aldric & Queen Seraphina · Evolve Summons!';
-      caption = 'Princess Evelyne leads you across Qasira, Ashen Citadel, and Moonless Tower. Rescue Valoria’s rulers, celebrate their Royal Wedding vows, and evolve Summons from Rank 1 to Rank 5 Divine.';
+      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 2 / 3 · UNIQUE ABILITIES & SUMMONS';
+      sceneTitle = 'Break Asur Shields With Warrior Skills & Spirit Summons!';
+      caption = 'Each warrior commands a signature battle art, while Vanya, Garuda, Nila, Agni, Vajra & Sagara unleash Spirit Summon cutscenes on your degree/role trials!';
     } else {
-      eyebrow = 'ECLIPSE: RISE OF THE LAST SUMMONER · CHOICES & RANKINGS (3 / 3)';
-      sceneTitle = 'Forge Alliances, Climb Ranks & Unlock Three Endings!';
-      caption = `Recruit Elara, Drakon, Lyra & Kael, unlock Legendary Relics, climb leaderboards on your ${trackLabel || 'profile'} track, and decide Valoria’s fate against Shunyasur (शून्यासुर)!`;
+      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 3 / 3 · ROYAL RESCUE & 3 ENDINGS';
+      sceneTitle = 'Rescue Valoria’s Rulers, Clear 7 Stages per Realm & Climb Ranks!';
+      caption = `Protect Princess Evelyne, save King Aldric & Queen Seraphina, conquer each 7-Stage Realm on your ${trackLabel || 'profile'} path, and choose from Three Final Endings.`;
     }
   } else if (type === 'intro') {
     if (mapStory) {
@@ -2324,16 +2331,11 @@ export default function ArenaVideoCutscene({
               <div className="actor-overview-showcase">
                 {progress < 0.34 ? (
                   <>
-                    <div className="overview-orbit-badge">
-                      <PlayableHeroSvg heroId={heroId} size={86} />
-                    </div>
                     <div className="overview-relic-strip">
-                      <RealmRelicSvg kind="sun-prism" size={44} className="cutscene-bounce-1" />
-                      <RealmRelicSvg kind="aurora-beacon" size={44} className="cutscene-bounce-2" />
-                      <RealmRelicSvg kind="forge-anvil" size={44} className="cutscene-bounce-3" />
-                      <RealmRelicSvg kind="city-bell" size={44} className="cutscene-bounce-4" />
-                      <RealmRelicSvg kind="royal-queen" size={44} className="cutscene-bounce-2" />
-                      <RealmRelicSvg kind="eclipse-sundial" size={44} className="cutscene-bounce-1" />
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="king" size={68} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="mage" size={68} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="assassin" size={68} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="guardian" size={68} /></div>
                     </div>
                   </>
                 ) : progress < 0.68 ? (
