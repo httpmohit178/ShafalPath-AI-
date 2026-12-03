@@ -24,6 +24,7 @@ const COMPANION_THEMES = {
   phoenix: { primary: '#fb7185', secondary: '#fdba74', glow: 'rgba(249, 115, 22, 0.4)' },
   vajra: { primary: '#facc15', secondary: '#c084fc', glow: 'rgba(192, 132, 252, 0.42)' },
   leviathan: { primary: '#22d3ee', secondary: '#93c5fd', glow: 'rgba(34, 211, 238, 0.42)' },
+  surya: { primary: '#facc15', secondary: '#e879f9', glow: 'rgba(232, 121, 249, 0.45)' },
 };
 
 function drawUnlockShowcase(ctx, w, h, t, progress, companionId) {
@@ -289,10 +290,10 @@ function drawSummonClash(ctx, w, h, t, progress, companionId) {
         ctx.closePath();
         ctx.fill();
       }
-    } else if (companionId === 'phoenix') {
+    } else if (companionId === 'phoenix' || companionId === 'surya') {
       const sunNova = ctx.createRadialGradient(hitX, hitY, 4, hitX, hitY, waveR * 0.85);
-      sunNova.addColorStop(0, 'rgba(255, 247, 178, 0.55)');
-      sunNova.addColorStop(0.5, 'rgba(249, 115, 22, 0.25)');
+      sunNova.addColorStop(0, 'rgba(255, 247, 178, 0.58)');
+      sunNova.addColorStop(0.5, companionId === 'surya' ? 'rgba(192, 132, 252, 0.34)' : 'rgba(249, 115, 22, 0.25)');
       sunNova.addColorStop(1, 'rgba(249, 115, 22, 0)');
       ctx.fillStyle = sunNova;
       ctx.beginPath();
@@ -2410,8 +2411,9 @@ export default function ArenaVideoCutscene({
                     <CompanionSvg id="garuda" size={42} className="cutscene-bounce-2" />
                     <CompanionSvg id="dolphin" size={42} className="cutscene-bounce-3" />
                     <CompanionSvg id="phoenix" size={42} className="cutscene-bounce-4" />
-                    <CompanionSvg id="vajra" size={42} className="cutscene-bounce-1" />
-                    <CompanionSvg id="leviathan" size={42} className="cutscene-bounce-2" />
+                    <CompanionSvg id="vajra" size={40} className="cutscene-bounce-1" />
+                    <CompanionSvg id="leviathan" size={40} className="cutscene-bounce-2" />
+                    <CompanionSvg id="surya" size={40} className="cutscene-bounce-3" />
                   </div>
                 )}
               </div>
@@ -2433,6 +2435,7 @@ export default function ArenaVideoCutscene({
                     <CompanionSvg id="phoenix" size={46} className="cutscene-bounce-4" />
                     <CompanionSvg id="vajra" size={46} className="cutscene-bounce-1" />
                     <CompanionSvg id="leviathan" size={44} className="cutscene-bounce-2" />
+                    <CompanionSvg id="surya" size={44} className="cutscene-bounce-3" />
                   </div>
                 )}
                 <div
@@ -2543,6 +2546,7 @@ export default function ArenaVideoCutscene({
                     <CompanionSvg id="phoenix" size={46} className="cutscene-bounce-4" />
                     <CompanionSvg id="vajra" size={46} className="cutscene-bounce-1" />
                     <CompanionSvg id="leviathan" size={44} className="cutscene-bounce-2" />
+                    <CompanionSvg id="surya" size={44} className="cutscene-bounce-3" />
                   </div>
                 )}
               </>

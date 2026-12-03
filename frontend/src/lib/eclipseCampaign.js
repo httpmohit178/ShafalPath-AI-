@@ -470,7 +470,7 @@ export const ECLIPSE_REALMS = [
     quests: [
       { id: 'seven-void-gates', name: 'Shatter Seven Rift Seals', detail: 'Unlock the black-sun barriers with all seals won across Maps 1–6.' },
       { id: 'heal-echoes', name: 'Banish Shadow Echoes', detail: 'Prove the 7 Heroes stand unshaken together inside Void gravity.' },
-      { id: 'last-summoning', name: 'The Last Summoning', detail: 'Call Vanya, Garuda, Nila, Agni, Vajra & Sagara together!' },
+      { id: 'last-summoning', name: 'Awaken Dawn Dragon Surya', detail: 'Defeat Void bosses to unlock Surya alongside Vanya..Sagara!' },
       { id: 'final-eclipse', name: 'Overthrow Shunyasur', detail: 'End Shunyasur (शून्यासुर) and choose from Three Final Endings!' },
     ],
     choicePrompt: {
@@ -483,14 +483,14 @@ export const ECLIPSE_REALMS = [
         { id: 'sacrifice-ending', label: 'Peaceful Horizon Ending: Dissolve All Crystals', desc: 'Shatter cursed magic forever so citizens live freely beneath clean blue skies.' },
       ],
     },
-    summonUnlock: 'leviathan',
+    summonUnlock: 'surya',
     gearReward: 'Seven-Star Dawn Sundial',
-    sealReward: 'Final War Won · Seven Realms Reborn',
+    sealReward: 'Final War Won · Void Spirit Surya Awakened',
     heroTitle: 'THE LAST SUMMONER',
     relicKind: 'eclipse-sundial',
     relicShort: 'DAWN SUNDIAL',
     storyTitle: 'Map 7 · Void Dimension · Final War',
-    storyHook: 'The mastermind behind every crisis awaits inside the eclipsed Black Sun! Bring your chosen unlocked Hero & all 6 Spirits against Shunyasur (शून्यासुर).',
+    storyHook: 'The mastermind behind every crisis awaits inside the eclipsed Black Sun! Defeat Void bosses to awaken Solar Dawn Dragon Surya and overthrow Shunyasur (शून्यासुर)!',
     victoryHeadline: 'Shunyasur Defeated · Sunlight Floods All Seven Arenas!',
     victorySummary: 'With Shunyasur destroyed, golden sunrise heals every biome — from blossoming Kala Durg to stormy Van-Gram & frozen Hima-Durg!',
     mapStory: {

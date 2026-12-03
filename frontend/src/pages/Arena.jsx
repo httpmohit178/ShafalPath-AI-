@@ -201,12 +201,21 @@ const FANTASY_ATLAS_MAPS = ECLIPSE_REALMS.map((realm, idx) => {
     stageIndex: idx,
     questId: realm.id === 'void' ? 'eclipse-war' : 'queen-rescue',
     bossBiome: realm.biome,
-    victoryStamp: realm.mapNumber === 6 ? '💐 ROYAL WEDDING!' : realm.mapNumber === 7 ? '🌅 7 REALMS SAVED!' : `✨ MAP ${realm.mapNumber} SEALED!`,
-    completeHeadline: realm.mapNumber === 6 ? 'Grand Royal Wedding & Heart of Valoria!' : realm.mapNumber === 7 ? 'Eclipse: Seven Realms Reborn in Dawn!' : `${realm.title} Conquered · Stage 7 Cleared!`,
+    victoryStamp: realm.mapNumber === 1 ? '💐 ROYAL MARRIAGE!' : realm.mapNumber === 4 ? '❄️ DAUGHTER SAVED!' : realm.mapNumber === 7 ? '🌅 7 REALMS SAVED!' : `✨ MAP ${realm.mapNumber} SEALED!`,
+    completeHeadline: realm.victoryHeadline || `${realm.title} Conquered · Stage 7 Cleared!`,
     completeReward: `${realm.gearReward} · ${realm.sealReward}`,
     route: realmStages,
   };
 });
+
+const mapProgressStorageKey = (userId, realmId) => `safalpath-arena-map-progress-v3-${userId}-${realmId}`;
+const readAllMapProgress = (userId) => {
+  const progressObj = {};
+  ECLIPSE_REALMS.forEach((realm) => {
+    progressObj[realm.id] = Math.max(0, Math.min(realm.stages?.length || 7, Number(localStorage.getItem(mapProgressStorageKey(userId, realm.id))) || 0));
+  });
+  return progressObj;
+};
 
 const QUEST_CAMPAIGNS = {
   'queen-rescue': {
@@ -334,12 +343,13 @@ const DAILY_BOUNTIES = [
   { id: 'mode-trial', title: 'Mode Specialist', detail: 'Finish a Speed Blitz, Tactical Scenarios, or Champion Defense run', reward: 120 },
 ];
 const COMPANIONS = [
-  { id: 'wolf', name: 'Vanya', role: 'Forest Spirit', effect: '-20 HP Strike + +100 pts', unlockOrder: 0 },
-  { id: 'garuda', name: 'Garuda', role: 'Sky Vanguard', effect: '-15 HP + Remove 2 options', unlockOrder: 1 },
-  { id: 'dolphin', name: 'Nila', role: 'Tide Healer', effect: 'Shield + Heal +1 ❤️', unlockOrder: 2 },
-  { id: 'phoenix', name: 'Agni', role: 'Ember Phoenix', effect: 'Fury 2× · -15 HP · +10s', unlockOrder: 3 },
-  { id: 'vajra', name: 'Vajra', role: 'Thunder Guardian', effect: '-30 HP + Shatter Armor!', unlockOrder: 4 },
-  { id: 'leviathan', name: 'Sagara', role: 'Ocean Spirit', effect: '+1 ❤️ · Shatter + 150 pts', unlockOrder: 5 },
+  { id: 'wolf', name: 'Vanya', role: 'Forest Spirit · Map 1', effect: '-20 HP Strike + +100 pts', unlockOrder: 0, unlockMapId: 'forest', unlockMapNumber: 1, unlockMapLabel: 'Map 1 · Kala Durg', unlockStageIdx: 1 },
+  { id: 'garuda', name: 'Garuda', role: 'Sky Vanguard · Map 2', effect: '-15 HP + Remove 2 options', unlockOrder: 1, unlockMapId: 'desert', unlockMapNumber: 2, unlockMapLabel: 'Map 2 · Qasira', unlockStageIdx: 1 },
+  { id: 'dolphin', name: 'Nila', role: 'Tide Healer · Map 3', effect: 'Shield + Heal +1 ❤️', unlockOrder: 2, unlockMapId: 'van-gram', unlockMapNumber: 3, unlockMapLabel: 'Map 3 · Van-Gram', unlockStageIdx: 1 },
+  { id: 'phoenix', name: 'Agni', role: 'Ember Phoenix · Map 4', effect: 'Fury 2× · -15 HP · +10s', unlockOrder: 3, unlockMapId: 'frost', unlockMapNumber: 4, unlockMapLabel: 'Map 4 · Hima-Durg', unlockStageIdx: 1 },
+  { id: 'vajra', name: 'Vajra', role: 'Thunder Guardian · Map 5', effect: '-30 HP + Shatter Armor!', unlockOrder: 4, unlockMapId: 'dwarf', unlockMapNumber: 5, unlockMapLabel: 'Map 5 · Kaal-Kshetra', unlockStageIdx: 1 },
+  { id: 'leviathan', name: 'Sagara', role: 'Ocean Spirit · Map 6', effect: '+1 ❤️ · Shatter + 150 pts', unlockOrder: 5, unlockMapId: 'atlantis', unlockMapNumber: 6, unlockMapLabel: 'Map 6 · Atlantis', unlockStageIdx: 1 },
+  { id: 'surya', name: 'Surya', role: 'Dawn Dragon · Map 7', effect: '2× Fury · -35 HP · Shatter · +1 ❤️', unlockOrder: 6, unlockMapId: 'void', unlockMapNumber: 7, unlockMapLabel: 'Map 7 · Void Eclipse', unlockStageIdx: 1 },
 ];
 const PLAYABLE_HEROES = [
   { id: 'king', name: 'Arav', role: 'Sovereign King · Unlocked', icon: '⚔️', abilityName: 'Royal Decree Strike', abilityDesc: '30 DMG · -1 Armor · +10s · Map 1 Queen Rescue & Map 5 Rival Duel' },
@@ -352,7 +362,7 @@ const PLAYABLE_HEROES = [
 ];
 const readArenaBadges = () => { try { const badges = JSON.parse(localStorage.getItem('safalpath-arena-badges') || '[]'); return Array.isArray(badges) ? badges : []; } catch { return []; } };
 const readUsedCompanions = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(data) ? data : []; } catch { return []; } };
-const readUnlockedCompanions = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '["wolf"]'); return Array.isArray(data) && data.length ? data : ['wolf']; } catch { return ['wolf']; } };
+const readUnlockedCompanions = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(data) ? data : []; } catch { return []; } };
 const readGuardianDefeats = () => { try { const data = JSON.parse(localStorage.getItem(SAFAL_DEFEATS_KEY) || '{}'); return data && typeof data === 'object' ? data : {}; } catch { return {}; } };
 const readDailyBounties = (key) => { try { const data = JSON.parse(localStorage.getItem(key) || '{}'); return data && typeof data === 'object' ? data : {}; } catch { return {}; } };
 const shuffle = (items) => [...items].sort(() => Math.random() - 0.5);
@@ -436,11 +446,13 @@ export default function Arena() {
     playArenaSound('powerup', soundEnabled);
   };
   const heroDisplayName = `${selectedHeroId === 'king' ? (activeMapMeta.heroTitle || 'SUMMONER') : activeHeroMeta.name.toUpperCase()} ${user?.name?.split(' ')[0]?.toUpperCase() || 'HERO'}`;
-  const questProgressKey = SAFAL_YATRA_PROGRESS_KEY;
-  const [jungleProgress, setJungleProgress] = useState(() => Math.max(0, Math.min(activeRoute.length, Number(localStorage.getItem(questProgressKey)) || 0)));
+  const questProgressKey = mapProgressStorageKey(currentUserId, selectedRealmId);
+  const [mapProgressMap, setMapProgressMap] = useState(() => readAllMapProgress(currentUserId));
+  const jungleProgress = mapProgressMap[selectedRealmId] ?? 0;
+  const totalRealmsCleared = useMemo(() => ECLIPSE_REALMS.filter((r) => (mapProgressMap[r.id] ?? 0) >= (r.stages?.length || 7)).length, [mapProgressMap]);
   const jungleStage = Math.min(jungleProgress, activeRoute.length - 1);
   const [selectedMapStop, setSelectedMapStop] = useState(jungleStage);
-  useEffect(() => { setSelectedMapStop(jungleStage); }, [jungleStage]);
+  useEffect(() => { setSelectedMapStop(jungleStage); }, [selectedRealmId, jungleStage]);
   const todayKey = new Date().toISOString().slice(0, 10);
   const dailyBestKey = `safalpath-arena-daily-best-${todayKey}`;
   const dailyBountyKey = `safalpath-arena-bounties-${todayKey}`;
@@ -454,8 +466,8 @@ export default function Arena() {
   ];
   const dayNumber = Math.floor(Date.now() / 86400000);
   const dailyModifier = dailyModifiers[dayNumber % dailyModifiers.length];
-  const usedCompanionsKey = `safalpath-arena-used-companions-${currentUserId}-${activeQuest}`;
-  const unlockedCompanionsKey = `safalpath-unlocked-companions-${currentUserId}`;
+  const usedCompanionsKey = `safalpath-arena-used-companions-${currentUserId}-${selectedRealmId}`;
+  const unlockedCompanionsKey = `safalpath-unlocked-companions-v2-${currentUserId}`;
   const [removedOptions, setRemovedOptions] = useState([]);
   const [shieldActive, setShieldActive] = useState(false);
   const [furyActive, setFuryActive] = useState(false);
@@ -502,10 +514,10 @@ export default function Arena() {
     localStorage.setItem('safalpath-arena-best', String(serverBest));
     localStorage.setItem('safalpath-arena-total', String(serverTotal));
     localStorage.setItem('safalpath-arena-wins', String(serverWins));
-    setJungleProgress(Math.max(0, Math.min(activeRoute.length, Number(localStorage.getItem(questProgressKey)) || 0)));
+    setMapProgressMap(readAllMapProgress(currentUserId));
     setUsedCompanions(readUsedCompanions(usedCompanionsKey));
     setUnlockedCompanions(readUnlockedCompanions(unlockedCompanionsKey));
-  }, [currentUserId, activeQuest, questProgressKey, activeRoute.length, usedCompanionsKey, unlockedCompanionsKey, user?.skillArena?.bestScore, user?.skillArena?.totalScore, user?.skillArena?.wins]);
+  }, [currentUserId, selectedRealmId, activeQuest, usedCompanionsKey, unlockedCompanionsKey, user?.skillArena?.bestScore, user?.skillArena?.totalScore, user?.skillArena?.wins]);
 
   const toggleSound = () => {
     unlockArenaAudio();
@@ -621,9 +633,10 @@ export default function Arena() {
       playArenaSound('victory', soundEnabled);
       const next = wins + 1; setWins(next); localStorage.setItem('safalpath-arena-wins', String(next));
       clearedRouteStage = routeStage;
-      const nextProgress = Math.min(activeRoute.length, routeStage + 1);
-      setJungleProgress(nextProgress); localStorage.setItem(questProgressKey, String(nextProgress));
-      const defeatKey = realmTerrain === 'river' ? routeStage : `${realmTerrain}-${routeStage}`;
+      const nextProgress = Math.max(jungleProgress, Math.min(activeRoute.length, routeStage + 1));
+      setMapProgressMap((prev) => ({ ...prev, [selectedRealmId]: nextProgress }));
+      localStorage.setItem(questProgressKey, String(nextProgress));
+      const defeatKey = `${selectedRealmId}-${routeStage}`;
       const updatedDefeats = { ...guardianDefeats, [defeatKey]: (guardianDefeats[defeatKey] || 0) + 1 };
       setGuardianDefeats(updatedDefeats);
       localStorage.setItem(SAFAL_DEFEATS_KEY, JSON.stringify(updatedDefeats));
@@ -632,13 +645,18 @@ export default function Arena() {
       setRelicChest(chestRoll ? { points: [50, 75, 100][Math.floor(Math.random() * 3)], opened: false } : null);
       setShowDefeat(false);
       setPendingChoicePrompt(activeRoute[routeStage]?.choicePrompt || null);
-      const nextCreature = COMPANIONS.find((c) => !unlockedCompanions.includes(c.id));
+      const mapSummon = COMPANIONS.find((c) => c.unlockMapId === selectedRealmId);
+      const shouldUnlockMapSummon = Boolean(
+        mapSummon &&
+        !unlockedCompanions.includes(mapSummon.id) &&
+        (nextProgress >= 2 || routeStage >= (mapSummon.unlockStageIdx ?? 1))
+      );
       const isFinalRouteStage = routeStage === activeRoute.length - 1;
-      if (nextCreature) {
-        const mergedUnlocked = [...unlockedCompanions, nextCreature.id];
+      if (shouldUnlockMapSummon) {
+        const mergedUnlocked = [...unlockedCompanions, mapSummon.id];
         setUnlockedCompanions(mergedUnlocked);
         try { localStorage.setItem(unlockedCompanionsKey, JSON.stringify(mergedUnlocked)); } catch { /* ignore */ }
-        setUnlockCutscene({ comp: nextCreature, guardian: activeRoute[routeStage], isFinalRouteStage });
+        setUnlockCutscene({ comp: mapSummon, guardian: activeRoute[routeStage], isFinalRouteStage });
         setShowRescueVideo(false);
         setShowVictory(false);
       } else if (isFinalRouteStage) {
@@ -742,7 +760,7 @@ export default function Arena() {
     setRun({ ...freshRun(), jungleStage: stage, lives: effectiveLives, hp, maxHp: hp, seconds: rules.seconds, roundSeconds: rules.seconds, maxRounds, maxLives: effectiveLives, damage: rules.damage, multiplier: rules.multiplier, questions });
     try { localStorage.setItem(recentQuestionKey, JSON.stringify([...recent, ...questions.map((item) => item.q)].slice(-80))); } catch { /* Storage can be unavailable in private browsing. */ }
     if (stage === 0 && jungleProgress >= activeRoute.length) {
-      setJungleProgress(0);
+      setMapProgressMap((prev) => ({ ...prev, [selectedRealmId]: 0 }));
       localStorage.setItem(questProgressKey, '0');
       setUsedCompanions([]);
       localStorage.setItem(usedCompanionsKey, '[]');
@@ -869,6 +887,13 @@ export default function Arena() {
       shatterArmor = true;
       popupText = `🌊 SAGARA${rankLabel} +1 ❤️ · SHATTER!`;
       fxTone = 'blocked';
+    } else if (comp.id === 'surya') {
+      dmg = 35 + rankDmg;
+      heal = 1;
+      bonusPts = 180;
+      grantFury = true;
+      shatterArmor = true;
+      popupText = `🌅 SURYA${rankLabel} -${dmg} HP · 2× · SHATTER!`;
     }
 
     setSummonCutscene({ comp, dmg, bonusPts, heal, bonusTime, popupText, fxTone, removeOptions, grantShield, grantFury, shatterArmor });
@@ -1135,7 +1160,7 @@ export default function Arena() {
   const claimedBounties = DAILY_BOUNTIES.filter((b) => dailyBounties[b.id]?.claimed).length;
   const scoutStop = activeRoute[selectedMapStop] || activeRoute[jungleStage];
   const scoutStatus = selectedMapStop < jungleProgress ? 'cleared' : selectedMapStop === jungleStage && jungleProgress < activeRoute.length ? 'current' : 'locked';
-  const scoutDefeats = guardianDefeats[realmTerrain === 'river' ? selectedMapStop : `${realmTerrain}-${selectedMapStop}`] || 0;
+  const scoutDefeats = guardianDefeats[`${selectedRealmId}-${selectedMapStop}`] || 0;
   const placeSuffix = activeGuardian?.biome?.includes('cave') || activeGuardian?.biome === 'dwarf' ? 'Stronghold' : activeMapMeta.terrain === 'river' ? 'Arena' : 'Realm';
   const activeModeMeta = MODES[mode] || MODES.arcade;
   const activeModeWithDaily = mode === 'rivalry' ? { ...activeModeMeta, ...dailyModifier } : activeModeMeta;
@@ -1233,19 +1258,26 @@ export default function Arena() {
             <div className="atlas-cards-grid">
               {FANTASY_ATLAS_MAPS.map((mapItem) => {
                 const selected = selectedRealmId === mapItem.id;
+                const mapProg = mapProgressMap[mapItem.id] ?? 0;
+                const mapCleared = mapProg >= (mapItem.route?.length || 7);
+                const mapSummon = COMPANIONS.find((c) => c.unlockMapId === mapItem.id);
+                const mapSummonOpen = mapSummon && unlockedCompanions.includes(mapSummon.id);
                 return (
                   <button
                     type="button"
                     key={mapItem.id}
-                    className={`atlas-map-tile ${selected ? 'selected' : ''}`}
+                    className={`atlas-map-tile ${selected ? 'selected' : ''} ${mapCleared ? 'map-cleared' : ''}`}
                     onClick={() => selectRealmMap(mapItem)}
                   >
-                    <strong>Map {mapItem.mapNumber}: {mapItem.title}</strong>
+                    <div className="atlas-tile-head">
+                      <strong>Map {mapItem.mapNumber}: {mapItem.title}</strong>
+                      <em className={`atlas-progress-pill ${mapCleared ? 'cleared' : ''}`}>{mapCleared ? '✓ 7/7' : `${mapProg}/7`}</em>
+                    </div>
                     <small>{mapItem.weatherBadge} · {mapItem.actLabel}</small>
                     <div className="atlas-mini-frame">
                       <RealmMiniMap terrain={mapItem.terrain} weather={mapItem.weather} />
                     </div>
-                    <span>{mapItem.storyTitle}</span>
+                    <span>{mapItem.storyTitle}{mapSummon ? ` · ${mapSummonOpen ? '✓' : '🐾'} ${mapSummon.name}` : ''}</span>
                   </button>
                 );
               })}
@@ -1260,7 +1292,7 @@ export default function Arena() {
       </div>
     )}
 
-    {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE · {activeMapMeta.title.toUpperCase()}</span><h2 id="arena-bestiary-title">{activeMapMeta.storyTitle}</h2><p>{activeMapMeta.storyHook}</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{activeRoute.map((guardian, idx) => { const dKey = realmTerrain === 'river' ? idx : `${realmTerrain}-${idx}`; const count = guardianDefeats[dKey] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} stageIndex={idx} bossName={guardian.name} questId={activeQuest} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> VS Clash</button></div></div></article>; })}</div></section></div>}
+    {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE · {activeMapMeta.title.toUpperCase()}</span><h2 id="arena-bestiary-title">{activeMapMeta.storyTitle}</h2><p>{activeMapMeta.storyHook}</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{activeRoute.map((guardian, idx) => { const dKey = `${selectedRealmId}-${idx}`; const count = guardianDefeats[dKey] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} stageIndex={idx} bossName={guardian.name} questId={activeQuest} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> VS Clash</button></div></div></article>; })}</div></section></div>}
 
     {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (activeMapMeta.victoryStamp || '🏆 REALM RESTORED!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king">{activeMapMeta.relicKind === 'royal-queen' ? <RoyalMarriageSvg size={94}/> : activeMapMeta.relicKind === 'princess-rescue' ? <DaughterRescueSvg size={94}/> : <PlayableHeroSvg heroId={selectedHeroId} size={68}/>}</span><span className="victory-garland">{activeMapMeta.relicKind === 'royal-queen' ? '💐💍' : activeMapMeta.relicKind === 'princess-rescue' ? '🌸✨' : (activeMapMeta.mapStory?.victoryEmblem || '✨🔥🏆')}</span><span className="victory-queen"><RealmRelicSvg kind={activeMapMeta.relicKind} size={76}/></span><span className="victory-dragon"><BossMonsterSvg biome={activeRoute[activeRoute.length - 1]?.biome || 'eclipse'} stageIndex={activeRoute.length - 1} bossName={activeRoute[activeRoute.length - 1]?.name || ''} questId={activeQuest} size={62}/></span><span className="victory-crown">{activeMapMeta.relicKind === 'royal-queen' ? '👑' : '✨'}</span></> : <><span className="victory-king"><PlayableHeroSvg heroId={selectedHeroId} size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} stageIndex={run.jungleStage} bossName={activeRoute[run.jungleStage]?.name || ''} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? activeMapMeta.title.toUpperCase() : `STAGE CLEARED · ${activeMapMeta.weatherBadge.toUpperCase()}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? activeMapMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? `${activeMapMeta.victorySummary} (${run.score.toLocaleString()} pts)` : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. Next Battle Stage unlocked.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}{pendingChoicePrompt && <div className="eclipse-story-choice-box" role="group" aria-label={pendingChoicePrompt.prompt}><span className="eyebrow">⚖️ STORY DECISION · {pendingChoicePrompt.speaker.toUpperCase()}</span><p>{pendingChoicePrompt.prompt}</p><div className="eclipse-choice-options">{pendingChoicePrompt.options.map((opt) => <button key={opt.id} type="button" className="eclipse-choice-btn" onClick={() => selectStoryDecision(pendingChoicePrompt.id, opt)}><b>{opt.label}</b><small>{opt.desc}</small></button>)}</div></div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${activeMapMeta.title}` : 'Advance to Next Stage'}</button><button className="secondary-button" onClick={() => { setShowVictory(false); setArenaTab('ranks'); }}>See updated rankings</button></div></section></div>}
 
@@ -1319,21 +1351,28 @@ export default function Arena() {
         </div>
       </div>
       <div className="parchment-atlas-cards">
-        {FANTASY_ATLAS_MAPS.map((mapItem) => (
-          <button
-            type="button"
-            key={mapItem.id}
-            disabled={active || Boolean(mapMarch)}
-            className={`atlas-mini-card ${selectedRealmId === mapItem.id ? 'selected' : ''}`}
-            onClick={() => selectRealmMap(mapItem)}
-          >
-            <b>Map {mapItem.mapNumber}: {mapItem.title}</b>
-            <small>{mapItem.weatherBadge}</small>
-            <div className="atlas-mini-frame">
-              <RealmMiniMap terrain={mapItem.terrain} weather={mapItem.weather} />
-            </div>
-          </button>
-        ))}
+        {FANTASY_ATLAS_MAPS.map((mapItem) => {
+          const mProg = mapProgressMap[mapItem.id] ?? 0;
+          const mCleared = mProg >= (mapItem.route?.length || 7);
+          return (
+            <button
+              type="button"
+              key={mapItem.id}
+              disabled={active || Boolean(mapMarch)}
+              className={`atlas-mini-card ${selectedRealmId === mapItem.id ? 'selected' : ''} ${mCleared ? 'map-cleared' : ''}`}
+              onClick={() => selectRealmMap(mapItem)}
+            >
+              <div className="atlas-tile-head">
+                <b>Map {mapItem.mapNumber}: {mapItem.title}</b>
+                <em className={`atlas-progress-pill ${mCleared ? 'cleared' : ''}`}>{mCleared ? '✓ 7/7' : `${mProg}/7`}</em>
+              </div>
+              <small>{mapItem.weatherBadge}</small>
+              <div className="atlas-mini-frame">
+                <RealmMiniMap terrain={mapItem.terrain} weather={mapItem.weather} />
+              </div>
+            </button>
+          );
+        })}
       </div>
     </section>}
 
@@ -1347,14 +1386,16 @@ export default function Arena() {
             </header>
             <div className="eclipse-companions-list">
               {ECLIPSE_COMPANIONS.map((ally) => {
-                const recruited = jungleProgress >= ally.unlockMap - 1;
+                const allyRealm = ECLIPSE_REALMS.find((r) => r.mapNumber === ally.unlockMap);
+                const allyRealmProg = allyRealm ? (mapProgressMap[allyRealm.id] ?? 0) : 0;
+                const recruited = allyRealmProg >= 2;
                 return (
                   <article key={ally.id} className={`eclipse-ally-card ${recruited ? 'recruited' : 'locked'}`}>
                     <CompanionSvg id={ally.companionArt} size={36} />
                     <div>
                       <b>{ally.name} <small>· {ally.role}</small></b>
                       <span>{ally.abilities.join(' · ')}</span>
-                      <em>{recruited ? `✓ Quest: ${ally.personalQuest}` : `🔒 Join at Map ${ally.unlockMap}`}</em>
+                      <em>{recruited ? `✓ Quest: ${ally.personalQuest}` : `🔒 Defeat 2 bosses in Map ${ally.unlockMap} (${allyRealmProg}/2)`}</em>
                     </div>
                   </article>
                 );
@@ -1377,7 +1418,8 @@ export default function Arena() {
             </div>
             <div className="eclipse-record-stats">
               <div><small>HERO</small><b>{heroDisplayName}</b></div>
-              <div><small>SEALS</small><b>{Math.min(7, jungleProgress)} / 7</b></div>
+              <div><small>REALMS CLEARED</small><b>{totalRealmsCleared} / 7</b></div>
+              <div><small>SUMMONS</small><b>{unlockedCompanions.length} / {COMPANIONS.length}</b></div>
               <div><small>GOLD</small><b>{goldCoins.toLocaleString()} g</b></div>
               <div><small>ENDING</small><b>{storyChoices['final-three-endings']?.label?.split(':')[0] || 'Pending Map 7'}</b></div>
             </div>
@@ -1446,6 +1488,16 @@ export default function Arena() {
                   <small>{stop.place}</small>
                   <b>{stop.name}</b>
                   <em>{cleared ? stop.reward : stop.element}</em>
+                  {index === 1 && (() => {
+                    const mapCreature = COMPANIONS.find((c) => c.unlockMapId === selectedRealmId);
+                    if (!mapCreature) return null;
+                    const awake = unlockedCompanions.includes(mapCreature.id);
+                    return (
+                      <i className={`map-summon-unlock-tag ${awake ? 'unlocked' : ''}`}>
+                        {awake ? `✓ ${mapCreature.name} Awake` : `🐾 Unlocks ${mapCreature.name}`}
+                      </i>
+                    );
+                  })()}
                 </div>
                 {currentStop && !active && (
                   <button type="button" className="jungle-stop-action" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>
@@ -1709,6 +1761,7 @@ export default function Arena() {
             {COMPANIONS.map((comp) => {
               const isUnlocked = unlockedCompanions.includes(comp.id);
               const used = usedCompanions.includes(comp.id);
+              const mapProg = mapProgressMap[comp.unlockMapId] ?? 0;
               return (
                 <button
                   type="button"
@@ -1716,11 +1769,11 @@ export default function Arena() {
                   className={`companion-btn ${!isUnlocked ? 'locked-creature' : used ? 'used' : ''} ${activeCompanion?.id === comp.id ? 'active-ally' : ''}`}
                   disabled={!isUnlocked || used || Boolean(answerState) || Boolean(koState) || Boolean(summonCutscene)}
                   onClick={() => summonCompanion(comp)}
-                  title={!isUnlocked ? `Defeat Stage Boss to unlock ${comp.name}!` : used ? `${comp.name} resting until next expedition` : comp.effect}
+                  title={!isUnlocked ? `Defeat 2 bosses along ${comp.unlockMapLabel} path (${mapProg}/2) to unlock ${comp.name}!` : used ? `${comp.name} resting on this map` : comp.effect}
                 >
                   <CompanionSvg id={comp.id} size={28}/>
-                  <span><b>{comp.name}</b><small>{!isUnlocked ? `🔒 Stage #${comp.unlockOrder + 1}` : used ? 'Resting' : comp.effect}</small></span>
-                  {!isUnlocked ? <i className="companion-lock-seal">LOCKED</i> : used ? <i className="companion-used-seal">USED</i> : null}
+                  <span><b>{comp.name}</b><small>{!isUnlocked ? `🔒 ${comp.unlockMapLabel} (${mapProg}/2)` : used ? 'Resting' : comp.effect}</small></span>
+                  {!isUnlocked ? <i className="companion-lock-seal">MAP {comp.unlockMapNumber}</i> : used ? <i className="companion-used-seal">USED</i> : null}
                 </button>
               );
             })}

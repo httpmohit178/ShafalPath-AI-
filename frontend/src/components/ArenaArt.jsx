@@ -544,6 +544,28 @@ function _CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
       </svg>
     );
   }
+  if (id === 'surya') {
+    // Surya · Astral Dawn Dragon — Solar Eclipse Halo Winged Celestial Dragon for Map 7 Void Realm
+    return (
+      <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="suryaSolarCore" cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stopColor="#fef9c3" />
+            <stop offset="48%" stopColor="#a855f7" />
+            <stop offset="100%" stopColor="#311042" />
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="48" r="38" fill="rgba(168,85,247,0.18)" stroke="#facc15" strokeWidth="1.6" strokeDasharray="6 4" />
+        <g className="svg-wing-l"><path d="M44 50 L10 18 L18 42 L8 58 L38 62 Z" fill="url(#suryaSolarCore)" stroke="#fde047" strokeWidth="1.4" strokeLinejoin="round" /></g>
+        <g className="svg-wing-r"><path d="M56 50 L90 18 L82 42 L92 58 L62 62 Z" fill="url(#suryaSolarCore)" stroke="#fde047" strokeWidth="1.4" strokeLinejoin="round" /></g>
+        <path d="M36 30 L28 10 L44 22 L50 8 L56 22 L72 10 L64 30 Z" fill="#facc15" stroke="#581c87" strokeWidth="1.3" strokeLinejoin="round" />
+        <path d="M32 52 C32 30, 68 30, 68 52 L60 80 L50 88 L40 80 Z" fill="url(#suryaSolarCore)" stroke="#fef08a" strokeWidth="1.8" />
+        <circle className="svg-boss-core" cx="50" cy="58" r="7" fill="#fde047" stroke="#ffffff" strokeWidth="1.4" />
+        <circle cx="42" cy="43" r="2.4" fill="#fef08a" />
+        <circle cx="58" cy="43" r="2.4" fill="#fef08a" />
+      </svg>
+    );
+  }
   if (id === 'leviathan') {
     // Sagara · Ocean Spirit — Sinuous S-Coiled Sea Dragon with Coral Crown & Abyssal Pearl
     return (

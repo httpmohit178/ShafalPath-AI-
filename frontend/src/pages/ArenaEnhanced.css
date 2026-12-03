@@ -7102,3 +7102,67 @@
   transform: translateY(-1px);
 }
 .eclipse-relic-pills button:disabled { opacity: 0.48; cursor: not-allowed; }
+
+/* Per-Map Progress Pills & Summon Path Unlock Tags */
+.atlas-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.atlas-progress-pill {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  color: #334155;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}
+.atlas-progress-pill.cleared {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #4ade80;
+}
+.dark .atlas-progress-pill {
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+.dark .atlas-progress-pill.cleared {
+  background: rgba(21, 128, 61, 0.35);
+  color: #86efac;
+  border-color: #22c55e;
+}
+.map-summon-unlock-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+.map-summon-unlock-tag.unlocked {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #4ade80;
+}
+.dark .map-summon-unlock-tag {
+  background: rgba(120, 53, 15, 0.75);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.55);
+}
+.dark .map-summon-unlock-tag.unlocked {
+  background: rgba(20, 83, 45, 0.75);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.55);
+}
