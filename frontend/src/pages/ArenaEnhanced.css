@@ -3114,3 +3114,75 @@
     margin-top: 10px;
   }
 }
+
+
+/* === Fierce Boss Anatomy Animations, Attack Lunges & Shatter KO === */
+.svg-boss-halo {
+  transform-origin: center;
+  animation: bossHaloSpin 14s linear infinite;
+}
+
+.svg-boss-jaw {
+  transform-origin: center;
+  animation: bossJawSnarl 2.6s ease-in-out infinite;
+}
+
+.svg-boss-core {
+  transform-origin: center;
+  animation: bossCorePulse 1.6s ease-in-out infinite alternate;
+}
+
+.arena-battle.fx-lunge .arena-enemy-stage {
+  animation: bossAttackLunge 0.56s cubic-bezier(0.22, 1.35, 0.36, 1);
+  box-shadow: 0 0 28px rgba(225, 29, 72, 0.65);
+}
+
+.arena-battle.ko-monster-ko .arena-enemy-stage {
+  animation: bossDefeatCollapse 0.85s ease-out forwards;
+}
+
+@keyframes bossHaloSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bossJawSnarl {
+  0%, 75%, 100% { transform: translateY(0); }
+  85% { transform: translateY(2.5px) scaleY(1.12); }
+}
+
+@keyframes bossCorePulse {
+  from { opacity: 0.72; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.14); }
+}
+
+@keyframes bossAttackLunge {
+  0% { transform: translateX(0) scale(1); }
+  36% { transform: translateX(-46px) scale(1.18) rotate(-8deg); filter: brightness(1.3) drop-shadow(0 0 20px #f43f5e); }
+  70% { transform: translateX(-18px) scale(1.06) rotate(-3deg); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes bossDefeatCollapse {
+  0% { transform: scale(1) rotate(0); filter: brightness(1.6); opacity: 1; }
+  35% { transform: translateX(6px) scale(1.1) rotate(6deg); filter: brightness(2.5) contrast(1.4); opacity: 1; }
+  100% { transform: translateY(22px) scale(0.55) rotate(22deg); filter: grayscale(1); opacity: 0.25; }
+}
+
+@media (max-width: 480px) {
+  @keyframes bossAttackLunge {
+    0% { transform: translateX(0) scale(1); }
+    36% { transform: translateX(-26px) scale(1.12) rotate(-6deg); }
+    100% { transform: translateX(0) scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-boss-halo,
+  .svg-boss-jaw,
+  .svg-boss-core,
+  .arena-battle.fx-lunge .arena-enemy-stage,
+  .arena-battle.ko-monster-ko .arena-enemy-stage {
+    animation: none !important;
+  }
+}

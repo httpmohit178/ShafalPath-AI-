@@ -200,17 +200,54 @@ function drawPalaceSilhouette(ctx, xBase, h, flip = false) {
   ctx.restore();
 }
 
-function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf') {
+function drawSolarEclipse(ctx, w, h, t, healed = false) {
+  const cx = w * 0.52;
+  const cy = h * 0.28;
+  const r = Math.min(34, Math.min(w, h) * 0.11);
+  const coronaR = r * (healed ? 3.8 : 2.6 + Math.sin(t * 4) * 0.18);
+  const glow = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, coronaR);
+  if (healed) {
+    glow.addColorStop(0, '#ffffff');
+    glow.addColorStop(0.28, 'rgba(253, 224, 71, 0.92)');
+    glow.addColorStop(0.62, 'rgba(249, 115, 22, 0.42)');
+    glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+  } else {
+    glow.addColorStop(0, 'rgba(253, 224, 71, 0.9)');
+    glow.addColorStop(0.32, 'rgba(234, 88, 12, 0.55)');
+    glow.addColorStop(0.68, 'rgba(147, 51, 234, 0.28)');
+    glow.addColorStop(1, 'rgba(15, 10, 35, 0)');
+  }
+  ctx.save();
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, coronaR, 0, Math.PI * 2);
+  ctx.fill();
+  if (!healed) {
+    ctx.fillStyle = '#070514';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf', questId = 'queen-rescue') {
   const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.forest;
+  const isAstral = questId === 'sun-crown';
   const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, pal.skyTop);
-  grad.addColorStop(0.55, pal.skyMid);
+  grad.addColorStop(0, isAstral && type !== 'rescue' ? '#09061a' : pal.skyTop);
+  grad.addColorStop(0.55, isAstral && type !== 'rescue' ? '#231645' : pal.skyMid);
   grad.addColorStop(1, pal.skyBot);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
+  // Total Solar Eclipse or radiant sunrise in Quest II
+  if (isAstral) {
+    drawSolarEclipse(ctx, w, h, t, type === 'rescue' && progress > 0.36);
+  }
+
   // Subtle volumetric light rays
-  drawGodRays(ctx, w, h, t, pal.ray);
+  drawGodRays(ctx, w, h, t, isAstral ? 'rgba(253, 224, 71, 0.1)' : pal.ray);
 
   // Stars & glowing moon with halo
   if (type === 'intro' || biome === 'cave' || biome === 'citadel' || biome === 'ocean') {
@@ -400,13 +437,41 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     ctx.stroke();
   }
 
-  // Intro Scene 1: Dragon energy tether + fire aura; Scene 2: Golden Summon Mandala
+  // Intro Scene 1: Dragon breath / Quest II shattering crown rays; Scene 2: Summon Mandala
   if (type === 'intro') {
     if (progress >= 0.14 && progress < 0.44) {
+      const beamT = (progress - 0.14) / 0.3;
+      if (questId === 'sun-crown') {
+        // 7 Crown shards blasting across the eclipsed sky
+        for (let sh = 0; sh < 7; sh += 1) {
+          const ang = -Math.PI * 0.85 + (sh / 6) * Math.PI * 0.7;
+          const sx = w * 0.52 + Math.cos(ang) * (beamT * w * 0.46);
+          const sy = h * 0.34 + Math.sin(ang) * (beamT * h * 0.35);
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // Dragon sweeping fire breath & golden sky-chain tether
+        ctx.save();
+        const flameGrad = ctx.createLinearGradient(w * 0.48, h * 0.32, w * 0.18, h * 0.72);
+        flameGrad.addColorStop(0, 'rgba(253, 224, 71, 0.88)');
+        flameGrad.addColorStop(0.5, 'rgba(249, 115, 22, 0.55)');
+        flameGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * (0.46 + beamT * 0.25), h * 0.38);
+        ctx.lineTo(w * 0.12, h * 0.72);
+        ctx.lineTo(w * 0.28, h * 0.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
       const ringRadius = 22 + Math.sin(t * 10) * 6;
-      const cx = w * (0.48 + ((progress - 0.14) / 0.3) * 0.32);
-      const cy = h * (0.62 - ((progress - 0.14) / 0.3) * 0.28);
-      ctx.strokeStyle = 'rgba(255, 185, 75, 0.78)';
+      const cx = w * (0.48 + beamT * 0.32);
+      const cy = h * (0.62 - beamT * 0.28);
+      ctx.strokeStyle = 'rgba(255, 185, 75, 0.85)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
@@ -417,14 +482,38 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
       ctx.save();
       ctx.translate(mx, my);
       ctx.rotate(t * 1.4);
-      ctx.strokeStyle = 'rgba(255, 224, 125, 0.65)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 224, 125, 0.75)';
+      ctx.lineWidth = 2.4;
       ctx.setLineDash([8, 6]);
       ctx.beginPath();
-      ctx.arc(0, 0, Math.min(82, w * 0.2), 0, Math.PI * 2);
+      ctx.arc(0, 0, Math.min(86, w * 0.22), 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
+  }
+
+  // Travel wind rush + hero blade confrontation slash
+  if (type === 'travel') {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 1.4;
+    for (let wLine = 0; wLine < 9; wLine += 1) {
+      const wy = h * (0.18 + wLine * 0.08);
+      const wx = ((t * 540 + wLine * 130) % (w + 140)) - 140;
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.lineTo(wx + 95, wy);
+      ctx.stroke();
+    }
+    if (progress > 0.68) {
+      const slashT = (progress - 0.68) / 0.32;
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - slashT * 0.5).toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(w * 0.74, h * 0.58, 36 + slashT * 38, -0.9, 1.1);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   // Atmospheric biome particles + travel dust trail
@@ -763,6 +852,7 @@ export default function ArenaVideoCutscene({
   const roarPlayedRef = useRef(false);
   const summonPlayedRef = useRef(false);
   const impactPlayedRef = useRef(false);
+  const travelSlashRef = useRef(false);
 
   const biome = type === 'intro' ? 'citadel' : type === 'rescue' ? 'island' : (guardian?.biome || 'forest');
   const musicTheme = type === 'intro' ? 'intro' : type === 'rescue' ? 'rescue' : biome;
@@ -773,6 +863,7 @@ export default function ArenaVideoCutscene({
     roarPlayedRef.current = false;
     summonPlayedRef.current = false;
     impactPlayedRef.current = false;
+    travelSlashRef.current = false;
     elapsedRef.current = 0;
     setProgress(0);
     setPlaying(true);
@@ -832,11 +923,15 @@ export default function ArenaVideoCutscene({
         impactPlayedRef.current = true;
         playArenaSound(companionId === 'dolphin' ? 'blocked' : companionId === 'garuda' ? 'hit' : 'crit', soundEnabled);
       }
+      if (type === 'travel' && p >= 0.68 && !travelSlashRef.current) {
+        travelSlashRef.current = true;
+        playArenaSound('hit', soundEnabled);
+      }
 
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
-        if (ctx) drawBiomeScene(ctx, canvas.width, canvas.height, now * 0.001, biome, type, p, companionId);
+        if (ctx) drawBiomeScene(ctx, canvas.width, canvas.height, now * 0.001, biome, type, p, companionId, questId);
       }
 
       if (p >= 1 && !doneRef.current && (type === 'travel' || type === 'summon')) {
@@ -849,7 +944,7 @@ export default function ArenaVideoCutscene({
 
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
-  }, [playing, duration, biome, type, companionId, soundEnabled, onComplete]);
+  }, [playing, duration, biome, type, companionId, questId, soundEnabled, onComplete]);
 
   const replay = () => {
     unlockArenaAudio();
@@ -857,6 +952,8 @@ export default function ArenaVideoCutscene({
     roarPlayedRef.current = false;
     summonPlayedRef.current = false;
     impactPlayedRef.current = false;
+    travelSlashRef.current = false;
+    travelSlashRef.current = false;
     elapsedRef.current = 0;
     setProgress(0);
     setPlaying(true);
@@ -893,17 +990,17 @@ export default function ArenaVideoCutscene({
   if (type === 'intro') {
     if (questId === 'sun-crown') {
       if (progress < 0.42) {
-        eyebrow = 'QUEST II · ACT 1 / 3 · SHATTERED SUN CROWN';
-        sceneTitle = progress < 0.16 ? 'Kala-Surya tears the Celestial Crown above the observatory!' : 'Seven astral shards scatter across Bharat’s secret realms!';
-        caption = 'Only by reclaiming every glowing shard from the seven astral guardians can dawn be restored.';
+        eyebrow = 'ECLIPSE OF THE SUN CROWN · PROLOGUE 1 / 3';
+        sceneTitle = progress < 0.16 ? 'The Great Eclipse strikes — Kala-Surya shatters the Sun Crown!' : 'Time freezes over 7 realms as memory shards scatter!';
+        caption = 'Under black twilight, the Chrono-Phoenix seals the scholars’ wisdom inside seven cursed astral guardians.';
       } else if (progress < 0.74) {
-        eyebrow = 'QUEST II · ACT 2 / 3 · SPIRIT PACT RENEWED';
-        sceneTitle = 'Vanya, Garuda, Nila, and Surya heed the Astral Horn!';
-        caption = 'Each legendary ally pledges one cosmic summon across the seven-realm expedition.';
+        eyebrow = 'ECLIPSE OF THE SUN CROWN · PROLOGUE 2 / 3';
+        sceneTitle = 'The Astral Horn awakens Vanya, Garuda, Nila, and Surya!';
+        caption = 'Each spirit ally sacrifices one celestial charge to shatter the eclipse seals alongside your knowledge.';
       } else {
-        eyebrow = `QUEST II · ACT 3 / 3 · ADVANCE TO ${(guardian?.place || 'CHANDRA MINAR').toUpperCase()}`;
-        sceneTitle = `Next realm: ${guardian?.title || 'Chandra Observatory'}`;
-        caption = `Master your ${trackLabel} trials to wrench the shard from ${guardian?.name || 'Kalidrishti'}.`;
+        eyebrow = `PROLOGUE 3 / 3 · TARGET: ${(guardian?.place || 'CHANDRA MINAR').toUpperCase()}`;
+        sceneTitle = `Break the eclipse seal at ${guardian?.title || 'Chandra Observatory'}!`;
+        caption = `Every correct ${trackLabel} answer reclaims starlight from ${guardian?.name || 'Kalidrishti'}.`;
       }
     } else if (progress < 0.42) {
       eyebrow = 'SCENE 1 / 3 · DRAGON TAKES THE QUEEN';
@@ -919,9 +1016,15 @@ export default function ArenaVideoCutscene({
       caption = `Solve your ${trackLabel} trials to shatter ${guardian?.name || 'the guardian'}’s defense.`;
     }
   } else if (type === 'travel') {
-    eyebrow = `EXPEDITION CUTSCENE · ${(guardian?.place || 'TRAVEL').toUpperCase()}`;
-    sceneTitle = `Crossing ${guardian?.title || 'the wild trail'}...`;
-    caption = `The King and his companion creatures venture deeper toward ${guardian?.name || 'the guardian'}.`;
+    if (questId === 'sun-crown') {
+      eyebrow = `ECLIPSE EXPEDITION · ${(guardian?.place || 'REALM').toUpperCase()}`;
+      sceneTitle = progress < 0.68 ? `Advancing into ${guardian?.title || 'the eclipsed realm'}...` : `${guardian?.name || 'Guardian'} emerges from the eclipse mist!`;
+      caption = guardian?.lore || `Shatter ${guardian?.name || 'the guardian'}’s seal to recover the Sun Crown shard.`;
+    } else {
+      eyebrow = `EXPEDITION CUTSCENE · ${(guardian?.place || 'TRAVEL').toUpperCase()}`;
+      sceneTitle = progress < 0.68 ? `Crossing ${guardian?.title || 'the wild trail'}...` : `Blade drawn — ${guardian?.name || 'Guardian'} blocks the pass!`;
+      caption = `The King and his companion creatures clash forward toward ${guardian?.name || 'the guardian'}.`;
+    }
   } else if (type === 'summon') {
     if (progress < 0.34) {
       eyebrow = `SUMMON RITUAL · ${(companion?.name || 'SPIRIT ALLY').toUpperCase()}`;
@@ -1018,7 +1121,7 @@ export default function ArenaVideoCutscene({
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
                 <div className="actor-boss-swoop" style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
-                  <BossMonsterSvg biome="citadel" size={82} />
+                  <BossMonsterSvg biome="citadel" questId={questId} size={82} />
                 </div>
               </>
             )}
@@ -1030,7 +1133,7 @@ export default function ArenaVideoCutscene({
                   <CompanionSvg id={biome === 'ocean' || biome === 'cave-water' ? 'dolphin' : biome === 'cave' ? 'garuda' : biome === 'island' ? 'phoenix' : 'wolf'} size={48} className="cutscene-bounce-2" />
                 </div>
                 <div className="actor-travel-boss">
-                  <BossMonsterSvg biome={biome} size={74} />
+                  <BossMonsterSvg biome={biome} questId={questId} size={74} />
                 </div>
               </>
             )}
@@ -1047,7 +1150,7 @@ export default function ArenaVideoCutscene({
                   <CompanionSvg id={companionId} size={94} className="cutscene-bounce-2" />
                 </div>
                 <div className={`actor-summon-boss ${summonImpacted && companionId !== 'dolphin' ? 'hit-recoil' : ''}`}>
-                  <BossMonsterSvg biome={biome} size={112} />
+                  <BossMonsterSvg biome={biome} questId={questId} size={112} />
                 </div>
                 {summonImpacted && impactLabel && (
                   <div className={`summon-impact-banner ${companionId === 'dolphin' ? 'is-shield' : ''}`}>
@@ -1067,7 +1170,7 @@ export default function ArenaVideoCutscene({
                 </div>
                 {progress < 0.45 ? (
                   <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 80}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
-                    <BossMonsterSvg biome="citadel" size={82} />
+                    <BossMonsterSvg biome="citadel" questId={questId} size={82} />
                   </div>
                 ) : (
                   <div className="actor-companions-row rescue-cheer">

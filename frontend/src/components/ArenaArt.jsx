@@ -214,7 +214,43 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
   );
 }
 
-export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) {
+export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', className = '', size = 86 }) {
+  const isAstral = questId === 'sun-crown';
+  const haloColor = isAstral ? '#fcd34d' : biome === 'citadel' ? '#fb7185' : biome === 'cave' ? '#c084fc' : biome === 'falls' || biome === 'ocean' || biome === 'cave-water' ? '#38bdf8' : '#f59e0b';
+
+  if (isAstral && biome === 'citadel') {
+    // Kala-Surya — Chrono-Phoenix Emperor of Quest II
+    return (
+      <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 136 124" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id="chronoBody" cx="45%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#fff3b0" />
+            <stop offset="42%" stopColor="#f59e0b" />
+            <stop offset="85%" stopColor="#7c2d12" />
+            <stop offset="100%" stopColor="#2e1065" />
+          </radialGradient>
+          <linearGradient id="chronoWing" x1="8" y1="15" x2="128" y2="88" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fde047" />
+            <stop offset="50%" stopColor="#ea580c" />
+            <stop offset="100%" stopColor="#4c1d95" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="68" cy="112" rx="44" ry="8" fill="rgba(245,158,11,0.38)" />
+        <circle className="svg-boss-halo" cx="68" cy="54" r="46" stroke="#fde047" strokeWidth="2.2" strokeDasharray="8 6" opacity="0.65" />
+        <circle className="svg-boss-halo" cx="68" cy="54" r="36" stroke="#a855f7" strokeWidth="1.6" strokeDasharray="4 6" opacity="0.7" />
+        <path className="svg-wing-l" d="M52 54 C14 8, 2 22, 7 66 C20 56, 33 65, 50 68 Z" fill="url(#chronoWing)" stroke="#fef08a" strokeWidth="1.6" />
+        <path className="svg-wing-r" d="M84 54 C122 8, 134 22, 129 66 C116 56, 103 65, 86 68 Z" fill="url(#chronoWing)" stroke="#fef08a" strokeWidth="1.6" />
+        <path d="M46 32 L30 7 L56 24 Z" fill="#fef08a" stroke="#92400e" strokeWidth="1.4" />
+        <path d="M90 32 L106 7 L80 24 Z" fill="#fef08a" stroke="#92400e" strokeWidth="1.4" />
+        <path d="M54 24 L61 7 L68 19 L75 7 L82 24 Z" fill="#fde047" />
+        <ellipse cx="68" cy="58" rx="26" ry="28" fill="url(#chronoBody)" stroke="#fef08a" strokeWidth="2" />
+        <circle className="svg-boss-core" cx="68" cy="70" r="8" fill="#38bdf8" stroke="#fff" strokeWidth="1.6" />
+        <path d="M50 47 L62 51 L52 55 Z" fill="#ffffff" />
+        <path d="M86 47 L74 51 L84 55 Z" fill="#ffffff" />
+        <path className="svg-boss-jaw" d="M55 76 L61 84 L68 78 L75 84 L81 76" stroke="#fef08a" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
   if (biome === 'cave') {
     return (
       <svg className={`arena-svg arena-boss-svg ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
@@ -229,6 +265,7 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
           </radialGradient>
         </defs>
         <ellipse cx="65" cy="108" rx="34" ry="7" fill="rgba(0,0,0,0.45)" />
+        <circle className="svg-boss-halo" cx="65" cy="56" r="40" stroke={haloColor} strokeWidth="1.6" strokeDasharray="6 6" opacity="0.52" />
         <path className="svg-wing-l" d="M52 54 C24 14, 6 26, 6 58 C18 52, 24 62, 33 56 C40 64, 46 60, 52 66 Z" fill="url(#batWing)" stroke="#9b8bc2" strokeWidth="1.5" />
         <path className="svg-wing-r" d="M78 54 C106 14, 124 26, 124 58 C112 52, 106 62, 97 56 C90 64, 84 60, 78 66 Z" fill="url(#batWing)" stroke="#9b8bc2" strokeWidth="1.5" />
         <path d="M48 34 L40 12 L58 26 Z" fill="#3a2f52" stroke="#9b8bc2" strokeWidth="1.4" />
@@ -238,7 +275,7 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
         <ellipse cx="74" cy="50" rx="5" ry="3.4" fill="#e964ff" />
         <circle cx="56" cy="50" r="1.5" fill="#fff" />
         <circle cx="74" cy="50" r="1.5" fill="#fff" />
-        <path d="M54 64 L58 72 L62 65 L68 65 L72 72 L76 64" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path className="svg-boss-jaw" d="M54 64 L58 72 L62 65 L68 65 L72 72 L76 64" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
@@ -253,14 +290,15 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
           </radialGradient>
         </defs>
         <ellipse cx="65" cy="109" rx="38" ry="7.5" fill="rgba(0,0,0,0.42)" />
-        <ellipse cx="26" cy="55" rx="18" ry="25" fill="#378196" stroke="#a6edf2" strokeWidth="2" />
-        <ellipse cx="104" cy="55" rx="18" ry="25" fill="#378196" stroke="#a6edf2" strokeWidth="2" />
+        <circle className="svg-boss-halo" cx="65" cy="52" r="42" stroke={haloColor} strokeWidth="1.8" strokeDasharray="8 5" opacity="0.5" />
+        <ellipse className="svg-wing-l" cx="26" cy="55" rx="18" ry="25" fill="#378196" stroke="#a6edf2" strokeWidth="2" />
+        <ellipse className="svg-wing-r" cx="104" cy="55" rx="18" ry="25" fill="#378196" stroke="#a6edf2" strokeWidth="2" />
         <circle cx="65" cy="52" r="28" fill="url(#eleSkin)" stroke="#c7f8ff" strokeWidth="2" />
         <path d="M44 34 L65 21 L86 34 L79 44 L51 44 Z" fill="#f0bf52" stroke="#8a5e18" strokeWidth="1.5" />
-        <circle cx="65" cy="33" r="3" fill="#38bdf8" />
+        <circle className="svg-boss-core" cx="65" cy="33" r="3.4" fill="#38bdf8" />
         <path d="M44 62 C30 72, 26 86, 36 93 C41 85, 45 76, 51 67 Z" fill="#fffbe8" stroke="#c9b47b" strokeWidth="1.5" />
         <path d="M86 62 C100 72, 104 86, 94 93 C89 85, 85 76, 79 67 Z" fill="#fffbe8" stroke="#c9b47b" strokeWidth="1.5" />
-        <path d="M58 60 C58 84, 66 98, 79 92 C83 89, 82 81, 75 82 C70 83, 69 72, 72 60 Z" fill="#39859c" stroke="#b6f3fa" strokeWidth="1.6" />
+        <path className="svg-boss-jaw" d="M58 60 C58 84, 66 98, 79 92 C83 89, 82 81, 75 82 C70 83, 69 72, 72 60 Z" fill="#39859c" stroke="#b6f3fa" strokeWidth="1.6" />
         <circle cx="52" cy="50" r="3.4" fill="#fff176" />
         <circle cx="78" cy="50" r="3.4" fill="#fff176" />
         <circle cx="52" cy="50" r="1.5" fill="#182b33" />
@@ -279,10 +317,11 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
           </radialGradient>
         </defs>
         <ellipse cx="65" cy="108" rx="36" ry="7" fill="rgba(14,165,233,0.34)" />
+        <circle className="svg-boss-halo" cx="65" cy="60" r="42" stroke={haloColor} strokeWidth="1.8" strokeDasharray="7 5" opacity="0.55" />
         <path d="M36 30 L45 14 L54 27 L65 10 L76 27 L85 14 L94 30 Z" fill="#2aa3a0" stroke="#9ffae8" strokeWidth="1.4" />
         <ellipse cx="65" cy="60" rx="34" ry="27" fill="url(#makaraScale)" stroke="#98f5ea" strokeWidth="2" />
-        <path d="M34 65 Q65 88 96 65" fill="#103d4d" stroke="#7de8db" strokeWidth="2" />
-        <path d="M42 68 L46 76 L52 70 L58 78 L65 71 L72 78 L78 70 L84 76 L88 68" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path className="svg-boss-jaw" d="M34 65 Q65 88 96 65" fill="#103d4d" stroke="#7de8db" strokeWidth="2" />
+        <path className="svg-boss-jaw" d="M42 68 L46 76 L52 70 L58 78 L65 71 L72 78 L78 70 L84 76 L88 68" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
         <ellipse cx="49" cy="47" rx="5" ry="3.5" fill="#ffe66d" />
         <ellipse cx="81" cy="47" rx="5" ry="3.5" fill="#ffe66d" />
         <rect x="48" y="44" width="2" height="6" fill="#0d2630" />
@@ -301,14 +340,15 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
           </radialGradient>
         </defs>
         <ellipse cx="65" cy="108" rx="34" ry="7" fill="rgba(20,184,166,0.34)" />
+        <circle className="svg-boss-halo" cx="65" cy="62" r="41" stroke={haloColor} strokeWidth="1.7" strokeDasharray="5 6" opacity="0.55" />
         <path d="M22 65 C22 30, 108 30, 108 65 Z" fill="url(#shellGrad)" stroke="#c7fff8" strokeWidth="2.2" />
-        <path d="M44 45 L65 36 L86 45 L80 62 L50 62 Z" stroke="#fff099" strokeWidth="2" fill="#21728a" />
+        <path className="svg-boss-core" d="M44 45 L65 36 L86 45 L80 62 L50 62 Z" stroke="#fff099" strokeWidth="2" fill="#21728a" />
         <circle cx="65" cy="76" r="19" fill="#329aa3" stroke="#b6f7f2" strokeWidth="2" />
         <circle cx="57" cy="73" r="3.2" fill="#fff078" />
         <circle cx="73" cy="73" r="3.2" fill="#fff078" />
         <circle cx="57" cy="73" r="1.4" fill="#102c36" />
         <circle cx="73" cy="73" r="1.4" fill="#102c36" />
-        <path d="M56 84 Q65 89 74 84" stroke="#d5fffb" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path className="svg-boss-jaw" d="M56 84 Q65 89 74 84" stroke="#d5fffb" strokeWidth="2" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
@@ -323,13 +363,14 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
           </radialGradient>
         </defs>
         <ellipse cx="65" cy="108" rx="34" ry="7" fill="rgba(249,115,22,0.34)" />
-        <path d="M16 74 C14 26, 116 26, 114 74 C96 66, 34 66, 16 74 Z" fill="url(#sunPlume)" stroke="#ffe58c" strokeWidth="2" />
+        <circle className="svg-boss-halo" cx="65" cy="56" r="43" stroke={haloColor} strokeWidth="2" strokeDasharray="7 5" opacity="0.6" />
+        <path className="svg-wing-l" d="M16 74 C14 26, 116 26, 114 74 C96 66, 34 66, 16 74 Z" fill="url(#sunPlume)" stroke="#ffe58c" strokeWidth="2" />
         <circle cx="34" cy="48" r="5" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
         <circle cx="65" cy="34" r="5.5" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
         <circle cx="96" cy="48" r="5" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
         <ellipse cx="65" cy="74" rx="18" ry="23" fill="#266d7a" stroke="#ffdf7d" strokeWidth="2" />
         <circle cx="65" cy="54" r="13" fill="#2e8b96" stroke="#ffdf7d" strokeWidth="1.8" />
-        <path d="M62 57 L65 65 L68 57 Z" fill="#ffd059" />
+        <path className="svg-boss-jaw" d="M62 57 L65 65 L68 57 Z" fill="#ffd059" />
         <circle cx="60" cy="52" r="2.2" fill="#fff6b8" />
         <circle cx="70" cy="52" r="2.2" fill="#fff6b8" />
       </svg>
@@ -350,6 +391,7 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
           </linearGradient>
         </defs>
         <ellipse cx="68" cy="112" rx="42" ry="8" fill="rgba(220,38,38,0.38)" />
+        <circle className="svg-boss-halo" cx="68" cy="58" r="44" stroke="#fb7185" strokeWidth="2" strokeDasharray="9 5" opacity="0.62" />
         <path className="svg-wing-l" d="M52 54 C18 12, 5 24, 8 62 C22 54, 34 62, 50 66 Z" fill="url(#dragonWing)" stroke="#ffd275" strokeWidth="1.5" />
         <path className="svg-wing-r" d="M84 54 C118 12, 131 24, 128 62 C114 54, 102 62, 86 66 Z" fill="url(#dragonWing)" stroke="#ffd275" strokeWidth="1.5" />
         <path d="M46 33 L32 10 L56 26 Z" fill="#ffd166" stroke="#854512" strokeWidth="1.4" />
@@ -359,8 +401,8 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
         <ellipse cx="68" cy="70" rx="16" ry="11" fill="#ffc46b" opacity="0.22" />
         <path d="M51 47 L62 51 L53 54 Z" fill="#fff266" />
         <path d="M85 47 L74 51 L83 54 Z" fill="#fff266" />
-        <path d="M54 71 L58 80 L63 72 L73 72 L78 80 L82 71" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <circle cx="68" cy="84" r="5" fill="#ff9f43" opacity="0.82" />
+        <path className="svg-boss-jaw" d="M54 71 L58 80 L63 72 L73 72 L78 80 L82 71" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <circle className="svg-boss-core" cx="68" cy="84" r="5.5" fill="#ff9f43" opacity="0.9" />
       </svg>
     );
   }
@@ -375,6 +417,7 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
         </radialGradient>
       </defs>
       <ellipse cx="65" cy="108" rx="36" ry="7" fill="rgba(0,0,0,0.42)" />
+      <circle className="svg-boss-halo" cx="65" cy="58" r="41" stroke={haloColor} strokeWidth="1.7" strokeDasharray="6 5" opacity="0.52" />
       <circle cx="36" cy="30" r="11" fill="#e07428" stroke="#45210d" strokeWidth="2" />
       <circle cx="94" cy="30" r="11" fill="#e07428" stroke="#45210d" strokeWidth="2" />
       <circle cx="65" cy="58" r="32" fill="url(#tigerFur)" stroke="#4f250c" strokeWidth="2.2" />
@@ -383,13 +426,12 @@ export function BossMonsterSvg({ biome = 'forest', className = '', size = 86 }) 
       <path d="M94 52 L82 56 L92 61 Z" fill="#2d1709" />
       <ellipse cx="65" cy="70" rx="16" ry="12" fill="#fff2de" />
       <path d="M59 64 L71 64 L65 71 Z" fill="#b84237" />
-      {/* Whiskers & Fierce Eyes */}
       <path d="M40 68 L28 65 M40 72 L29 74 M90 68 L102 65 M90 72 L101 74" stroke="#3b1d0c" strokeWidth="1.2" strokeLinecap="round" opacity="0.65" />
       <ellipse cx="52" cy="51" rx="4.5" ry="3.5" fill="#ffe66d" />
       <ellipse cx="78" cy="51" rx="4.5" ry="3.5" fill="#ffe66d" />
       <circle cx="52" cy="51" r="1.8" fill="#1a110a" />
       <circle cx="78" cy="51" r="1.8" fill="#1a110a" />
-      <path d="M57 74 L60 82 L63 75 M67 75 L70 82 L73 74" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <path className="svg-boss-jaw" d="M57 74 L60 82 L63 75 M67 75 L70 82 L73 74" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
     </svg>
   );
 }

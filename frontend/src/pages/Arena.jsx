@@ -150,13 +150,13 @@ const JUNGLE_ROUTE = [
   { name: 'Mahashesh', title: 'Rajkumari Durg · Queen’s Citadel', place: 'FINAL BOSS', biome: 'citadel', emoji: '🐉', reward: 'Safal Veer', attack: 'Inferno Breath', element: 'Citadel Fire', lore: 'The seven-crowned sky dragon holding the queen atop Rajkumari Durg.' },
 ];
 const CROWN_ROUTE = [
-  { name: 'Kalidrishti', title: 'Chandra Minar · Mist Observatory', place: 'OBSERVATORY', biome: 'forest', emoji: '🔭', reward: 'Sapphire Lens Shard', attack: 'Eclipse Gaze', element: 'Starlight', lore: 'Watchful sentinel guarding the first fallen shard of the Celestial Sun Crown.' },
-  { name: 'Pralaya-Vriksha', title: 'Ashva-Vana · Petrified Ruins', place: 'ANCIENT GROVE', biome: 'cave', emoji: '🪨', reward: 'Amber Core', attack: 'Banyan Quake', element: 'Ancient Stone', lore: 'Colossal root titan slumbering inside the crystal-veined ruins.' },
-  { name: 'Meghaduta Garud', title: 'Meghalaya Spires · Sky Bridges', place: 'STORM BRIDGES', biome: 'falls', emoji: '⚡', reward: 'Sky-Silk Feather', attack: 'Cyclone Talon', element: 'Thunder Gale', lore: 'Winged tempest sovereign sweeping down the misty mountain chasms.' },
-  { name: 'Sindhu-Ketu', title: 'Sphatika Sagara · Glass Sea', place: 'PRISM WATERS', biome: 'ocean', emoji: '🌌', reward: 'Pearl Compass', attack: 'Refraction Coil', element: 'Prism Tide', lore: 'Iridescent comet serpent coiled around sunken astral mirrors.' },
-  { name: 'Maya-Mandap', title: 'Darpan Guha · Mirror Vaults', place: 'ECHO VAULTS', biome: 'cave-water', emoji: '🪞', reward: 'Silver Truth Key', attack: 'Echoing Phantom', element: 'Mirage', lore: 'Illusion weaver testing heroes with mirrored water halls.' },
-  { name: 'Agni-Ratha', title: 'Ulkapat Valley · Meteor Crater', place: 'METEOR CRATER', biome: 'island', emoji: '☄️', reward: 'Molten Sun Crest', attack: 'Astral Lance', element: 'Solar Iron', lore: 'Blazing chariot guardian forged from fallen stardust.' },
-  { name: 'Kala-Surya', title: 'Surya Shikhara · Celestial Zenith', place: 'FINAL BOSS', biome: 'citadel', emoji: '☀️', reward: 'Surya Samrat', attack: 'Supernova Reckoning', element: 'Celestial Fire', lore: 'The Chrono-Phoenix holding the final heart of the Shattered Sun Crown.' },
+  { name: 'Kalidrishti', title: 'Chandra Minar · Eclipsed Observatory', place: 'OBSERVATORY', biome: 'forest', emoji: '🔭', reward: 'Sapphire Time Lens', attack: 'Eclipse Gaze', element: 'Starlight', lore: 'First Seal of the Eclipse: Kalidrishti froze every star clock above Chandra Minar and blinded the scholars’ telescopes.' },
+  { name: 'Pralaya-Vriksha', title: 'Ashva-Vana · Petrified Roots', place: 'ANCIENT GROVE', biome: 'cave', emoji: '🪨', reward: 'Amber Memory Core', attack: 'Banyan Quake', element: 'Ancient Stone', lore: 'Second Seal: An ancient living banyan turned to black obsidian, trapping royal archives inside its roots.' },
+  { name: 'Meghaduta Garud', title: 'Meghalaya Spires · Storm Bridges', place: 'STORM BRIDGES', biome: 'falls', emoji: '⚡', reward: 'Tempest Compass', attack: 'Cyclone Talon', element: 'Thunder Gale', lore: 'Third Seal: Rogue lightning spirit tearing apart the sky-bridges between waterfalls.' },
+  { name: 'Sindhu-Ketu', title: 'Sphatika Sagara · Glass Sea', place: 'PRISM WATERS', biome: 'ocean', emoji: '🌌', reward: 'Astral Tide Pearl', attack: 'Refraction Coil', element: 'Prism Tide', lore: 'Fourth Seal: Coiled comet serpent bending ocean light into a labyrinth of mirages.' },
+  { name: 'Maya-Mandap', title: 'Darpan Guha · Mirror Vaults', place: 'ECHO VAULTS', biome: 'cave-water', emoji: '🪞', reward: 'Key of True Sight', attack: 'Echoing Phantom', element: 'Mirage', lore: 'Fifth Seal: Master illusionist projecting shadow clones inside flooded crystal mirrors.' },
+  { name: 'Agni-Ratha', title: 'Ulkapat Valley · Meteor Crater', place: 'METEOR CRATER', biome: 'island', emoji: '☄️', reward: 'Solar Forge Hammer', attack: 'Astral Lance', element: 'Solar Iron', lore: 'Sixth Seal: Molten meteor war-chariot guarding the anvil needed to reforge the Sun Crown.' },
+  { name: 'Kala-Surya', title: 'Surya Shikhara · Eclipse Zenith', place: 'FINAL BOSS', biome: 'citadel', emoji: '☀️', reward: 'Surya Samrat', attack: 'Supernova Reckoning', element: 'Celestial Fire', lore: 'The Time-Devouring Chrono-Phoenix who shattered the Sun Crown and plunged Bharat into eternal eclipse.' },
 ];
 const QUEST_CAMPAIGNS = {
   'queen-rescue': {
@@ -848,7 +848,7 @@ export default function Arena() {
                   aria-label={`Scout ${stop.name}`}
                   aria-pressed={inspected}
                 >
-                  {cleared ? '✓' : <BossMonsterSvg biome={stop.biome} size={42}/>}
+                  {cleared ? '✓' : <BossMonsterSvg biome={stop.biome} questId={activeQuest} size={42}/>}
                   {!cleared && !currentStop && <i className="map-lock-pip" aria-hidden="true">🔒</i>}
                   {currentStop && <i className="map-beacon-ring" aria-hidden="true"/>}
                 </button>
@@ -879,7 +879,7 @@ export default function Arena() {
 
       <div className={`adventure-scout-panel biome-${scoutStop.biome}`}>
         <div className="scout-monster-badge">
-          <BossMonsterSvg biome={scoutStop.biome} size={52}/>
+          <BossMonsterSvg biome={scoutStop.biome} questId={activeQuest} size={52}/>
           <span className={`scout-status-tag status-${scoutStatus}`}>
             {scoutStatus === 'cleared' ? '✓ CONQUERED' : scoutStatus === 'current' ? '⚔️ ACTIVE QUEST' : '🔒 AHEAD'}
           </span>
@@ -953,7 +953,7 @@ export default function Arena() {
     {!active ? <section className={`arena-lobby theme-card ${mode === 'treasure' ? 'treasure-hunt-lobby' : ''} ${mode === 'survival' ? 'survival-lobby' : ''}`}>
       <div className={`arena-monster-card jungle-encounter-card biome-${activeRoute[jungleStage].biome}`}>
         <div className="arena-monster-stage">
-          <span className="arena-monster" aria-hidden="true">{mode === 'treasure' ? <ArenaIconSvg kind="chest" size={56}/> : jungleProgress >= activeRoute.length ? (activeQuest === 'sun-crown' ? <ArenaIconSvg kind="sun-crown" size={58}/> : <QueenSvg size={58}/>) : <BossMonsterSvg biome={activeRoute[jungleStage].biome} size={62}/>}</span>
+          <span className="arena-monster" aria-hidden="true">{mode === 'treasure' ? <ArenaIconSvg kind="chest" size={56}/> : jungleProgress >= activeRoute.length ? (activeQuest === 'sun-crown' ? <ArenaIconSvg kind="sun-crown" size={58}/> : <QueenSvg size={58}/>) : <BossMonsterSvg biome={activeRoute[jungleStage].biome} questId={activeQuest} size={62}/>}</span>
           <i className="monster-floor-shadow" aria-hidden="true"/>
         </div>
         <div><span className="eyebrow">{reward ? 'LATEST ENCOUNTER' : `GUARDIAN AHEAD · ${activeRoute[jungleStage].element.toUpperCase()}`}</span>
@@ -992,7 +992,7 @@ export default function Arena() {
 
         <div className="duel-monster-side">
           <div className="arena-enemy-stage">
-            <span className="arena-enemy-avatar" aria-hidden="true"><BossMonsterSvg biome={activeGuardian?.biome || 'forest'} size={64}/></span>
+            <span className="arena-enemy-avatar" aria-hidden="true"><BossMonsterSvg biome={activeGuardian?.biome || 'forest'} questId={activeQuest} size={68}/></span>
             <i className="monster-aura" aria-hidden="true"/>
             <i className="monster-slash-fx" aria-hidden="true"/>
             <i className="monster-shield-fx" aria-hidden="true"/>
