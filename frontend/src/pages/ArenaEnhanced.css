@@ -2635,6 +2635,68 @@
 
 .safar-king-traveller {
   animation: kingMapMarch 1.8s ease-in-out infinite alternate;
+  transition: left 1.15s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+}
+
+.safar-king-traveller.marching {
+  z-index: 6 !important;
+  filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.9));
+  animation: kingTravelSprint 0.28s ease-in-out infinite alternate !important;
+}
+
+.safar-king-traveller.marching::after {
+  content: '';
+  position: absolute;
+  left: -26px;
+  top: 50%;
+  width: 28px;
+  height: 10px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(253, 224, 71, 0.78));
+  pointer-events: none;
+}
+
+@keyframes kingTravelSprint {
+  from { transform: translateY(0) scale(1.06) rotate(-4deg); }
+  to { transform: translateY(-7px) scale(1.14) rotate(5deg); }
+}
+
+.map-march-banner {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(217, 119, 6, 0.94), rgba(234, 88, 12, 0.94));
+  border: 1.5px solid #fef08a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 850;
+  box-shadow: 0 8px 22px rgba(217, 119, 6, 0.35);
+  animation: safar-fade-in 0.22s ease both;
+}
+
+.map-march-banner button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(15, 23, 42, 0.45);
+  color: #fef9c3;
+  font-size: 9.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.jungle-stop.arriving .jungle-stop-marker {
+  transform: scale(1.12);
+  border-color: #fde047 !important;
+  box-shadow: 0 0 0 8px rgba(250, 204, 21, 0.35), 0 0 28px rgba(245, 158, 11, 0.7) !important;
 }
 
 .adventure-world-map .jungle-stop-marker {
@@ -3996,7 +4058,7 @@
 }
 
 
-/* === Quest II Pirate Seas Road Theme, Kraken Tentacles & Tekken × Pokémon Fullscreen Battle === */
+/* === Quest II Pirate Seas Road Theme, Kraken Tentacles & Fullscreen Duel Battle === */
 .quest-campaign-card.active.quest-pirate-seas {
   border-color: #0ea5e9;
   background: linear-gradient(125deg, #07192f, #0d3257 62%, #134e4a);
@@ -4085,7 +4147,7 @@
   100% { transform: rotate(-9deg) scaleY(1.06); }
 }
 
-/* Fullscreen Tekken × Pokémon Battle Modal */
+/* Fullscreen Spirit Duel Battle Modal */
 .arena-battle-fullscreen-overlay {
   position: fixed;
   inset: 0;
@@ -4527,7 +4589,250 @@
   animation: bossHaloSpin 6s linear infinite;
 }
 
+/* === Upgrade: High-Impact Arcade Battles & Cinema Cutscene Choreography === */
+.arena-battle.is-fullscreen-battle .arena-duel-stage {
+  min-height: 178px;
+}
+
+.duel-hero-stage,
+.arena-enemy-stage {
+  position: relative;
+}
+
+.duel-hero-stage::after,
+.arena-enemy-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.arena-duel-stage.combo-hot .duel-hero-stage {
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.58), inset 0 0 18px rgba(74, 222, 128, 0.25);
+}
+
+.duel-impact-callout {
+  position: relative;
+  z-index: 6;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.9px;
+  color: #ffffff;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+  animation: duelImpactSlam 0.48s cubic-bezier(0.16, 1.5, 0.35, 1) both;
+}
+
+.duel-impact-callout.tone-hit {
+  background: linear-gradient(90deg, #16a34a, #22c55e);
+  border: 1.5px solid #bbf7d0;
+}
+
+.duel-impact-callout.tone-crit,
+.duel-impact-callout.tone-ko {
+  background: linear-gradient(90deg, #ea580c, #facc15);
+  border: 1.5px solid #fef9c3;
+  color: #1e1b09;
+  transform: scale(1.08);
+}
+
+.duel-impact-callout.tone-blocked {
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+  border: 1.5px solid #e0f2fe;
+}
+
+.duel-impact-callout.tone-lunge {
+  background: linear-gradient(90deg, #b91c1c, #ef4444);
+  border: 1.5px solid #fecaca;
+}
+
+/* Synchronized Hero + Spirit Companion Tag-Team Pounce */
+.arena-battle.fx-hit .duel-hero-stage,
+.arena-battle.fx-crit .duel-hero-stage {
+  animation: arcadeHeroRush 0.54s cubic-bezier(0.16, 1.45, 0.35, 1) !important;
+}
+
+.arena-battle.fx-hit .duel-companion-ally,
+.arena-battle.fx-crit .duel-companion-ally {
+  animation: arcadeCompanionPounce 0.58s cubic-bezier(0.16, 1.5, 0.35, 1) !important;
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
+}
+
+.arena-battle.fx-lunge .arena-enemy-stage {
+  animation: arcadeBossLunge 0.56s cubic-bezier(0.16, 1.4, 0.35, 1) !important;
+}
+
+.arena-battle.fx-lunge .duel-hero-stage {
+  animation: arcadeHeroHitRecoil 0.48s ease-out !important;
+}
+
+.arena-battle.fx-blocked .duel-hero-stage {
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.9), inset 0 0 18px rgba(186, 230, 253, 0.65);
+  transform: scale(1.08);
+}
+
+.arena-battle.ko-monster-ko .arena-enemy-stage {
+  animation: arcadeBossKoCollapse 0.88s cubic-bezier(0.2, 1.2, 0.35, 1) forwards !important;
+}
+
+@keyframes duelImpactSlam {
+  0% { opacity: 0; transform: scale(1.85) translateY(-10px); }
+  55% { opacity: 1; transform: scale(0.95) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes arcadeHeroRush {
+  0% { transform: translateX(0) scale(1); }
+  30% { transform: translateX(84px) scale(1.22) rotate(8deg); box-shadow: 0 0 34px rgba(250, 204, 21, 0.85); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes arcadeCompanionPounce {
+  0% { transform: translateX(0) translateY(0) scale(1); }
+  35% { transform: translateX(112px) translateY(-18px) scale(1.26) rotate(9deg); }
+  100% { transform: translateX(0) translateY(0) scale(1); }
+}
+
+@keyframes arcadeBossLunge {
+  0% { transform: translateX(0) scale(1); }
+  32% { transform: translateX(-86px) scale(1.24) rotate(-9deg); filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.9)); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes arcadeHeroHitRecoil {
+  0%, 100% { transform: translateX(0); }
+  28% { transform: translateX(-16px) rotate(-6deg); filter: brightness(1.4) drop-shadow(0 0 18px rgba(239, 68, 68, 0.8)); }
+  65% { transform: translateX(6px); }
+}
+
+@keyframes arcadeBossKoCollapse {
+  0% { transform: scale(1) rotate(0); filter: brightness(2.4); }
+  25% { transform: translateX(26px) scale(1.16) rotate(14deg); filter: brightness(2); }
+  100% { transform: translateY(28px) scale(0.68) rotate(-22deg); opacity: 0.42; filter: grayscale(0.75); }
+}
+
+/* Cutscene Cinema Letterbox & Dynamic Clash Choreography */
+.cinema-letterbox-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  z-index: 4;
+  background: linear-gradient(180deg, rgba(2, 6, 23, 0.94), rgba(2, 6, 23, 0.55));
+  pointer-events: none;
+}
+
+.cinema-letterbox-bar.top {
+  top: 0;
+}
+
+.cinema-letterbox-bar.bottom {
+  bottom: 0;
+  background: linear-gradient(0deg, rgba(2, 6, 23, 0.94), rgba(2, 6, 23, 0.55));
+}
+
+.cutscene-stage-callout {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.92), rgba(245, 158, 11, 0.95));
+  border: 1.5px solid #fef08a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 1.2px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+  animation: duelImpactSlam 0.42s cubic-bezier(0.16, 1.5, 0.35, 1) both;
+}
+
+.arena-video-stage.cutscene-camera-shake {
+  animation: cutsceneCamShake 0.34s ease-in-out infinite;
+}
+
+@keyframes cutsceneCamShake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -2px); }
+}
+
+.actor-travel-party.clashing {
+  filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.9));
+  transform: translateY(-6px) scale(1.08);
+}
+
+.actor-travel-boss.clashing {
+  filter: drop-shadow(0 0 26px rgba(248, 113, 113, 0.9));
+  transform: translateX(-14px) scale(1.1);
+}
+
+/* Wedding Ceremony Finale & Pirate Princess + Vault Union */
+.actor-rescue-king.wedding-ready {
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.85));
+}
+
+.actor-rescue-queen.wedding-queen {
+  left: 50% !important;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s ease;
+  filter: drop-shadow(0 0 22px rgba(251, 113, 133, 0.78));
+}
+
+.wedding-varmala-emblem {
+  position: absolute;
+  left: 47%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.92), rgba(245, 158, 11, 0.94));
+  border: 1.5px solid #fef08a;
+  font-size: 16px;
+  letter-spacing: 3px;
+  box-shadow: 0 8px 24px rgba(244, 63, 94, 0.45);
+  animation: duelImpactSlam 0.55s cubic-bezier(0.16, 1.5, 0.35, 1) both, varmalaFloat 1.6s 0.55s ease-in-out infinite alternate;
+}
+
+.victory-garland {
+  z-index: 3;
+  font-size: 26px;
+  margin: 0 -4px;
+  animation: varmalaFloat 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes varmalaFloat {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-7px) scale(1.12); }
+}
+
 @media (max-width: 680px) {
+  .wedding-varmala-emblem {
+    bottom: 72px;
+    font-size: 13px;
+    padding: 3px 9px;
+  }
+  .victory-garland {
+    font-size: 20px;
+  }
   .companion-summon-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -4535,10 +4840,46 @@
     transform: scale(0.75);
     transform-origin: bottom left;
   }
+  .arena-battle.is-fullscreen-battle .arena-duel-stage {
+    min-height: 146px;
+  }
+  .cinema-letterbox-bar {
+    height: 11px;
+  }
+  .cutscene-stage-callout {
+    top: 44px;
+    font-size: 9px;
+    padding: 4px 11px;
+  }
+  @keyframes arcadeHeroRush {
+    0% { transform: translateX(0) scale(1); }
+    30% { transform: translateX(40px) scale(1.15); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  @keyframes arcadeCompanionPounce {
+    0% { transform: translateX(0) scale(1); }
+    35% { transform: translateX(52px) translateY(-10px) scale(1.16); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  @keyframes arcadeBossLunge {
+    0% { transform: translateX(0) scale(1); }
+    32% { transform: translateX(-42px) scale(1.16); }
+    100% { transform: translateX(0) scale(1); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .unlock-portal-halo {
+  .unlock-portal-halo,
+  .arena-video-stage.cutscene-camera-shake,
+  .cutscene-stage-callout,
+  .duel-impact-callout,
+  .arena-battle.fx-hit .duel-hero-stage,
+  .arena-battle.fx-crit .duel-hero-stage,
+  .arena-battle.fx-hit .duel-companion-ally,
+  .arena-battle.fx-crit .duel-companion-ally,
+  .arena-battle.fx-lunge .arena-enemy-stage,
+  .arena-battle.fx-lunge .duel-hero-stage,
+  .arena-battle.ko-monster-ko .arena-enemy-stage {
     animation: none !important;
   }
 }

@@ -214,12 +214,21 @@ router.post('/coding/complete', auth, async (req, res) => {
 
 router.post('/assessment/complete', auth, async (req, res) => {
   try {
-    const categories = ['JavaScript', 'React', 'Web fundamentals', 'Coding challenge', 'Business & finance', 'Science & research', 'Writing & society', 'Design & product', 'Teaching & learning', 'Engineering & quantitative', 'Study skills & communication'];
+    const categories = [
+      'JavaScript', 'React', 'Web fundamentals', 'Coding challenge',
+      'Node.js & APIs', 'Databases & SQL', 'System Design',
+      'Python & Data', 'SQL & Analytics', 'Statistics & ML',
+      'Design & product', 'UX Research & Metrics', 'Accessibility & Systems',
+      'Business & finance', 'Marketing & Growth', 'Strategy & KPIs',
+      'Engineering & quantitative', 'Materials & Design', 'Thermodynamics & Systems',
+      'Teaching & learning', 'Science & research', 'Writing & society',
+      'Workplace problem solving', 'Study skills & communication',
+    ];
     const category = categories.includes(req.body.category) ? req.body.category : null;
     const score = Number(req.body.score); const total = Number(req.body.total); const warnings = Number(req.body.warnings) || 0;
     if (!category || total !== 5 || !Number.isInteger(score) || score < 0 || score > total || !Number.isInteger(warnings) || warnings < 0 || warnings > 20) return res.status(400).json({ error: 'Assessment result is invalid.' });
     const user = req.user; recordDailyActivity(user); const today = resetDailyIfNeeded(user);
-    const integrityStatus = warnings >= 3 ? 'flagged' : 'clear';
+    const integrityStatus = warnings > 5 ? 'flagged' : 'clear';
     user.assessmentHistory.unshift({ category, score, total, warnings, integrityStatus, date: today });
     user.assessmentHistory = user.assessmentHistory.slice(0, 30);
     let xpAwarded = 0;

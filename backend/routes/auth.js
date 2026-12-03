@@ -36,12 +36,13 @@ router.post('/register', async (req, res) => {
     if (exists) return res.status(400).json({ error: exists.username === username ? 'That username is already taken.' : 'Email already registered.' });
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    const displayName = String(req.body.name || '').trim().slice(0, 60) || username;
     const user = await User.create({
-      name: username,
+      name: displayName,
       username,
       email: normalizedEmail,
       password: hashedPassword,
-      targetRole: targetRole || 'SDE',
+      targetRole: targetRole || 'Software Engineer',
       degree: degree || 'Other / not listed',
       badges: ['First Step'],
       activityLog: [{ date: new Date().toISOString().split('T')[0], title: 'Joined SafalPath', score: 40 }]

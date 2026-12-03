@@ -1,8 +1,19 @@
 const SKILLS = [
-  'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'MySQL', 'SQL', 'Python', 'Java', 'C++', 'C#', 'Go', 'AWS', 'Azure', 'Docker', 'Kubernetes', 'Git', 'REST APIs', 'GraphQL', 'HTML', 'CSS', 'Tailwind CSS', 'Testing', 'Jest', 'Cypress', 'Figma', 'Agile', 'Data analysis', 'Excel', 'Power BI', 'Tableau', 'Communication', 'Leadership'
+  'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'MySQL', 'SQL', 'Python', 'Java', 'C++', 'C#', 'Go', 'AWS', 'Azure', 'Docker', 'Kubernetes', 'Git', 'REST APIs', 'GraphQL', 'HTML', 'CSS', 'Tailwind CSS', 'Testing', 'Jest', 'Cypress', 'Figma', 'Agile', 'Data analysis', 'Excel', 'Power BI', 'Tableau', 'Communication', 'Leadership', 'SEO', 'Google Analytics', 'AutoCAD', 'SolidWorks', 'MATLAB', 'Research', 'Teaching', 'Financial modeling', 'Project management'
 ];
 
-function auditResume(text, targetRole = '') {
+function roleSkillsFor(targetRole = '', qualification = '') {
+  const combined = `${targetRole} ${qualification}`.toLowerCase();
+  if (/data|analyst|scient|machine learning/.test(combined)) return ['SQL', 'Data analysis', 'Excel', 'Python', 'Power BI', 'Tableau'];
+  if (/design|ux|ui/.test(combined)) return ['Figma', 'Communication', 'Project management', 'HTML', 'CSS'];
+  if (/product manager/.test(combined)) return ['Agile', 'Data analysis', 'Communication', 'Leadership', 'Figma', 'SQL'];
+  if (/business|market|finance|account|bba|mba|b\.com|m\.com|sales|operations/.test(combined)) return ['Excel', 'Power BI', 'Financial modeling', 'Google Analytics', 'Communication', 'SEO'];
+  if (/mechanical|civil|electrical/.test(combined)) return ['AutoCAD', 'SolidWorks', 'MATLAB', 'Project management', 'Testing', 'Communication'];
+  if (/teacher|educator|research|ph\.d|b\.sc|m\.sc|b\.a|m\.a/.test(combined)) return ['Research', 'Teaching', 'Communication', 'Data analysis', 'Leadership'];
+  return ['JavaScript', 'React', 'Node.js', 'SQL', 'Testing', 'Git'];
+}
+
+function auditResume(text, targetRole = '', qualification = '') {
   const issues = [];
   const add = (issue, whyItHurts, fix) => issues.push({ issue, whyItHurts, fix });
   const source = String(text || '');
@@ -13,6 +24,12 @@ function auditResume(text, targetRole = '') {
   addIfMissing(/(?:\+?\d[\d\s().-]{7,}\d)/, 'No phone number found', 'A phone number can make it easier for recruiters to reach you.', 'Add a current phone number with country code if you apply internationally.');
   addIfMissing(/linkedin\.com|github\.com|portfolio|personal website/i, 'No professional profile or portfolio link found', 'A relevant profile or portfolio can help reviewers verify and explore your work.', 'Add a LinkedIn profile, code repository, or portfolio URL when you have one.');
   addIfMissing(/\b(education|university|college|degree|bachelor|master|diploma)\b/i, 'Education section not detected', 'Education details are often important for entry-level roles.', 'Add qualification, institution, location, and completion date; omit details that do not apply.');
+  if (qualification && qualification !== 'Other / not listed') {
+    const cleanQual = String(qualification).replace(/[/().]/g, ' ').trim().toLowerCase().split(/\s+/).filter((w) => w.length >= 2);
+    if (cleanQual.length && !cleanQual.some((token) => lower.includes(token))) {
+      add(`Qualification (${qualification}) not explicitly matched`, `Hiring filters for ${targetRole || 'your target role'} often screen for stated degree eligibility.`, `List your ${qualification} degree title, institution, and completion year clearly in Education.`);
+    }
+  }
   addIfMissing(/\b(experience|employment|internship|work history|professional experience)\b/i, 'Experience section heading not detected', 'A clear section heading helps both people and resume parsing software find relevant experience.', 'Add an Experience section. If you are early in your career, include internships, volunteering, or relevant projects.');
   addIfMissing(/\b(projects?)\b/i, 'Projects section not detected', 'Projects can demonstrate practical skills when formal experience is limited.', 'Add one or two relevant projects with your contribution, tools, and outcome.');
   if (/\b(experience|internship|employment|worked at)\b/i.test(source) && !/\b(?:19|20)\d{2}\b/.test(source)) add('Work or internship dates not detected', 'Reviewers cannot place the experience in a timeline.', 'Add accurate month and year dates for each role.');
@@ -28,12 +45,13 @@ function auditResume(text, targetRole = '') {
   return issues;
 }
 
-function localResumeAnalysis(text, targetRole = 'Software Engineer') {
+function localResumeAnalysis(text, targetRole = 'Software Engineer', qualification = '') {
   const source = String(text || '').trim();
   const skills = SKILLS.filter((skill) => new RegExp(`(^|[^a-z0-9+#])${skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9+#]|$)`, 'i').test(source));
-  const roleSkills = /data|analyst|scient/i.test(targetRole) ? ['SQL', 'Data analysis', 'Excel', 'Python', 'Power BI'] : /design|ux|ui/i.test(targetRole) ? ['Figma', 'Communication', 'HTML', 'CSS'] : ['JavaScript', 'React', 'Node.js', 'SQL', 'Testing', 'Git'];
+  const roleSkills = roleSkillsFor(targetRole, qualification);
   const missingSkills = roleSkills.filter((skill) => !skills.includes(skill));
-  const issues = auditResume(source, targetRole);
+  const issues = auditResume(source, targetRole, qualification);
+  const qualLabel = qualification && qualification !== 'Other / not listed' ? ` (${qualification})` : '';
   const firstLine = source.split(/\r?\n/).map((line) => line.trim()).find(Boolean) || '[Your name]';
   const email = source.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)?.[0] || '[Add email]';
   const phone = source.match(/(?:\+?\d[\d\s().-]{7,}\d)/)?.[0] || '[Add phone]';
@@ -44,7 +62,7 @@ function localResumeAnalysis(text, targetRole = 'Software Engineer') {
   const score = Math.max(20, Math.min(90, 88 - issues.length * 6 + Math.min(skills.length, 5) * 2));
   return {
     atsScore: score,
-    summary: 'Local structured review: checks common ATS and recruiter issues. This is a practical checklist, not a hiring prediction.',
+    summary: `Role + Qualification review for ${targetRole}${qualLabel}: checks role keywords, degree visibility, and ATS structure. This is a practical checklist, not a hiring prediction.`,
     skills,
     missingSkills,
     issues,

@@ -212,11 +212,12 @@ API.interceptors.response.use((r) => r, (error) => {
     if (!/\b(19|20)\d{2}\b/.test(resumeText)) issues.push({ issue: 'No dates detected', whyItHurts: 'A recruiter cannot quickly understand your experience timeline.', fix: 'Add month and year for education, projects, and roles where applicable.' });
     if (!/\d+\s?%|\$\s?\d|\d+\s?(users|customers|projects|hours|days)/i.test(resumeText)) issues.push({ issue: 'Impact is hard to measure', whyItHurts: 'Bullets without outcomes make it difficult to see the result of your work.', fix: 'Add real numbers only where you can verify them.' });
     if (resumeText.length < 250) issues.push({ issue: 'Resume detail is very brief', whyItHurts: 'There may not be enough evidence to assess your experience.', fix: 'Add role, dates, responsibilities, projects, and outcomes.' });
-    const target = getFormValue(form, 'targetRole') || 'Software Engineer';
+    const target = getFormValue(form, 'targetRole') || local?.targetRole || 'Software Engineer';
+    const degree = getFormValue(form, 'degree') || local?.degree || 'Other / not listed';
     const correctedResume = resumeText.trim();
-    const analysis = { atsScore: Math.max(0, Math.min(100, 70 - issues.length * 5 + Math.min(skills.length, 5) * 2)), summary: `Local text checks for ${target}: this score is a rough checklist indicator, not a prediction of hiring outcomes. The original resume text is preserved below; no AI rewrite was performed.`, skills, missingSkills, issues, correctedResume, strengths: skills.length ? [`Detected these skills in the supplied text: ${skills.join(', ')}.`] : ['Resume text was received; no skills from the local detection list were found.'], skillGaps: missingSkills.map((skill) => ({ skill, whyItMatters: `This skill may be relevant to ${target}; verify against a specific job description.`, nextStep: `Add evidence only if you have used ${skill}.` })), experienceInsights: [], improvements: [], suggestedProjects: [] };
+    const analysis = { atsScore: Math.max(0, Math.min(100, 70 - issues.length * 5 + Math.min(skills.length, 5) * 2)), summary: `Role & qualification checks for ${target} (${degree}): practical readiness indicator. Original resume text is preserved below.`, skills, missingSkills, issues, correctedResume, strengths: skills.length ? [`Detected these skills in the supplied text: ${skills.join(', ')}.`] : ['Resume text was received; add role-specific skills from your experience.'], skillGaps: missingSkills.map((skill) => ({ skill, whyItMatters: `Relevant to ${target} (${degree}); verify against job descriptions.`, nextStep: `Add evidence only if you have used ${skill}.` })), experienceInsights: [], improvements: [], suggestedProjects: [] };
     const badges = [...new Set([...(local?.badges || []), 'Resume Ready', ...(analysis.atsScore >= 80 ? ['ATS Ace'] : [])])];
-    let next = saveDemoUser({ resumeText, resumeRewrite: correctedResume, targetRole: target, atsScore: analysis.atsScore, skills, missingSkills, badges });
+    let next = saveDemoUser({ resumeText, resumeRewrite: correctedResume, targetRole: target, degree, atsScore: analysis.atsScore, skills, missingSkills, badges });
     next = completeDemoWeekly('resume-refresh');
     return ok({ analysis, user: next, levelInfo: getDemoLevel(next.xp) });
   }
@@ -263,10 +264,19 @@ API.interceptors.response.use((r) => r, (error) => {
   }
   if (localFallback && url.includes('/user/resume-draft')) { const next = saveDemoUser({ resumeDraft: body }); return ok({ user: next, levelInfo: getDemoLevel(next.xp) }); }
   if (localFallback && url.includes('/user/assessment/complete')) {
-    const allowedCategories = ['JavaScript', 'React', 'Web fundamentals', 'Coding challenge', 'Business & finance', 'Science & research', 'Writing & society', 'Design & product', 'Teaching & learning', 'Engineering & quantitative', 'Study skills & communication'];
+    const allowedCategories = [
+      'JavaScript', 'React', 'Web fundamentals', 'Coding challenge',
+      'Node.js & APIs', 'Databases & SQL', 'System Design',
+      'Python & Data', 'SQL & Analytics', 'Statistics & ML',
+      'Design & product', 'UX Research & Metrics', 'Accessibility & Systems',
+      'Business & finance', 'Marketing & Growth', 'Strategy & KPIs',
+      'Engineering & quantitative', 'Materials & Design', 'Thermodynamics & Systems',
+      'Teaching & learning', 'Science & research', 'Writing & society',
+      'Workplace problem solving', 'Study skills & communication',
+    ];
     if (!allowedCategories.includes(body.category) || Number(body.total) !== 5 || !Number.isInteger(Number(body.score)) || Number(body.score) < 0 || Number(body.score) > 5) return Promise.reject(error);
     const today = new Date().toISOString().slice(0, 10); const current = local?.dailyQuests?.date === today ? local.dailyQuests : { date: today, dsaDone: false, interviewDone: false, codingDone: false, assessmentDone: false };
-    const warnings = Math.max(0, Number(body.warnings) || 0); const integrityStatus = warnings >= 3 ? 'flagged' : 'clear'; const xpAwarded = integrityStatus === 'clear' && !current.assessmentDone ? 25 : 0;
+    const warnings = Math.max(0, Number(body.warnings) || 0); const integrityStatus = warnings > 5 ? 'flagged' : 'clear'; const xpAwarded = integrityStatus === 'clear' && !current.assessmentDone ? 25 : 0;
     const next = saveDemoUser({ dailyQuests: { ...current, assessmentDone: current.assessmentDone || xpAwarded > 0 }, xp: (local?.xp || 40) + xpAwarded, assessmentHistory: [{ category: body.category, score: body.score, total: body.total, warnings, integrityStatus, date: today }, ...(local?.assessmentHistory || [])].slice(0, 30), badges: [...new Set([...(local?.badges || []), ...(integrityStatus === 'clear' && body.score >= 4 ? ['Assessment Ace'] : []), ...(integrityStatus === 'clear' && warnings === 0 ? ['Focused Mind'] : [])])], activityLog: xpAwarded ? [{ title: `Completed ${body.category} assessment · ${body.score}/${body.total}`, score: xpAwarded, date: today }, ...(local?.activityLog || [])] : local?.activityLog });
     const beforeWeekly = next.xp; const afterWeekly = integrityStatus === 'clear' ? completeDemoWeekly('assessment-week') : next; return ok({ user: afterWeekly, levelInfo: getDemoLevel(afterWeekly.xp), xpAwarded, weeklyXpAwarded: afterWeekly.xp - beforeWeekly, integrityStatus });
   }

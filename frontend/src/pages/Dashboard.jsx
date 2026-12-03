@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Zap, ListChecks, Map, Trophy, CheckCircle2, GraduationCap } from 'lucide-react';
+import { Flame, Zap, ListChecks, CheckCircle2, GraduationCap, ArrowRight } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { API, useAuth } from '../context/AuthContext';
 import { Sparkles } from 'lucide-react';
 import AriaAvatar from '../components/AriaAvatar';
+import { DEGREES, TARGET_ROLES, getRoleProfile } from '../lib/roleProfile';
 
 export default function Dashboard() {
   const { user, levelInfo, syncUser } = useAuth();
@@ -20,12 +21,13 @@ export default function Dashboard() {
   const semesterCourses = (user?.semesters || []).flatMap((term) => (term.courses || []).filter((course) => course.name?.trim() && course.gradePoint !== '' && course.gradePoint != null).map((course) => ({ credits: Number(course.credits) || 0, points: (Number(course.gradePoint) || 0) / (Number(term.scale) || 10) * 10 })));
   const semesterCredits = semesterCourses.reduce((sum, course) => sum + course.credits, 0);
   const normalizedCgpa = semesterCredits ? semesterCourses.reduce((sum, course) => sum + course.credits * course.points, 0) / semesterCredits : null;
-  const technicalTrack = /software|developer|computer|data scientist|data analyst|machine learning|qa|test engineer|devops|cyber|information technology/i.test(role);
+  const roleProfile = getRoleProfile(user);
+  const technicalTrack = roleProfile.isTechnical;
   const readinessItems = [
     { label: 'Resume', score: user?.atsScore || 0, active: Boolean(user?.resumeText), to: '/resume', cta: 'Review resume' },
     { label: `${role} interview`, score: interviewAverage, active: Boolean(user?.interviewHistory?.length), to: '/interview', cta: 'Practise with Aria' },
     { label: 'Skills assessment', score: assessmentBest, active: Boolean(user?.assessmentHistory?.length), to: '/assessment', cta: 'Take an assessment' },
-    technicalTrack ? { label: 'Coding practice', score: Math.min(100, (user?.dsaSolved?.length || 0) * 10), active: Boolean(user?.dsaSolved?.length || user?.activityLog?.some((entry) => entry.title?.startsWith('Completed coding challenge'))), to: '/coding', cta: 'Solve a coding challenge' } : { label: 'Career roadmap', score: roadmapPct, active: totalTasks > 0, to: '/roadmap', cta: 'Build your career roadmap' },
+    technicalTrack ? { label: 'Coding practice', score: Math.min(100, (user?.dsaSolved?.length || 0) * 10), active: Boolean(user?.dsaSolved?.length || user?.activityLog?.some((entry) => entry.title?.startsWith('Completed coding challenge'))), to: '/coding', cta: 'Solve a coding challenge' } : { label: 'Project evidence', score: Math.min(100, (user?.projectStudio || []).flatMap((p) => p.milestones || []).filter((m) => m.done).length * 20), active: Boolean((user?.projectStudio || []).length), to: '/project-studio', cta: 'Build project evidence' },
   ];
   const measuredReadiness = readinessItems.filter((item) => item.active);
   const readinessScore = measuredReadiness.length ? Math.round(measuredReadiness.reduce((sum, item) => sum + item.score, 0) / measuredReadiness.length) : 0;
@@ -40,17 +42,30 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold">Your study + career dashboard</h1>
-          <p className="text-sm text-gray-500">{degree} · {role} · Build academic progress and career readiness together.</p>
+          <span className="eyebrow"><Sparkles size={13}/> {roleProfile.trackLabel.toUpperCase()}</span>
+          <h1 className="text-2xl font-bold mt-2">Welcome back, {user?.name || 'Learner'}</h1>
+          <p className="text-sm text-gray-500">{roleProfile.heroSubtitle}</p>
         </div>
-        <Link to="/resume" className="bg-[#FF6B00] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-600 shrink-0">
-          Analyze resume
+        <Link to={roleProfile.quickActions[0]?.to || '/resume'} className="bg-[#FF6B00] text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-600 shrink-0">
+          {roleProfile.quickActions[0]?.label || 'Analyze resume'}
         </Link>
       </div>
 
+      <section className="role-actions-strip" aria-label="Recommended workspace tools for your role">
+        {roleProfile.quickActions.map((item) => (
+          <Link key={item.to} to={item.to} className="role-action-card theme-card">
+            <div>
+              <b>{item.label}</b>
+              <small>{item.hint}</small>
+            </div>
+            <ArrowRight size={16} />
+          </Link>
+        ))}
+      </section>
+
       <section className="readiness-card theme-card"><div className="readiness-summary"><span className="eyebrow"><CheckCircle2 size={13}/> YOUR CAREER PREP</span><h2>Readiness for {role}</h2><p>Use your recent practice to choose the next step for your {degree} path.</p><div className="readiness-score" style={{'--readiness': `${readinessScore}%`}}><div><b>{readinessScore}</b><small>/100</small></div></div><Link to={nextReadinessStep.to} className="primary-button">{nextReadinessStep.cta}</Link><small className="readiness-note">A progress guide based on your SafalPath activity, not a hiring prediction.</small></div><div className="readiness-breakdown">{readinessItems.map((item) => <div className="readiness-metric" key={item.label}><div><b>{item.label}</b><span>{item.active ? `${item.score}%` : 'Not started'}</span></div><div className="readiness-track"><i style={{width:`${item.active ? item.score : 0}%`}}/></div><Link to={item.to}>{item.active ? 'Open' : 'Start'}</Link></div>)}</div></section>
 
-      <details className="career-profile-settings theme-card"><summary>Personalize your career path <span>{role} · {degree}</span></summary><form onSubmit={saveProfile}><label>Target role<select value={profile.targetRole} onChange={(event) => setProfile({ ...profile, targetRole: event.target.value })}>{['Software Engineer','Frontend Developer','Backend Developer','Full Stack Developer','Data Analyst','Data Scientist','UI/UX Designer','Product Manager','Business Analyst','Digital Marketer','Mechanical Engineer','Civil Engineer','Electrical Engineer','Teacher / Educator','Researcher','Entrepreneur / Freelancer','Other'].map((item) => <option key={item}>{item}</option>)}</select></label><label>Degree / education<select value={profile.degree} onChange={(event) => setProfile({ ...profile, degree: event.target.value })}>{['Other / not listed','B.Tech / B.E.','B.Sc.','B.Com.','B.A.','BBA','BCA','M.Tech / M.E.','M.Sc.','M.Com.','M.A.','MBA','MCA','Diploma','Ph.D. / Doctorate','Bootcamp / Certificate','High school','Working professional'].map((item) => <option key={item}>{item}</option>)}</select></label><button className="secondary-button" disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Save career profile'}</button>{profileMessage && <small role="status">{profileMessage}</small>}</form></details>
+      <details className="career-profile-settings theme-card"><summary>Switch target role or degree <span>{role} · {degree}</span></summary><form onSubmit={saveProfile}><label>Target role<select value={profile.targetRole} onChange={(event) => setProfile({ ...profile, targetRole: event.target.value })}>{TARGET_ROLES.map((item) => <option key={item}>{item}</option>)}</select></label><label>Degree / education<select value={profile.degree} onChange={(event) => setProfile({ ...profile, degree: event.target.value })}>{DEGREES.map((item) => <option key={item}>{item}</option>)}</select></label><button className="secondary-button" disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Update role across all pages'}</button>{profileMessage && <small role="status">{profileMessage}</small>}</form></details>
 
       <Link className="semester-dashboard-card theme-card" to="/semester"><span><GraduationCap size={17}/> SEMESTER EXAM PREP</span><div><strong>{normalizedCgpa === null ? 'Plan exams and track CGPA' : `Estimated CGPA ${normalizedCgpa.toFixed(2)} / 10`}</strong><small>Plan each subject's exam date, syllabus, and revision · {semesterCredits} credits tracked across {(user?.semesters || []).length} terms.</small></div><b>Open semester planner →</b></Link>
 

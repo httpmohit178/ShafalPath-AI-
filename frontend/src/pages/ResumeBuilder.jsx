@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Download, Eye, Printer, Save, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { API, useAuth } from '../context/AuthContext';
+import { getRoleProfile } from '../lib/roleProfile';
 
 const templates = [
   { id: 'classic', name: 'Classic', detail: 'ATS-friendly · Traditional', mark: 'A' },
@@ -28,11 +29,23 @@ const lines = (value) => String(value || '').split(/\n+/).map((line) => line.tri
 
 export default function ResumeBuilder() {
   const { user, syncUser } = useAuth();
+  const roleProfile = getRoleProfile(user);
   const [draft, setDraft] = useState(() => emptyDraft(user));
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [printZoom, setPrintZoom] = useState(1);
   const update = (key, value) => setDraft((old) => ({ ...old, [key]: value }));
+  const loadRoleStarter = () => {
+    setDraft((old) => ({
+      ...old,
+      title: old.title?.trim() || roleProfile.role,
+      summary: old.summary?.trim() || `${roleProfile.degree} candidate targeting ${roleProfile.role} roles with hands-on execution in core workflows and measurable outcomes.`,
+      skills: old.skills?.trim() || roleProfile.resumeHints.skills,
+      projects: old.projects?.trim() || roleProfile.resumeHints.projects,
+      education: old.education?.trim() || `${roleProfile.degree} · [Institution Name] · 2025`,
+    }));
+    setMessage(`Filled empty sections with ${roleProfile.role} (${roleProfile.degree}) examples. Replace bracketed details with your facts.`);
+  };
   const save = async () => { setSaving(true); setMessage(''); try { const { data } = await API.put('/user/resume-draft', draft); syncUser(data.user, data.levelInfo); setMessage('Resume draft saved to your account.'); } catch (err) { setMessage(err.response?.data?.error || 'Could not save your resume draft.'); } finally { setSaving(false); } };
   const download = () => {
     const escape = (value) => String(value || '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -51,10 +64,10 @@ export default function ResumeBuilder() {
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };
   return <div className="career-builder-page space-y-6">
-    <div className="career-page-heading"><div><span className="eyebrow"><Sparkles size={14}/> READY FOR YOUR NEXT STEP</span><h1 className="page-title">Build a clear, job-ready resume.</h1><p className="page-subtitle">Choose a layout, fill in your experience, and export a clean A4 PDF. Keep every claim accurate.</p></div><Link className="secondary-button" to="/resume">Review resume with Aria <Sparkles size={14}/></Link></div>
+    <div className="career-page-heading"><div><span className="eyebrow"><Sparkles size={14}/> {roleProfile.role.toUpperCase()} · {roleProfile.degree.toUpperCase()}</span><h1 className="page-title">Build a {roleProfile.role} resume.</h1><p className="page-subtitle">Structured specifically for {roleProfile.role} ({roleProfile.degree}). Export a clean single-page A4 PDF.</p></div><Link className="secondary-button" to="/resume">Audit against {roleProfile.role} <Sparkles size={14}/></Link></div>
     {message && <div className="inline-error resume-save-message">{message}</div>}
-    <section className="template-picker theme-card" aria-label="Choose a resume template"><div><h2>Choose your template</h2><p>All four layouts keep selectable text and a simple reading order for applicant tracking systems.</p></div><div className="template-options">{templates.map((item) => <button type="button" key={item.id} className={`template-option ${draft.template === item.id || (!draft.template && item.id === 'classic') ? 'selected' : ''}`} aria-pressed={draft.template === item.id || (!draft.template && item.id === 'classic')} onClick={() => update('template', item.id)}><span className={`template-thumb template-thumb-${item.id}`} aria-hidden="true"><b>{item.mark}</b><i/><i/><i/></span><span><strong>{item.name}</strong><small>{item.detail}</small></span></button>)}</div></section>
-    <div className="builder-layout"><section className="theme-card builder-form"><div className="section-title"><div><h2>Your details</h2><p>Add as many entries as you need: put each skill, role, project, or qualification on a new line. Keep descriptions concise to fit one page.</p></div></div>{sections.map(([key, label, type]) => <label className="builder-field" key={key}>{label}{type === 'textarea' ? <textarea rows={key === 'summary' ? 4 : 6} value={draft[key] || ''} onChange={(e) => update(key, e.target.value)} placeholder={key === 'experience' ? 'Frontend Intern · Acme · 2024\n• Built…\nSoftware Developer · Example · 2023\n• Improved…' : key === 'projects' ? 'Portfolio website · React, CSS · 2025\n• Built a responsive site…\nInventory tracker · Node.js · 2024\n• Added…' : key === 'education' ? 'B.Tech Computer Science · Example University · 2025\nDiploma…' : key === 'skills' ? 'JavaScript, React, Node.js\nSQL, Git, Testing' : `Add your ${label.toLowerCase()}…`}/> : <input value={draft[key] || ''} onChange={(e) => update(key, e.target.value)} placeholder={label}/>}</label>)}<div className="builder-actions"><button className="primary-button" disabled={saving} onClick={save}><Save size={16}/>{saving ? 'Saving…' : 'Save resume'}</button><button className="secondary-button" onClick={download}><Download size={16}/> Download styled resume</button><button className="secondary-button" onClick={preparePrint}><Printer size={16}/> Print / save one-page PDF</button></div></section>
+    <section className="template-picker theme-card" aria-label="Choose a resume template"><div><h2>Choose your template</h2><p>ATS-readable layouts calibrated for {roleProfile.trackLabel}. Keep text factual and concise.</p></div><div className="template-options">{templates.map((item) => <button type="button" key={item.id} className={`template-option ${draft.template === item.id || (!draft.template && item.id === 'classic') ? 'selected' : ''}`} aria-pressed={draft.template === item.id || (!draft.template && item.id === 'classic')} onClick={() => update('template', item.id)}><span className={`template-thumb template-thumb-${item.id}`} aria-hidden="true"><b>{item.mark}</b><i/><i/><i/></span><span><strong>{item.name}</strong><small>{item.detail}</small></span></button>)}</div></section>
+    <div className="builder-layout"><section className="theme-card builder-form"><div className="section-title"><div><h2>Your {roleProfile.role} details</h2><p>Role + qualification highlights for {roleProfile.degree}. Put each item on a new line.</p></div><button type="button" className="secondary-button" onClick={loadRoleStarter}><Sparkles size={14}/> Fill {roleProfile.role} starter</button></div>{sections.map(([key, label, type]) => <label className="builder-field" key={key}>{label}{type === 'textarea' ? <textarea rows={key === 'summary' ? 4 : 6} value={draft[key] || ''} onChange={(e) => update(key, e.target.value)} placeholder={key === 'experience' ? roleProfile.resumeHints.experience : key === 'projects' ? roleProfile.resumeHints.projects : key === 'education' ? roleProfile.resumeHints.education : key === 'skills' ? roleProfile.resumeHints.skills : `Add your ${label.toLowerCase()}…`}/> : <input value={draft[key] || ''} onChange={(e) => update(key, e.target.value)} placeholder={key === 'title' ? roleProfile.role : label}/>}</label>)}<div className="builder-actions"><button className="primary-button" disabled={saving} onClick={save}><Save size={16}/>{saving ? 'Saving…' : 'Save resume'}</button><button className="secondary-button" onClick={download}><Download size={16}/> Download styled resume</button><button className="secondary-button" onClick={preparePrint}><Printer size={16}/> Print / save one-page PDF</button></div></section>
       <section className="builder-preview-wrap"><div className="preview-label"><Eye size={15}/> LIVE PREVIEW · {templates.find((item) => item.id === draft.template)?.name || 'Classic'}</div><article style={{'--print-zoom': printZoom}} className={`resume-paper resume-print resume-template-${draft.template || 'classic'}`}><header><h2>{draft.fullName || 'Your Name'}</h2><b>{draft.title || 'Target Role'}</b><small>{[draft.email, draft.location].filter(Boolean).join(' · ') || 'Email · Location · Portfolio / LinkedIn'}</small></header>{[['SUMMARY', draft.summary], ['SKILLS', draft.skills], ['EXPERIENCE', draft.experience], ['PROJECTS', draft.projects], ['EDUCATION', draft.education]].filter(([, content]) => String(content || '').trim()).map(([heading, content]) => <section key={heading}><h3>{heading}</h3>{heading === 'SKILLS' && content ? <div className="resume-skill-list">{content.split(/[\n,]+/).map((skill) => <span key={skill}>{skill.trim()}</span>)}</div> : lines(content).map((line, idx) => <p key={`${heading}-${idx}`}>{line}</p>)}</section>)}</article><p className="preview-note">Download a styled resume file, then use its Print / Save as PDF button for a one-page A4 copy. Long entries are automatically scaled to fit.</p></section></div>
   </div>;
 }

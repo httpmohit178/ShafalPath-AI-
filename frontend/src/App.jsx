@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { getRoleProfile } from './lib/roleProfile';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import SaarthiChat from './components/SaarthiChat';
@@ -48,6 +49,13 @@ function ProtectedLayout() {
   );
 }
 
+function TechTrackOnly({ children }) {
+  const { user } = useAuth();
+  const profile = getRoleProfile(user);
+  if (!profile.isTechnical) return <Navigate to="/dashboard" replace />;
+  return children;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -65,8 +73,8 @@ export default function App() {
             <Route path="/jd-matcher" element={<JdMatcher />} />
             <Route path="/roadmap" element={<Roadmap />} />
             <Route path="/interview" element={<MockInterview />} />
-            <Route path="/dsa" element={<DsaRecommender />} />
-            <Route path="/coding" element={<LiveCoding />} />
+            <Route path="/dsa" element={<TechTrackOnly><DsaRecommender /></TechTrackOnly>} />
+            <Route path="/coding" element={<TechTrackOnly><LiveCoding /></TechTrackOnly>} />
             <Route path="/arena" element={<Arena />} />
             <Route path="/readiness" element={<ReadinessCenter />} />
             <Route path="/assessment" element={<Assessment />} />

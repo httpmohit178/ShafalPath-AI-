@@ -667,30 +667,53 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     }
     if (progress > 0.66) {
       const slashT = (progress - 0.66) / 0.34;
-      const hitX = w * 0.72;
+      const hitX = w * 0.68;
       const hitY = h * 0.56;
       if (slashT < 0.22) {
-        ctx.fillStyle = `rgba(255, 248, 220, ${((0.22 - slashT) * 1.4).toFixed(2)})`;
+        ctx.fillStyle = `rgba(255, 248, 220, ${((0.22 - slashT) * 1.8).toFixed(2)})`;
         ctx.fillRect(0, 0, w, h);
       }
-      // Expanding shockwave ring
+      // Radiating anime impact speedlines
+      ctx.save();
+      ctx.strokeStyle = `rgba(254, 240, 138, ${(0.8 * (1 - slashT * 0.65)).toFixed(2)})`;
+      for (let ray = 0; ray < 18; ray += 1) {
+        const ang = (ray / 18) * Math.PI * 2 + slashT * 0.4;
+        ctx.lineWidth = ray % 2 === 0 ? 2.6 : 1.4;
+        ctx.beginPath();
+        ctx.moveTo(hitX + Math.cos(ang) * (24 + slashT * 26), hitY + Math.sin(ang) * (24 + slashT * 26));
+        ctx.lineTo(hitX + Math.cos(ang) * (74 + slashT * 115), hitY + Math.sin(ang) * (74 + slashT * 115));
+        ctx.stroke();
+      }
+      ctx.restore();
+      // Expanding shockwave rings
       ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - slashT).toFixed(2)})`;
-      ctx.lineWidth = 4.5 * (1 - slashT * 0.5);
+      ctx.lineWidth = 5.5 * (1 - slashT * 0.45);
       ctx.beginPath();
-      ctx.arc(hitX, hitY, 18 + slashT * 92, 0, Math.PI * 2);
+      ctx.arc(hitX, hitY, 18 + slashT * 118, 0, Math.PI * 2);
       ctx.stroke();
 
       // Dramatic Cross-Slash X Flash
-      const span = 52 * Math.min(1, slashT * 2.4);
+      const span = 64 * Math.min(1, slashT * 2.6);
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 4 * (1 - slashT * 0.45);
+      ctx.lineWidth = 5 * (1 - slashT * 0.4);
       ctx.beginPath();
-      ctx.moveTo(hitX - span, hitY - span * 0.7);
-      ctx.lineTo(hitX + span, hitY + span * 0.7);
-      ctx.moveTo(hitX + span, hitY - span * 0.7);
-      ctx.lineTo(hitX - span, hitY + span * 0.7);
+      ctx.moveTo(hitX - span, hitY - span * 0.72);
+      ctx.lineTo(hitX + span, hitY + span * 0.72);
+      ctx.moveTo(hitX + span, hitY - span * 0.72);
+      ctx.lineTo(hitX - span, hitY + span * 0.72);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  // Ground energy pedestals under fighting characters during scenes
+  if (type === 'intro' || type === 'travel' || type === 'rescue') {
+    ctx.save();
+    const gGrad = ctx.createLinearGradient(0, h * 0.82, 0, h);
+    gGrad.addColorStop(0, 'rgba(10, 18, 28, 0)');
+    gGrad.addColorStop(1, 'rgba(6, 12, 22, 0.55)');
+    ctx.fillStyle = gGrad;
+    ctx.fillRect(0, h * 0.82, w, h * 0.18);
     ctx.restore();
   }
 
@@ -740,7 +763,61 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     drawUnlockShowcase(ctx, w, h, t, progress, companionId);
   }
 
-  // Rescue Fireworks + Glowing Marigold Petals
+  // Rescue Wedding Mandap & Glowing Ceremonial Arches (Act 2 & 3 of Queen Rescue) or Armada Lanterns (Pirate Seas)
+  if (type === 'rescue' && progress > 0.32) {
+    const wedFade = Math.min(1, (progress - 0.32) / 0.2);
+    ctx.save();
+    ctx.globalAlpha = wedFade;
+    if (questId !== 'pirate-seas') {
+      // Golden Royal Wedding Mandap Pillars & Floral Toran Arch
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.55)';
+      ctx.fillRect(w * 0.28, h * 0.22, 10, h * 0.66);
+      ctx.fillRect(w * 0.72 - 10, h * 0.22, 10, h * 0.66);
+
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.28, h * 0.24);
+      ctx.quadraticCurveTo(w * 0.5, h * 0.08, w * 0.72, h * 0.24);
+      ctx.stroke();
+
+      // Glowing Marigold blossoms along the arch
+      for (let g = 0; g <= 8; g += 1) {
+        const gt = g / 8;
+        const gx = w * (0.28 + gt * 0.44);
+        const gy = h * 0.24 - Math.sin(gt * Math.PI) * (h * 0.12);
+        ctx.fillStyle = g % 2 === 0 ? '#fbbf24' : '#fb7185';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ceremonial Sacred Wedding Flame glow at center floor
+      const diya = ctx.createRadialGradient(w * 0.5, h * 0.82, 2, w * 0.5, h * 0.82, 42 + Math.sin(t * 8) * 6);
+      diya.addColorStop(0, 'rgba(255, 245, 190, 0.92)');
+      diya.addColorStop(0.5, 'rgba(249, 115, 22, 0.42)');
+      diya.addColorStop(1, 'rgba(249, 115, 22, 0)');
+      ctx.fillStyle = diya;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.82, 48, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Pirate Fleet Floating Sky Lanterns rising above liberated ocean
+      for (let l = 0; l < 10; l += 1) {
+        const lx = w * (0.1 + l * 0.09) + Math.sin(t * 1.8 + l) * 8;
+        const ly = ((h * 0.72 - t * 28 - l * 18) % (h * 0.7) + h * 0.7) % (h * 0.7);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.82)';
+        ctx.fillRect(lx - 4, ly - 6, 8, 12);
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.35)';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Rescue Fireworks + Glowing Marigold / Rose Petals
   if (type === 'rescue') {
     if (progress < 0.38) {
       for (let s = 0; s < 14; s += 1) {
@@ -874,8 +951,53 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
         // Rich dark atmospheric radial vignette & volumetric rays
         drawGodRays(ctx, w, h, t * 0.75, pal.ray);
 
+        // Arcade battle horizon & perspective arena floor grid
+        const floorY = h * 0.72;
+        ctx.save();
+        const floorGrad = ctx.createLinearGradient(0, floorY, 0, h);
+        floorGrad.addColorStop(0, 'rgba(250, 204, 21, 0.16)');
+        floorGrad.addColorStop(0.3, 'rgba(15, 23, 42, 0.42)');
+        floorGrad.addColorStop(1, 'rgba(2, 6, 23, 0.78)');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, floorY, w, h - floorY);
+
+        ctx.strokeStyle = enraged ? 'rgba(248, 113, 113, 0.45)' : 'rgba(250, 204, 21, 0.34)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, floorY);
+        ctx.lineTo(w, floorY);
+        ctx.stroke();
+
+        // Perspective grid lines converging to center horizon
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        for (let g = -5; g <= 5; g += 1) {
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5 + g * (w * 0.055), floorY);
+          ctx.lineTo(w * 0.5 + g * (w * 0.19), h);
+          ctx.stroke();
+        }
+        // Pulsing Hero & Boss energy aura rings on floor
+        const auraPulse = 1 + Math.sin(t * 4.5) * 0.08;
+        const heroAura = ctx.createRadialGradient(w * 0.16, h * 0.84, 4, w * 0.16, h * 0.84, 58 * auraPulse);
+        heroAura.addColorStop(0, 'rgba(74, 222, 128, 0.36)');
+        heroAura.addColorStop(1, 'rgba(74, 222, 128, 0)');
+        ctx.fillStyle = heroAura;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.16, h * 0.84, 58 * auraPulse, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bossAura = ctx.createRadialGradient(w * 0.84, h * 0.84, 4, w * 0.84, h * 0.84, 68 * auraPulse);
+        bossAura.addColorStop(0, enraged ? 'rgba(239, 68, 68, 0.48)' : 'rgba(251, 191, 36, 0.35)');
+        bossAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = bossAura;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.84, h * 0.84, 68 * auraPulse, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
         // Ambient spores / rain / embers
-        const particleCount = enraged ? 32 : 20;
+        const particleCount = enraged ? 36 : 22;
         for (let i = 0; i < particleCount; i += 1) {
           const driftX = biome === 'ocean' ? Math.sin(t * 2 + i) * 18 : Math.sin(t + i) * 9;
           const speedY = biome === 'falls' ? 58 : enraged ? -48 : -20;
@@ -915,40 +1037,55 @@ export function ArenaDuelCanvas({ biome = 'forest', fx = '', enraged = false, ko
               ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
               ctx.fill();
             } else {
-              // Fast streaking plasma beam from attacker to target
-              const beamHead = Math.min(1, prog * 2.8);
-              const beamTail = Math.max(0, beamHead - 0.42);
+              // Hit-stop anime speedlines & twin jagged plasma beam
+              const beamHead = Math.min(1, prog * 2.9);
+              const beamTail = Math.max(0, beamHead - 0.48);
               const hx = st.fromX + (st.toX - st.fromX) * beamHead;
               const tx = st.fromX + (st.toX - st.fromX) * beamTail;
-              const arcY = (f) => st.y - Math.sin(f * Math.PI) * 18;
+              const arcY = (f) => st.y - Math.sin(f * Math.PI) * 20;
               ctx.lineCap = 'round';
               ctx.strokeStyle = st.color;
-              ctx.lineWidth = st.kind === 'crit' ? 10 : 6.5;
+              ctx.lineWidth = st.kind === 'crit' ? 14 : 9;
               ctx.beginPath();
               ctx.moveTo(tx, arcY(beamTail));
               ctx.lineTo(hx, arcY(beamHead));
               ctx.stroke();
 
               ctx.strokeStyle = '#ffffff';
-              ctx.lineWidth = st.kind === 'crit' ? 4 : 2.5;
+              ctx.lineWidth = st.kind === 'crit' ? 5.5 : 3.2;
               ctx.beginPath();
               ctx.moveTo(tx, arcY(beamTail));
               ctx.lineTo(hx, arcY(beamHead));
               ctx.stroke();
 
-              // Impact shockwave + blade slash arcs upon reaching target
-              if (prog > 0.25) {
-                const imp = Math.min(1, (prog - 0.25) / 0.75);
-                const r = 14 + imp * (st.kind === 'crit' ? 68 : 48);
+              // Impact shockwave + radial anime speedlines + blade slash arcs upon reaching target
+              if (prog > 0.22) {
+                const imp = Math.min(1, (prog - 0.22) / 0.78);
+                const r = 16 + imp * (st.kind === 'crit' ? 88 : 62);
+                for (let sp = 0; sp < (st.kind === 'crit' ? 14 : 8); sp += 1) {
+                  const ang = (sp / (st.kind === 'crit' ? 14 : 8)) * Math.PI * 2 + imp * 0.35;
+                  ctx.strokeStyle = sp % 2 === 0 ? '#ffffff' : st.color;
+                  ctx.lineWidth = st.kind === 'crit' ? 2.6 * (1 - imp * 0.5) : 1.8 * (1 - imp * 0.5);
+                  ctx.beginPath();
+                  ctx.moveTo(st.toX + Math.cos(ang) * (r * 0.45), st.y + Math.sin(ang) * (r * 0.45));
+                  ctx.lineTo(st.toX + Math.cos(ang) * (r * 1.35), st.y + Math.sin(ang) * (r * 1.35));
+                  ctx.stroke();
+                }
+
                 ctx.strokeStyle = st.color;
-                ctx.lineWidth = 3.5 * (1 - imp);
+                ctx.lineWidth = 4 * (1 - imp);
                 ctx.beginPath();
                 ctx.arc(st.toX, st.y, r, 0, Math.PI * 2);
                 ctx.stroke();
 
-                const span = 26 * Math.min(1, imp * 3);
+                // Ground elliptical shockwave under target
+                ctx.beginPath();
+                ctx.ellipse(st.toX, h * 0.84, r * 0.95, 11 * (1 - imp * 0.4), 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                const span = 34 * Math.min(1, imp * 3);
                 ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = st.kind === 'crit' ? 4.5 : 3;
+                ctx.lineWidth = st.kind === 'crit' ? 5.5 : 3.6;
                 ctx.beginPath();
                 ctx.moveTo(st.toX - span, st.y - span);
                 ctx.lineTo(st.toX + span, st.y + span);
@@ -1396,26 +1533,26 @@ export default function ArenaVideoCutscene({
   if (type === 'intro') {
     if (questId === 'pirate-seas') {
       if (progress < 0.42) {
-        eyebrow = 'CORSAIR ISLES · PROLOGUE 1 / 3';
-        sceneTitle = progress < 0.16 ? 'Pirate Sea-Beasts raid the harbor & awaken Maha-Kraken!' : 'The Abyssal Kraken drags the Royal Treasure Vault across 7 islands!';
-        caption = 'Six fearsome pirate monster-captains guard the straits while the giant Kraken rules Abyssal Skull Atoll.';
+        eyebrow = 'BLACKFIN ARMADA · PROLOGUE 1 / 3';
+        sceneTitle = progress < 0.16 ? 'Capt. Blackfin’s Cursed Compass awakens Maha-Kraken!' : 'Maha-Kraken drags Princess Taranga & the Royal Vault to Skull Atoll!';
+        caption = 'Six pirate sea-captains guard the shattered Starlight Chart while Maha-Kraken rules the abyssal storm.';
       } else if (progress < 0.74) {
-        eyebrow = 'CORSAIR ISLES · PROLOGUE 2 / 3';
-        sceneTitle = 'Your Spirit Creatures Vanya, Garuda, Nila, and Surya leap aboard!';
-        caption = 'Team up with your elemental creatures to defeat every island pirate guardian and reclaim the seas.';
+        eyebrow = 'BLACKFIN ARMADA · PROLOGUE 2 / 3';
+        sceneTitle = 'All 6 Elemental Spirit Allies leap aboard your flagship!';
+        caption = 'Chart every cursed island, break Shat-Bahu’s mirage twist, and unite your spirits for the final clash.';
       } else {
-        eyebrow = `PROLOGUE 3 / 3 · TARGET: ${(guardian?.place || 'PORT MONSOON').toUpperCase()}`;
-        sceneTitle = `Set sail for ${guardian?.title || 'Port Monsoon Cove'}!`;
-        caption = `Every right ${trackLabel} answer lands a heavy combo strike on ${guardian?.name || 'Kala-Jaws'}.`;
+        eyebrow = `PROLOGUE 3 / 3 · CHAPTER 1: ${(guardian?.place || 'PORT MONSOON').toUpperCase()}`;
+        sceneTitle = `Set sail to break the blockade at ${guardian?.title || 'Port Monsoon'}!`;
+        caption = `Every right ${trackLabel} answer deals heavy damage to ${guardian?.name || 'Kala-Jaws'} and breaks Blackfin’s curse.`;
       }
     } else if (progress < 0.42) {
       eyebrow = 'SCENE 1 / 3 · DRAGON TAKES THE QUEEN';
       sceneTitle = progress < 0.16 ? 'Mahashesh descends upon the royal palace!' : 'The Dragon seizes the Queen and flies to Rajkumari Durg!';
       caption = 'As the King rushes forward, Mahashesh lifts the Queen in sky-fire chains beyond the wild frontier.';
     } else if (progress < 0.74) {
-      eyebrow = 'SCENE 2 / 3 · COMPANION CREATURES SUMMONED';
-      sceneTitle = 'Vanya, Garuda, Nila, and Surya rally to the King!';
-      caption = 'Four legendary spirit creatures pledge their claws, wings, tides, and solar fire for the rescue.';
+      eyebrow = 'SCENE 2 / 3 · SPIRIT CREATURES RALLY';
+      sceneTitle = 'Six legendary Spirit Allies pledge their strength to the King!';
+      caption = 'Defeat bosses along the Quest Road to unlock and command every elemental guardian creature.';
     } else {
       eyebrow = `SCENE 3 / 3 · MARCH TO ${(guardian?.place || 'THE FRONTIER').toUpperCase()}`;
       sceneTitle = `Next destination: ${guardian?.title || 'The Quest Begins'}`;
@@ -1424,8 +1561,8 @@ export default function ArenaVideoCutscene({
   } else if (type === 'travel') {
     if (questId === 'pirate-seas') {
       eyebrow = `PIRATE VOYAGE · ${(guardian?.place || 'ISLAND').toUpperCase()}`;
-      sceneTitle = progress < 0.68 ? `Sailing through ${guardian?.title || 'Corsair Waters'}...` : `${guardian?.name || 'Pirate Boss'} rises from the waves!`;
-      caption = guardian?.lore || `Defeat ${guardian?.name || 'the pirate sea-beast'} to claim the island chart!`;
+      sceneTitle = progress < 0.68 ? `Charging into ${guardian?.title || 'Corsair Waters'}...` : `${guardian?.name || 'Pirate Boss'} strikes from the storm!`;
+      caption = guardian?.lore || `Defeat ${guardian?.name || 'the pirate sea-beast'} to claim the island chart shard!`;
     } else {
       eyebrow = `EXPEDITION CUTSCENE · ${(guardian?.place || 'TRAVEL').toUpperCase()}`;
       sceneTitle = progress < 0.68 ? `Crossing ${guardian?.title || 'the wild trail'}...` : `Blade drawn — ${guardian?.name || 'Guardian'} blocks the pass!`;
@@ -1435,7 +1572,7 @@ export default function ArenaVideoCutscene({
     if (progress < 0.42) {
       eyebrow = 'DEFEATED GUARDIAN SEAL SHATTERED!';
       sceneTitle = `A dormant spirit emerges from ${guardian?.name || 'the fallen guardian'}’s core...`;
-      caption = 'Victory awakens a new Pokémon-style ally ready to fight beside you in future battles.';
+      caption = 'Victory awakens a fierce elemental spirit ally ready to fight beside you in future battles.';
     } else {
       eyebrow = '★ NEW POWER-UP CREATURE UNLOCKED! ★';
       sceneTitle = `${companion?.name || 'Spirit Ally'} — ${companion?.role || 'Elemental Partner'} joined your team!`;
@@ -1459,31 +1596,31 @@ export default function ArenaVideoCutscene({
     }
   } else {
     if (questId === 'pirate-seas') {
-      if (progress < 0.34) {
+      if (progress < 0.32) {
         eyebrow = 'FINALE · ACT 1 / 3 · MAHA-KRAKEN FALLS';
-        sceneTitle = 'The Abyssal Kraken’s tentacles sink beneath the waves!';
-        caption = 'Your combo finisher breaks the Kraken’s stranglehold over Abyssal Skull Atoll.';
-      } else if (progress < 0.68) {
-        eyebrow = 'FINALE · ACT 2 / 3 · SUNKEN VAULT RECLAIMED';
-        sceneTitle = 'The Royal Treasure Fleet is freed across all 7 islands!';
-        caption = 'Golden harbor beacons light up from Port Monsoon to Cannonball Straits.';
+        sceneTitle = 'Maha-Kraken sinks beneath Skull Atoll & Blackfin’s Curse shatters!';
+        caption = 'Your combo finisher destroys the Cursed Abyssal Compass and calms the seven seas.';
+      } else if (progress < 0.66) {
+        eyebrow = 'FINALE · ACT 2 / 3 · PRINCESS TARANGA & FLEET FREED';
+        sceneTitle = 'Princess Taranga & the Golden Armada rise with the Ocean Crown!';
+        caption = 'Sky lanterns drift above Port Monsoon as every island is liberated from Blackfin’s pirates.';
       } else {
-        eyebrow = 'FINALE · ACT 3 / 3 · SOVEREIGN OF THE SEAS';
-        sceneTitle = 'The Corsair Isles hail the Conqueror of the Kraken!';
-        caption = 'Exclusive Arena Pirate Honors & leaderboard points are now unlocked.';
+        eyebrow = 'FINALE · ACT 3 / 3 · SOVEREIGN & ROYAL FLEET UNION';
+        sceneTitle = 'Coronation on the Starlight Flagship — Sovereign of the Seas!';
+        caption = 'Princess Taranga, the Golden Vault, and all 6 Spirit Allies hail your triumph!';
       }
-    } else if (progress < 0.34) {
-      eyebrow = 'ACT 1 / 3 · MAHASHESH FALLS';
-      sceneTitle = 'The sky dragon’s crimson shield shatters!';
-      caption = 'Your mastery breaks Mahashesh’s final stronghold atop Rajkumari Durg.';
-    } else if (progress < 0.68) {
-      eyebrow = 'ACT 2 / 3 · THE ROYAL REUNION';
-      sceneTitle = 'The golden chains dissolve — the Queen is free!';
-      caption = 'The King and Queen reunite under the dawn sky as the citadel awakens.';
+    } else if (progress < 0.32) {
+      eyebrow = 'FINALE · ACT 1 / 3 · MAHASHESH FALLS';
+      sceneTitle = 'The sky dragon’s crimson chains shatter — the Queen is saved!';
+      caption = 'Your mastery brings Mahashesh down atop Rajkumari Durg as the dawn bell rings.';
+    } else if (progress < 0.66) {
+      eyebrow = 'FINALE · ACT 2 / 3 · SHAHI VARMALA CEREMONY';
+      sceneTitle = 'Under golden wedding arches, the King & Queen exchange garlands!';
+      caption = 'Sacred flames shimmer and marigold petals rain down as the royal couple stands united.';
     } else {
-      eyebrow = 'ACT 3 / 3 · VIJAY UTSAV CELEBRATION';
-      sceneTitle = 'All of Bharat celebrates your victory!';
-      caption = 'Vanya, Garuda, Nila, and Surya soar above the palace amidst royal fireworks.';
+      eyebrow = 'FINALE · ACT 3 / 3 · KING MARRIES QUEEN · VIJAY UTSAV!';
+      sceneTitle = 'The King marries the Queen amidst royal fireworks!';
+      caption = 'All 6 Spirit Allies soar above the wedding mandap as the kingdom celebrates your victory!';
     }
   }
 
@@ -1498,46 +1635,59 @@ export default function ArenaVideoCutscene({
       ? 24 + Math.sin(chargeT * Math.PI) * 24
       : 22 + Math.sin(chargeT * Math.PI) * 16;
   const summonImpacted = type === 'summon' && progress >= 0.62;
+  const isShaking = summonImpacted || (type === 'travel' && progress >= 0.66 && progress <= 0.85) || (type === 'intro' && progress >= 0.16 && progress <= 0.42) || (type === 'unlock' && progress >= 0.4 && progress <= 0.58);
+  const stageCallout = type === 'intro'
+    ? (progress < 0.42 ? (questId === 'pirate-seas' ? '🏴‍☠️ BLACKFIN ARMADA RAID!' : '⚠️ BOSS ASSAULT!') : progress < 0.74 ? '⚡ SPIRIT PACT!' : '⚔️ MARCH TO ARENA')
+    : type === 'travel'
+      ? (progress > 0.66 ? `⚔️ VS ${guardian?.name?.toUpperCase() || 'GUARDIAN'}!` : '')
+      : type === 'rescue'
+        ? (progress < 0.32 ? '💥 FINAL K.O.!' : questId === 'pirate-seas' ? (progress < 0.66 ? '⚓ PRINCESS & FLEET FREED!' : '👑 SOVEREIGN OF THE SEAS!') : (progress < 0.66 ? '💐 ROYAL VARMALA!' : '👑 KING MARRIES QUEEN!'))
+        : '';
 
   return (
     <div className="arena-video-overlay is-fullscreen" role="dialog" aria-modal="true" aria-labelledby="arena-video-title">
       <section className={`arena-video-card is-fullscreen-card type-${type} biome-${biome}`}>
-        <div ref={stageRef} className={`arena-video-stage ${summonImpacted ? 'summon-impact' : ''}`}>
+        <div ref={stageRef} className={`arena-video-stage ${summonImpacted ? 'summon-impact' : ''} ${isShaking ? 'cutscene-camera-shake' : ''}`}>
           <canvas
             ref={canvasRef}
             width={760}
             height={270}
             className="arena-video-canvas"
-            style={{ transform: `scale(${(1 + progress * 0.045).toFixed(3)})` }}
+            style={{ transform: `scale(${(1 + progress * 0.065).toFixed(3)})` }}
           />
 
           {/* Cinematic letterbox bars & vignette */}
+          <div className="cinema-letterbox-bar top" aria-hidden="true" />
+          <div className="cinema-letterbox-bar bottom" aria-hidden="true" />
           <div className="arena-video-vignette" aria-hidden="true" />
+          {stageCallout && <div className="cutscene-stage-callout" aria-hidden="true">{stageCallout}</div>}
 
           {/* Animated SVG Actors Layer */}
           <div className="arena-video-actors" aria-hidden="true">
             {type === 'intro' && (
               <>
                 <div className={`actor-king ${progress > 0.4 ? 'focused' : ''}`} style={{ left: `${6 + Math.min(progress, 0.85) * 20}%` }}>
-                  <KingHeroSvg size={76} />
+                  <KingHeroSvg size={94} />
                 </div>
                 {progress >= 0.42 && (
                   <div className="actor-companions-row">
-                    <CompanionSvg id="wolf" size={40} className="cutscene-bounce-1" />
-                    <CompanionSvg id="garuda" size={42} className="cutscene-bounce-2" />
-                    <CompanionSvg id="dolphin" size={40} className="cutscene-bounce-3" />
-                    <CompanionSvg id="phoenix" size={42} className="cutscene-bounce-4" />
+                    <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
+                    <CompanionSvg id="garuda" size={46} className="cutscene-bounce-2" />
+                    <CompanionSvg id="dolphin" size={44} className="cutscene-bounce-3" />
+                    <CompanionSvg id="phoenix" size={46} className="cutscene-bounce-4" />
+                    <CompanionSvg id="vajra" size={46} className="cutscene-bounce-1" />
+                    <CompanionSvg id="leviathan" size={44} className="cutscene-bounce-2" />
                   </div>
                 )}
                 <div
                   className="actor-queen-captive"
                   style={{ left: `${queenLeft}%`, bottom: `${queenBottom}%`, top: 'auto', opacity: progress < 0.78 ? 1 : 0.45 }}
                 >
-                  {questId === 'pirate-seas' ? <ArenaIconSvg kind="chest" size={60} /> : <QueenSvg size={60} />}
+                  {questId === 'pirate-seas' ? <><QueenSvg size={60} /><ArenaIconSvg kind="chest" size={44} /></> : <QueenSvg size={68} />}
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
                 <div className={`actor-boss-swoop ${progress >= 0.14 && progress < 0.44 ? 'roaring' : ''}`} style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
-                  <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={88} />
+                  <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={104} />
                 </div>
               </>
             )}
@@ -1545,11 +1695,11 @@ export default function ArenaVideoCutscene({
             {type === 'travel' && (
               <>
                 <div className={`actor-travel-party ${progress > 0.66 ? 'clashing' : ''}`} style={{ left: `${6 + progress * 44}%` }}>
-                  <KingHeroSvg size={76} />
-                  <CompanionSvg id={biome === 'ocean' || biome === 'cave-water' ? 'dolphin' : biome === 'cave' ? 'garuda' : biome === 'island' ? 'phoenix' : 'wolf'} size={50} className="cutscene-bounce-2" />
+                  <KingHeroSvg size={94} />
+                  <CompanionSvg id={biome === 'ocean' || biome === 'cave-water' ? 'dolphin' : biome === 'cave' ? 'garuda' : biome === 'island' ? 'phoenix' : biome === 'citadel' ? 'leviathan' : 'wolf'} size={58} className="cutscene-bounce-2" />
                 </div>
                 <div className={`actor-travel-boss ${progress > 0.66 ? 'clashing' : ''}`}>
-                  <BossMonsterSvg biome={biome} questId={questId} size={78} />
+                  <BossMonsterSvg biome={biome} questId={questId} size={102} />
                 </div>
               </>
             )}
@@ -1557,16 +1707,16 @@ export default function ArenaVideoCutscene({
             {type === 'summon' && (
               <>
                 <div className="actor-summon-king">
-                  <KingHeroSvg size={102} />
+                  <KingHeroSvg size={108} />
                 </div>
                 <div
                   className={`actor-summon-companion ${progress >= 0.3 && progress < 0.72 ? 'charging' : ''}`}
                   style={{ left: `${compLeft}%`, bottom: `${compBottom}%` }}
                 >
-                  <CompanionSvg id={companionId} size={94} className="cutscene-bounce-2" />
+                  <CompanionSvg id={companionId} size={102} className="cutscene-bounce-2" />
                 </div>
                 <div className={`actor-summon-boss ${summonImpacted && companionId !== 'dolphin' ? 'hit-recoil' : ''}`}>
-                  <BossMonsterSvg biome={biome} questId={questId} size={112} />
+                  <BossMonsterSvg biome={biome} questId={questId} size={122} />
                 </div>
                 {summonImpacted && impactLabel && (
                   <div className={`summon-impact-banner ${companionId === 'dolphin' ? 'is-shield' : ''}`}>
@@ -1579,11 +1729,11 @@ export default function ArenaVideoCutscene({
             {type === 'unlock' && (
               <div className="actor-unlock-showcase">
                 <div className="unlock-hero-corner">
-                  <KingHeroSvg size={64} />
+                  <KingHeroSvg size={76} />
                 </div>
                 <div className={`actor-unlock-creature ${progress >= 0.42 ? 'revealed' : 'summoning'}`}>
                   <span className="unlock-portal-halo" />
-                  <CompanionSvg id={companionId} size={118} className="cutscene-bounce-2" />
+                  <CompanionSvg id={companionId} size={126} className="cutscene-bounce-2" />
                 </div>
                 {progress >= 0.45 && (
                   <div className="summon-impact-banner">
@@ -1593,29 +1743,31 @@ export default function ArenaVideoCutscene({
               </div>
             )}
 
-            {type === 'unlock' && (
-              <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
-                <Sparkles size={16} /> Claim {companion?.name || 'Creature'} &amp; Continue
-              </button>
-            )}
             {type === 'rescue' && (
               <>
-                <div className="actor-rescue-king" style={{ left: `${10 + Math.min(progress * 1.4, 1) * 20}%` }}>
-                  <KingHeroSvg size={76} />
+                <div className={`actor-rescue-king ${progress > 0.32 ? 'wedding-ready' : ''}`} style={{ left: `${progress > 0.32 ? 33 : 10 + Math.min(progress * 1.4, 1) * 20}%` }}>
+                  <KingHeroSvg size={94} />
                 </div>
-                <div className={`actor-rescue-queen ${progress > 0.34 ? 'freed' : ''}`}>
-                  {questId === 'pirate-seas' ? <ArenaIconSvg kind="chest" size={76} /> : <QueenSvg size={72} />}
+                {progress > 0.34 && (
+                  <div className="wedding-varmala-emblem" aria-hidden="true">
+                    <span>{questId === 'pirate-seas' ? '👑⚓💎' : '💐💍❤️'}</span>
+                  </div>
+                )}
+                <div className={`actor-rescue-queen ${progress > 0.34 ? 'freed wedding-queen' : ''}`}>
+                  {questId === 'pirate-seas' ? <><QueenSvg size={78} /><ArenaIconSvg kind="chest" size={56} /></> : <QueenSvg size={88} />}
                 </div>
                 {progress < 0.45 ? (
-                  <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 80}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
-                    <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={86} />
+                  <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 90}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
+                    <BossMonsterSvg biome={questId === 'pirate-seas' ? 'kraken' : 'citadel'} questId={questId} size={102} />
                   </div>
                 ) : (
                   <div className="actor-companions-row rescue-cheer">
-                    <CompanionSvg id="wolf" size={40} className="cutscene-bounce-1" />
-                    <CompanionSvg id="garuda" size={42} className="cutscene-bounce-2" />
-                    <CompanionSvg id="dolphin" size={40} className="cutscene-bounce-3" />
-                    <CompanionSvg id="phoenix" size={42} className="cutscene-bounce-4" />
+                    <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
+                    <CompanionSvg id="garuda" size={46} className="cutscene-bounce-2" />
+                    <CompanionSvg id="dolphin" size={44} className="cutscene-bounce-3" />
+                    <CompanionSvg id="phoenix" size={46} className="cutscene-bounce-4" />
+                    <CompanionSvg id="vajra" size={46} className="cutscene-bounce-1" />
+                    <CompanionSvg id="leviathan" size={44} className="cutscene-bounce-2" />
                   </div>
                 )}
               </>
@@ -1624,7 +1776,7 @@ export default function ArenaVideoCutscene({
 
           {/* Video Timeline Overlay */}
           <div className="arena-video-hud">
-            <span className="video-live-pill">{type === 'unlock' ? '★ NEW CREATURE UNLOCKED' : type === 'summon' ? '⚡ FULLSCREEN SUMMON FINISHER' : '▶ ANIMATED CUTSCENE'}</span>
+            <span className="video-live-pill">{type === 'unlock' ? '★ NEW SPIRIT CREATURE UNLOCKED' : type === 'summon' ? '⚡ FULLSCREEN SUMMON FINISHER' : '▶ ANIMATED STORY CUTSCENE'}</span>
             <div className="video-hud-btns">
               {onToggleSound && (
                 <button type="button" onClick={() => { unlockArenaAudio(); onToggleSound(); }} aria-label={soundEnabled ? 'Mute music and SFX' : 'Enable music and SFX'} title={soundEnabled ? 'Mute music & SFX' : 'Enable music & SFX'}>
@@ -1661,7 +1813,7 @@ export default function ArenaVideoCutscene({
             )}
             {type === 'travel' && (
               <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
-                <FastForward size={15} /> Skip to Questions
+                <FastForward size={15} /> Enter Battle Arena
               </button>
             )}
             {type === 'summon' && (
@@ -1669,23 +1821,6 @@ export default function ArenaVideoCutscene({
                 <FastForward size={15} /> Back to Questions
               </button>
             )}
-            {type === 'unlock' && (
-              <div className="actor-unlock-showcase">
-                <div className="unlock-hero-corner">
-                  <KingHeroSvg size={64} />
-                </div>
-                <div className={`actor-unlock-creature ${progress >= 0.42 ? 'revealed' : 'summoning'}`}>
-                  <span className="unlock-portal-halo" />
-                  <CompanionSvg id={companionId} size={118} className="cutscene-bounce-2" />
-                </div>
-                {progress >= 0.45 && (
-                  <div className="summon-impact-banner">
-                    ★ {companion?.name?.toUpperCase() || 'NEW CREATURE'} UNLOCKED! ★
-                  </div>
-                )}
-              </div>
-            )}
-
             {type === 'unlock' && (
               <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
                 <Sparkles size={16} /> Claim {companion?.name || 'Creature'} &amp; Continue

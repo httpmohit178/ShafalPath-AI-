@@ -150,41 +150,41 @@ const JUNGLE_ROUTE = [
   { name: 'Mahashesh', title: 'Rajkumari Durg · Queen’s Citadel', place: 'FINAL BOSS', biome: 'citadel', emoji: '🐉', reward: 'Safal Veer', attack: 'Inferno Breath', element: 'Citadel Fire', lore: 'The seven-crowned sky dragon holding the queen atop Rajkumari Durg.' },
 ];
 const PIRATE_ROUTE = [
-  { name: 'Kala-Jaws', title: 'Port Monsoon · Pirate Palm Cove', place: 'PORT MONSOON', biome: 'forest', emoji: '🦈', reward: 'Sharktooth Cutlass', attack: 'Jagged Bite', element: 'Reef Tide', lore: 'Buccaneer hammerhead sea-beast terrorizing the shallow palm coves of Port Monsoon.' },
-  { name: 'Kankra-Rex', title: 'Smuggler’s Grotto · Cannon Cave', place: 'SMUGGLER CAVE', biome: 'cave', emoji: '🦀', reward: 'Crimson Shell Armor', attack: 'Cannon Pincer', element: 'Iron Coral', lore: 'Colossal pirate hermit-crab guarding stolen treasure cannons inside Smuggler’s Grotto.' },
-  { name: 'Nagin-Tide', title: 'Sunken Galleon Reef · Storm Falls', place: 'GALLEON REEF', biome: 'falls', emoji: '⚡', reward: 'Volt Manta Crest', attack: 'Cyclone Shock', element: 'Storm Surge', lore: 'Electric reef manta-eel coiling through crashing waterfalls around wrecked pirate galleons.' },
-  { name: 'Sindhu-Tusk', title: 'Cannonball Straits · High Seas Armada', place: 'HIGH SEAS', biome: 'ocean', emoji: '🦭', reward: 'Corsair Tusk Helm', attack: 'Tidal Broadside', element: 'Ocean Might', lore: 'Armored sea-walrus quartermaster patrolling the choppy sapphire straits.' },
-  { name: 'Shat-Bahu', title: 'Whispering Whirlpool · Abyssal Cavern', place: 'WHIRLPOOL CAVE', biome: 'cave-water', emoji: '🐙', reward: 'Depths Compass', attack: 'Phantom Ink', element: 'Abyss Mist', lore: 'Bioluminescent cuttlefish pirate navigator projecting spectral mirages in sunken caverns.' },
-  { name: 'Agni-Makara', title: 'Volcano Skull Island · Magma Fortress', place: 'SKULL ISLAND', biome: 'island', emoji: '🌋', reward: 'Obsidian Helm Wheel', attack: 'Magma Geyser', element: 'Volcano Tide', lore: 'Blazing magma sea-turtle chimera guarding the final sea gate to Abyssal Skull Atoll.' },
-  { name: 'Maha-Kraken', title: 'Abyssal Skull Atoll · Kraken Throne', place: 'FINAL BOSS', biome: 'kraken', emoji: '🦑', reward: 'Corsair Sovereign', attack: 'Abyssal Maelstrom', element: 'Deep Kraken', lore: 'The ancient multi-tentacled Kraken Leviathan summoned by pirates to hoard the Royal Ocean Vault.' },
+  { name: 'Kala-Jaws', title: 'Ch. 1 · Port Monsoon Harbor Raid', place: 'PORT MONSOON', biome: 'forest', emoji: '🦈', reward: 'Chart Shard I', attack: 'Jagged Bite', element: 'Reef Tide', lore: 'Pirate Captain Blackfin’s vanguard beast! Defeat Kala-Jaws to extinguish the burning harbor and reclaim Chart Shard I.' },
+  { name: 'Kankra-Rex', title: 'Ch. 2 · Smuggler’s Cannon Grotto', place: 'SMUGGLER CAVE', biome: 'cave', emoji: '🦀', reward: 'Armada Powder Key', attack: 'Cannon Pincer', element: 'Iron Coral', lore: 'Inside the skull cavern, armored Corsair crab Kankra-Rex guards stolen cannon stockpiles blocking passage east.' },
+  { name: 'Nagin-Tide', title: 'Ch. 3 · Sunken Ghost Galleon Reef', place: 'GALLEON REEF', biome: 'falls', emoji: '⚡', reward: 'Mariner Storm Bell', attack: 'Cyclone Shock', element: 'Storm Surge', lore: 'Wrecked pirate masts crackle with lightning while storm-eel Nagin-Tide guards the Sunken Admiral’s Bell.' },
+  { name: 'Sindhu-Tusk', title: 'Ch. 4 · Cannonball Straits Blockade', place: 'HIGH SEAS', biome: 'ocean', emoji: '🦭', reward: 'Flagship Helm Seal', attack: 'Tidal Broadside', element: 'Ocean Might', lore: 'Blackfin’s twin war-brigs form a sea blockade led by iron-tusked quartermaster Sindhu-Tusk.' },
+  { name: 'Shat-Bahu', title: 'Ch. 5 · Whirlpool Mirage Curse', place: 'WHIRLPOOL CAVE', biome: 'cave-water', emoji: '🐙', reward: 'True-North Astrolabe', attack: 'Phantom Ink', element: 'Abyss Mist', lore: 'Plot twist in the abyss! Bioluminescent trickster Shat-Bahu bends every compass until you break the illusion.' },
+  { name: 'Agni-Makara', title: 'Ch. 6 · Molten Skull Volcano Gate', place: 'SKULL ISLAND', biome: 'island', emoji: '🌋', reward: 'Kraken-Chain Key', attack: 'Magma Geyser', element: 'Volcano Tide', lore: 'With Skull Volcano erupting around coral reefs, melting Agni-Makara’s obsidian shell unlocks the inner atoll.' },
+  { name: 'Maha-Kraken', title: 'Finale · Blackfin’s Abyssal Skull Atoll', place: 'FINAL BOSS', biome: 'kraken', emoji: '🦑', reward: 'Corsair Sovereign', attack: 'Abyssal Maelstrom', element: 'Deep Kraken', lore: 'Blackfin blows the Abyssal Conch! Defeat towering Maha-Kraken to shatter the Cursed Compass, free Princess Taranga, and reclaim the Ocean Crown.' },
 ];
 const QUEST_CAMPAIGNS = {
   'queen-rescue': {
     id: 'queen-rescue',
     tag: 'QUEST I',
-    title: 'Save the Queen',
-    subtitle: 'Cross forests, caves, waterfalls & storm Rajkumari Durg',
+    title: 'Save the Queen · Royal Wedding',
+    subtitle: 'Cross forests, caves & citadel to save and marry the Queen',
     iconKind: 'queen-quest',
     wildlife: ['🦚', '🐘', '🐒', '🦜', '🐢', '🐬'],
     route: JUNGLE_ROUTE,
-    completeHeadline: 'Vijay Utsav · the queen is safe!',
-    victoryHeadline: 'The king has rescued the queen!',
-    victoryBanner: 'MAHASHESH DEFEATED · VIJAY UTSAV',
-    completeReward: 'The queen is free · Safal Veer',
+    completeHeadline: 'Shahi Vivah · The King marries the Queen!',
+    victoryHeadline: 'Queen rescued & Royal Wedding celebrated!',
+    victoryBanner: 'MAHASHESH DEFEATED · ROYAL WEDDING FINALE',
+    completeReward: 'Royal Marriage & Victory · Safal Veer',
     progressKeyPrefix: 'safalpath-safar-yatra-progress-v2',
   },
   'pirate-seas': {
     id: 'pirate-seas',
     tag: 'QUEST II',
-    title: 'Corsair Isles · Ocean Pirates',
-    subtitle: 'Sail across 7 pirate islands & defeat the Abyssal Kraken creature',
+    title: 'Blackfin Armada · Sea-Queen Curse',
+    subtitle: 'Break Blackfin’s 7 cursed pirate isles, defeat Maha-Kraken & free the Ocean Princess',
     iconKind: 'pirate-quest',
     wildlife: ['🦈', '🦀', '🦜', '🐳', '🐙', '⚓'],
     route: PIRATE_ROUTE,
-    completeHeadline: 'Pirate Seas Freed · the Kraken is defeated!',
-    victoryHeadline: 'Maha-Kraken defeated & Royal Vault reclaimed!',
-    victoryBanner: 'MAHA-KRAKEN CONQUERED · CORSAIR KING',
-    completeReward: 'Pirate Seas Liberated · Corsair Sovereign',
+    completeHeadline: 'Cursed Compass Broken · Princess Taranga & Seas Freed!',
+    victoryHeadline: 'Maha-Kraken crushed — Princess Taranga & Crown Reclaimed!',
+    victoryBanner: 'MAHA-KRAKEN CONQUERED · CORSAIR SOVEREIGN',
+    completeReward: 'Pirate Armada Defeated · Corsair Sovereign',
     progressKeyPrefix: 'safalpath-quest-pirate-seas-progress-v1',
   },
 };
@@ -341,11 +341,16 @@ export default function Arena() {
   const [shrineUsed, setShrineUsed] = useState(false);
   const [whetstoneBonus, setWhetstoneBonus] = useState(0);
   const timeoutRef = useRef(null);
+  const mapMarchRef = useRef(null);
+  const questMapRef = useRef(null);
+  const routeScrollRef = useRef(null);
+  const [mapMarch, setMapMarch] = useState(null);
   const questions = run.questions;
   const current = questions[run.round];
 
   useEffect(() => () => {
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    if (mapMarchRef.current) window.clearTimeout(mapMarchRef.current);
     stopArenaMusic();
   }, []);
 
@@ -544,9 +549,19 @@ export default function Arena() {
     return { q, options: ordered.map((item) => item.text), answer: ordered.findIndex((item) => item.correct), explanation };
   };
 
+  const stopPctFor = (idx, total) => Math.min(89, 5 + (Math.max(0, Math.min(idx, total - 1)) / Math.max(1, total - 1)) * 83);
+
+  const openCutsceneAfterMarch = (stage, skipOpening) => {
+    if (mapMarchRef.current) window.clearTimeout(mapMarchRef.current);
+    setMapMarch(null);
+    if (skipOpening || stage > 0) { setShowOpening(false); setShowTravel(true); }
+    else { setShowTravel(false); setShowOpening(true); }
+  };
+
   const start = async (skipOpening = false) => {
-    if (generatingQuestions) return;
+    if (generatingQuestions || mapMarch) return;
     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    if (mapMarchRef.current) window.clearTimeout(mapMarchRef.current);
     setGeneratingQuestions(true); setQuestionNotice(''); setShowDefeat(false); setShowVictory(false);
     const stage = jungleProgress >= activeRoute.length ? 0 : jungleProgress;
     const rules = mode === 'daily' ? { ...MODES.daily, ...dailyModifier } : MODES[mode];
@@ -591,9 +606,31 @@ export default function Arena() {
     setStance('valor'); setShrineOpen(false); setShrineUsed(false); setWhetstoneBonus(0);
     setMistakes([]); setReward('');
     setShowRescueVideo(false);
-    if (skipOpening || stage > 0) { setShowOpening(false); setShowTravel(true); }
-    else { setShowTravel(false); setShowOpening(true); }
     setGeneratingQuestions(false);
+
+    // Phase 1: Scroll Quest Map into focus and visibly march Hero along the Quest Road first
+    unlockArenaAudio();
+    playArenaSound('powerup', soundEnabled);
+    setSelectedMapStop(stage);
+    const toPct = stopPctFor(stage, activeRoute.length);
+    const fromPct = stage > 0 ? stopPctFor(stage - 1, activeRoute.length) : Math.max(1.2, toPct - 4.8);
+    setMapMarch({ fromPct, toPct, stage, atTarget: false, skipOpening, guardianName: activeRoute[stage]?.name || 'Guardian' });
+
+    if (questMapRef.current) {
+      questMapRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (routeScrollRef.current) {
+      const scroller = routeScrollRef.current;
+      const targetScroll = Math.max(0, ((stage + 0.5) / activeRoute.length) * scroller.scrollWidth - scroller.clientWidth / 2);
+      scroller.scrollTo({ left: targetScroll, behavior: 'smooth' });
+    }
+
+    window.setTimeout(() => {
+      setMapMarch((prev) => (prev ? { ...prev, atTarget: true } : prev));
+    }, 70);
+    mapMarchRef.current = window.setTimeout(() => {
+      openCutsceneAfterMarch(stage, skipOpening);
+    }, 1400);
   };
 
   const beginTravel = () => { playArenaSound('powerup', soundEnabled); setShowOpening(false); setShowTravel(true); };
@@ -863,7 +900,7 @@ export default function Arena() {
   const scoutStatus = selectedMapStop < jungleProgress ? 'cleared' : selectedMapStop === jungleStage && jungleProgress < activeRoute.length ? 'current' : 'locked';
   const scoutDefeats = guardianDefeats[activeQuest === 'pirate-seas' ? `pirate-${selectedMapStop}` : selectedMapStop] || 0;
   const placeSuffix = activeGuardian?.biome?.includes('cave') ? 'Cave' : activeQuest === 'pirate-seas' ? 'Island' : 'Arena';
-  const tekkenCallout = koState === 'monster-ko'
+  const arenaCallout = koState === 'monster-ko'
     ? 'K.O.! CREATURE DEFEATED!'
     : koState === 'player-ko'
       ? 'DEFEATED · RISE AGAIN!'
@@ -876,8 +913,19 @@ export default function Arena() {
             : battleFx === 'lunge'
               ? 'COUNTER STRIKE · -1 HEART!'
               : run.combo >= 3
-                ? `${run.combo}× TEKKEN COMBO!`
+                ? `${run.combo}× ROYAL COMBO!`
                 : 'READY · FIGHT!';
+  const impactCallout = koState === 'monster-ko'
+    ? '💥 K.O. FINISHER!'
+    : battleFx === 'crit'
+      ? '⚡ CRITICAL ART!'
+      : battleFx === 'hit'
+        ? '⚔️ DIRECT STRIKE!'
+        : battleFx === 'blocked'
+          ? '🛡️ PARRIED!'
+          : battleFx === 'lunge'
+            ? '💢 COUNTER HIT!'
+            : '';
 
   return <div className="arena-page space-y-6">
     {showOpening && <ArenaVideoCutscene type="intro" questId={activeQuest} guardian={activeRoute[run.jungleStage] || activeRoute[jungleStage]} trackLabel={trackLabel} soundEnabled={soundEnabled} onToggleSound={toggleSound} onComplete={() => { if (run.questions.length) { beginTravel(); } else { setShowOpening(false); start(true); } }} onClose={() => setShowOpening(false)} />}
@@ -894,11 +942,11 @@ export default function Arena() {
 
     {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE · {questMeta.tag}</span><h2 id="arena-bestiary-title">{questMeta.title} Bestiary</h2><p>Inspect each creature guardian’s biome, signature move, lore, and preview its animated path cutscene.</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{activeRoute.map((guardian, idx) => { const dKey = activeQuest === 'pirate-seas' ? `pirate-${idx}` : idx; const count = guardianDefeats[dKey] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} questId={activeQuest} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> Path Video</button></div></div></article>; })}</div></section></div>}
 
-    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">K.O.! DEFEATED</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="victory-queen">{activeQuest === 'pirate-seas' ? <ArenaIconSvg kind="chest" size={64}/> : <QueenSvg size={68}/>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeQuest === 'pirate-seas' ? 'kraken' : 'citadel'} questId={activeQuest} size={64}/></span><span className="victory-crown">👑</span></> : <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? questMeta.victoryBanner : `CREATURE DEFEATED · ${questMeta.tag}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? questMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? `${questMeta.title} conquered after your ${run.score.toLocaleString()}-point journey!` : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. The next island/realm is now open.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${questMeta.title}` : 'Continue along the route'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
+    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (activeQuest === 'pirate-seas' ? 'KRAKEN K.O.!' : '💐 SHAHI VIVAH!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="victory-garland">{activeQuest === 'pirate-seas' ? '⚓💎' : '💐💍'}</span><span className="victory-queen">{activeQuest === 'pirate-seas' ? <><QueenSvg size={58}/><ArenaIconSvg kind="chest" size={44}/></> : <QueenSvg size={68}/>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeQuest === 'pirate-seas' ? 'kraken' : 'citadel'} questId={activeQuest} size={62}/></span><span className="victory-crown">👑</span></> : <><span className="victory-king"><KingHeroSvg size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? questMeta.victoryBanner : `CREATURE DEFEATED · ${questMeta.tag}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? questMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? (activeQuest === 'pirate-seas' ? `Blackfin’s Cursed Compass shattered — Princess Taranga and the Royal Ocean Vault are safe (${run.score.toLocaleString()} pts)!` : `Mahashesh is defeated and the King marries the Queen in a grand Shahi Vivah celebration (${run.score.toLocaleString()} pts)!`) : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. The next island/realm is now open.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${questMeta.title}` : 'Continue along the route'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
 
     {showDefeat && <div className="arena-defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-defeat-title"><div className="defeat-embers" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 41 + 9) % 100}%`, animationDelay: `${(index % 7) * 0.18}s` }}/>)}</div><section className="arena-defeat-card"><button type="button" className="dragon-victory-close" onClick={() => setShowDefeat(false)} aria-label="Close battle summary">×</button><div className="arena-defeat-scene" aria-hidden="true"><span className="defeat-guardian"><BossMonsterSvg biome={activeRoute[lastOutcome.guardianIndex]?.biome || 'citadel'} questId={activeQuest} size={78}/></span><span className="defeat-broken-shield">💔</span><span className="defeat-slash">⚡</span></div><span className="eyebrow defeat-eyebrow"><Skull size={14}/> GUARDIAN HELD THE PASS · TRY AGAIN</span><h2 id="arena-defeat-title">{activeRoute[lastOutcome.guardianIndex]?.name} stood strong!</h2><p>The creature countered with {activeRoute[lastOutcome.guardianIndex]?.attack || 'a heavy blow'} ({lastOutcome.remainingHp} vitality left). Your effort still earned leaderboard points and XP.</p><div className="victory-score-strip defeat-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 10} XP</b><small>Effort XP</small></span></div><div className="dragon-victory-actions">{mistakes.length > 0 && <button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</button>}<button type="button" className={mistakes.length > 0 ? 'secondary-button' : 'primary-button'} onClick={() => start(true)}><RotateCcw size={15}/> Rematch {activeRoute[lastOutcome.guardianIndex]?.name}</button><button type="button" className="secondary-button" onClick={() => setShowDefeat(false)}>Back to camp</button></div></section></div>}
 
-    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {questMeta.tag} · {questMeta.title.toUpperCase()}</span><h1>{activeQuest === 'pirate-seas' ? 'Sail pirate islands & reefs. Defeat the Abyssal Kraken.' : 'Cross forests, caves, and oceans. Rescue the queen.'}</h1><p>{questMeta.subtitle}. Team up with elemental spirit creatures in Tekken × Pokémon style duels to defeat each guardian.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Watch Intro</button><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Music & SFX On' : 'Audio Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><KingHeroSvg size={94}/><i>{activeQuest === 'pirate-seas' ? <ArenaIconSvg kind="pirate-quest" size={38}/> : <CompanionSvg id="garuda" size={38}/>}</i></div></header>
+    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {questMeta.tag} · {questMeta.title.toUpperCase()}</span><h1>{activeQuest === 'pirate-seas' ? 'Sail pirate islands & reefs. Defeat the Abyssal Kraken.' : 'Cross forests, caves, and oceans. Rescue the queen.'}</h1><p>{questMeta.subtitle}. Team up with elemental spirit creatures in high-stakes arcade spirit duels to defeat each guardian.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Watch Intro</button><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Music & SFX On' : 'Audio Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><KingHeroSvg size={94}/><i>{activeQuest === 'pirate-seas' ? <ArenaIconSvg kind="pirate-quest" size={38}/> : <CompanionSvg id="garuda" size={38}/>}</i></div></header>
 
     <div className="adventure-quest-switcher" role="tablist" aria-label="Choose Adventure Storyline">
       {Object.values(QUEST_CAMPAIGNS).map((campaign) => {
@@ -909,10 +957,10 @@ export default function Arena() {
             type="button"
             role="tab"
             aria-selected={isCurrent}
-            disabled={active}
+            disabled={active || Boolean(mapMarch)}
             className={`quest-campaign-card ${isCurrent ? 'active' : ''} quest-${campaign.id}`}
             onClick={() => {
-              if (active) return;
+              if (active || mapMarch) return;
               unlockArenaAudio();
               playArenaSound('powerup', soundEnabled);
               setActiveQuest(campaign.id);
@@ -930,8 +978,8 @@ export default function Arena() {
       })}
     </div>
 
-    <section className={`jungle-route theme-card adventure-world-map quest-map-${activeQuest}`} aria-label="Adventure quest route">
-      <ArenaMapCanvas progress={jungleProgress} activeStage={jungleStage} totalStops={activeRoute.length} questId={activeQuest} />
+    <section ref={questMapRef} className={`jungle-route theme-card adventure-world-map quest-map-${activeQuest} ${mapMarch ? 'is-marching' : ''}`} aria-label="Adventure quest route">
+      <ArenaMapCanvas progress={mapMarch ? mapMarch.stage : jungleProgress} activeStage={mapMarch ? mapMarch.stage : jungleStage} totalStops={activeRoute.length} questId={activeQuest} />
       <header>
         <div>
           <span className="eyebrow"><MapPin size={14}/> {questMeta.tag} ADVENTURE MAP · {Math.round((jungleProgress / activeRoute.length) * 100)}% CONQUERED</span>
@@ -940,11 +988,17 @@ export default function Arena() {
         </div>
         <span className="jungle-map-compass" aria-hidden="true"><ArenaIconSvg kind="compass" size={34}/></span>
       </header>
-      <div className="jungle-route-scroll">
+      {mapMarch && (
+        <div className="map-march-banner" role="status" aria-live="polite">
+          <span>{activeQuest === 'pirate-seas' ? '⛵ Sailing across the Quest Map to ' : '🧭 Marching on Quest Map to '}<b>{mapMarch.guardianName}</b>…</span>
+          <button type="button" onClick={() => openCutsceneAfterMarch(mapMarch.stage, mapMarch.skipOpening)}>Cutscene →</button>
+        </div>
+      )}
+      <div ref={routeScrollRef} className="jungle-route-scroll">
         <div className="jungle-route-path" role="list" aria-label="Expedition Quest Road">
           <div
-            className="safar-king-traveller"
-            style={{ left: `${Math.min(89, 5 + (Math.min(jungleProgress, activeRoute.length - 1) / (activeRoute.length - 1)) * 83)}%` }}
+            className={`safar-king-traveller ${mapMarch ? 'marching' : ''}`}
+            style={{ left: `${mapMarch ? (mapMarch.atTarget ? mapMarch.toPct : mapMarch.fromPct) : stopPctFor(jungleProgress, activeRoute.length)}%` }}
             aria-hidden="true"
           >
             <span><KingHeroSvg size={32}/></span>
@@ -953,13 +1007,14 @@ export default function Arena() {
           {activeRoute.map((stop, index) => {
             const cleared = index < jungleProgress;
             const currentStop = index === jungleStage && jungleProgress < activeRoute.length;
+            const arriving = mapMarch?.stage === index;
             const inspected = selectedMapStop === index;
             const isBoss = index === activeRoute.length - 1;
             return (
               <div
                 key={stop.name}
                 role="listitem"
-                className={`jungle-stop ${stop.biome} ${cleared ? 'cleared' : ''} ${currentStop ? 'current' : ''} ${isBoss ? 'boss-stop' : ''} ${inspected ? 'inspected' : ''}`}
+                className={`jungle-stop ${stop.biome} ${cleared ? 'cleared' : ''} ${currentStop ? 'current' : ''} ${arriving ? 'arriving' : ''} ${isBoss ? 'boss-stop' : ''} ${inspected ? 'inspected' : ''}`}
               >
                 {index < activeRoute.length - 1 && <span className="jungle-vine-link" aria-hidden="true" />}
                 <button
@@ -969,7 +1024,7 @@ export default function Arena() {
                   aria-label={`${stop.name} (${stop.place})`}
                   aria-pressed={inspected}
                 >
-                  {currentStop && <i className="map-beacon-ring" aria-hidden="true" />}
+                  {(currentStop || arriving) && <i className="map-beacon-ring" aria-hidden="true" />}
                   {cleared ? '✓' : <BossMonsterSvg biome={stop.biome} questId={activeQuest} size={isBoss ? 52 : 44}/>}
                   {!cleared && !currentStop && <i className="map-lock-pip" aria-hidden="true">🔒</i>}
                 </button>
@@ -979,8 +1034,8 @@ export default function Arena() {
                   <em>{cleared ? stop.reward : stop.element}</em>
                 </div>
                 {currentStop && !active && (
-                  <button type="button" className="jungle-stop-action" onClick={() => start(false)} disabled={generatingQuestions}>
-                    <Swords size={11}/> {isBoss ? 'Final Boss' : 'Battle'}
+                  <button type="button" className="jungle-stop-action" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>
+                    <Swords size={11}/> {mapMarch ? 'Moving…' : isBoss ? 'Final Boss' : 'Battle'}
                   </button>
                 )}
               </div>
@@ -1010,8 +1065,8 @@ export default function Arena() {
             <Film size={14}/> Path Video
           </button>
           {scoutStatus === 'current' && !active ? (
-            <button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions}>
-              <Swords size={14}/> {jungleProgress === activeRoute.length - 1 ? `Battle ${scoutStop.name}` : `Enter ${placeSuffix}`}
+            <button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>
+              <Swords size={14}/> {mapMarch ? 'Moving on map…' : jungleProgress === activeRoute.length - 1 ? `Battle ${scoutStop.name}` : `Enter ${placeSuffix}`}
             </button>
           ) : (
             <button type="button" className="secondary-button" onClick={() => setShowBestiary(true)}>
@@ -1050,9 +1105,9 @@ export default function Arena() {
         </div>
       </div>
       {mistakes.length > 0 && <details className="arena-review-panel"><summary>Review {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</summary><ol>{mistakes.map((item, index) => <li key={`${index}-${item.q}`}><b>{item.q}</b><p><span>Your answer:</span> {item.chosen}</p><p><span>Best answer:</span> {item.options[item.answer]}</p><small>{item.explanation || EXPLANATIONS[item.q] || 'Review the idea, then try another example on your next trail.'}</small></li>)}</ol><button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice missed questions</button></details>}
-      <div className="arena-mode-picker"><span>CHOOSE YOUR BATTLE · TEKKEN × POKÉMON DUEL FOR {trackLabel.toUpperCase()}</span>{Object.entries(MODES).map(([id, option]) => <button type="button" disabled={generatingQuestions} className={`arena-mode-option mode-${id} ${mode === id ? 'selected' : ''}`} key={id} onClick={() => setMode(id)}><b>{option.title}</b><small>{id === 'daily' ? dailyModifier.detail : option.detail}</small></button>)}</div>
+      <div className="arena-mode-picker"><span>CHOOSE YOUR BATTLE · CHAMPION SPIRIT DUEL FOR {trackLabel.toUpperCase()}</span>{Object.entries(MODES).map(([id, option]) => <button type="button" disabled={generatingQuestions} className={`arena-mode-option mode-${id} ${mode === id ? 'selected' : ''}`} key={id} onClick={() => setMode(id)}><b>{option.title}</b><small>{id === 'daily' ? dailyModifier.detail : option.detail}</small></button>)}</div>
       {questionNotice && <p className="arena-question-source local" role="status">{questionNotice}</p>}
-      <div className="arena-lobby-footer"><span>{questMeta.title} · Plays cutscene, then launches fullscreen battle &amp; questions</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Aria is creating fresh questions…</> : <><Sparkles size={16}/>{jungleProgress === activeRoute.length - 1 ? `Challenge ${activeRoute[jungleStage].name}` : jungleProgress >= activeRoute.length ? `Begin a new ${questMeta.title}` : `Enter ${activeRoute[jungleStage].name}’s ${placeSuffix}`}</>}</button></div>
+      <div className="arena-lobby-footer"><span>{questMeta.title} · Hero moves along map → plays fullscreen cutscene → opens battle</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Aria is creating fresh questions…</> : mapMarch ? <><Swords size={16}/> Moving along quest map…</> : <><Sparkles size={16}/>{jungleProgress === activeRoute.length - 1 ? `Challenge ${activeRoute[jungleStage].name}` : jungleProgress >= activeRoute.length ? `Begin a new ${questMeta.title}` : `Enter ${activeRoute[jungleStage].name}’s ${placeSuffix}`}</>}</button></div>
     </section>
 
     <section className="arena-stats"><article><Trophy/><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></article><article><Sparkles/><b>{best.toLocaleString()}</b><small>Best run</small></article><article><Shield/><b>{wins}</b><small>Victories</small></article><article><Flame/><b>{dailyBest.toLocaleString()}</b><small>Today’s best</small></article></section>
@@ -1126,33 +1181,34 @@ export default function Arena() {
           </div>
         </div>
 
-        <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'} ${staggered ? 'boss-staggered' : ''}`}>
+        <div className={`arena-duel-stage biome-${activeGuardian?.biome || 'forest'} ${staggered ? 'boss-staggered' : ''} ${run.combo >= 2 ? 'combo-hot' : ''}`}>
           <ArenaDuelCanvas biome={activeGuardian?.biome || 'forest'} fx={battleFx} enraged={isEnraged} koState={koState} staggered={staggered} />
-          <div className="tekken-announcer-pill">{tekkenCallout}</div>
+          <div className="tekken-announcer-pill">{arenaCallout}</div>
           <div className="arena-ambient-particles" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
           <div className="duel-hero-side">
             <div className="duel-hero-cluster">
               <div className={`duel-hero-stage ${shieldActive ? 'shielded' : ''} ${furyActive ? 'furied' : ''}`}>
-                <span className="duel-hero-avatar" aria-hidden="true"><KingHeroSvg size={70}/></span>
+                <span className="duel-hero-avatar" aria-hidden="true"><KingHeroSvg size={82}/></span>
                 {shieldActive && <i className="duel-hero-shield" aria-hidden="true">🛡️</i>}
                 {furyActive && <i className="duel-hero-fury" aria-hidden="true">⚡</i>}
               </div>
               <div className={`duel-companion-ally ${activeCompanion ? 'summoned' : 'standby'}`} title={activeCompanion ? `${activeCompanion.name} battling!` : 'Vanya spirit partner ready'}>
-                <CompanionSvg id={activeCompanion?.id || 'wolf'} size={48}/>
+                <CompanionSvg id={activeCompanion?.id || 'wolf'} size={54}/>
               </div>
             </div>
-            <small>{activeCompanion ? `${activeCompanion.name} (Active Ally)` : 'Summon Creatures Below'}</small>
+            <small>{activeCompanion ? `${activeCompanion.name} (Active Ally)` : 'Spirit Summons Ready'}</small>
           </div>
 
           <div className="duel-clash-lane" aria-hidden="true">
-            <span className="duel-vs-badge">{isFinalWave ? 'FINAL WAVE' : 'K.O. DUEL'}</span>
+            <span className="duel-vs-badge">{isFinalWave ? 'FINAL WAVE' : 'VS'}</span>
+            {impactCallout && <span className={`duel-impact-callout tone-${koState === 'monster-ko' ? 'ko' : battleFx || 'hit'}`}>{impactCallout}</span>}
             {(battleFx === 'hit' || battleFx === 'crit') && <i className={`duel-projectile duel-energy-beam to-monster ${battleFx === 'crit' ? 'crit' : ''}`}/>}
             {(battleFx === 'lunge' || battleFx === 'blocked') && <i className={`duel-projectile duel-energy-beam to-hero ${battleFx === 'blocked' ? 'shielded' : ''}`}/>}
           </div>
 
           <div className="duel-monster-side">
             <div className="arena-enemy-stage">
-              <span className="arena-enemy-avatar" aria-hidden="true"><BossMonsterSvg biome={activeGuardian?.biome || 'forest'} questId={activeQuest} size={92}/></span>
+              <span className="arena-enemy-avatar" aria-hidden="true"><BossMonsterSvg biome={activeGuardian?.biome || 'forest'} questId={activeQuest} size={110}/></span>
               <i className="monster-aura" aria-hidden="true"/>
               <i className="monster-slash-fx" aria-hidden="true"/>
               <i className="monster-shield-fx" aria-hidden="true"/>
@@ -1192,7 +1248,7 @@ export default function Arena() {
         )}
 
         <div className="arena-companions">
-          <span>POKÉMON SPIRIT SUMMONS · ONCE PER EXPEDITION ({COMPANIONS.filter((c) => unlockedCompanions.includes(c.id) && !usedCompanions.includes(c.id)).length}/{unlockedCompanions.length} UNLOCKED READY)</span>
+          <span>ELEMENTAL SPIRIT SUMMONS · ONCE PER EXPEDITION ({COMPANIONS.filter((c) => unlockedCompanions.includes(c.id) && !usedCompanions.includes(c.id)).length}/{unlockedCompanions.length} UNLOCKED READY)</span>
           <div className="companion-summon-row">
             {COMPANIONS.map((comp) => {
               const isUnlocked = unlockedCompanions.includes(comp.id);

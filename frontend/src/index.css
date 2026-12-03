@@ -926,3 +926,635 @@ html.dark .leader-row.is-you {
     min-height: 42px;
   }
 }
+
+/* Enhanced Auth UI (Login / Register / Reset) & Role Track Cards */
+.auth-card {
+  width: min(100%, 490px);
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+}
+
+.auth-mode-tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--text-muted);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.auth-mode-tabs a.active {
+  background: #315d45;
+  color: #ffffff;
+}
+
+.auth-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auth-forgot-inline {
+  font-size: 11px;
+  font-weight: 700;
+  color: #315d45;
+}
+
+html.dark .auth-forgot-inline {
+  color: #a9d7b1;
+}
+
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-wrap input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+.auth-eye-btn {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.auth-eye-btn:hover {
+  color: var(--text-main);
+}
+
+.auth-password-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.auth-password-rules span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.auth-password-rules span.met {
+  border-color: #6ab07d;
+  background: #eaf6ed;
+  color: #266039;
+}
+
+html.dark .auth-password-rules span.met {
+  background: #203727;
+  color: #a7e4b6;
+}
+
+.auth-track-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #cce2d0;
+  background: linear-gradient(110deg, #eff8f0, #fff8ee);
+  color: #29593a;
+}
+
+html.dark .auth-track-preview {
+  border-color: #395b42;
+  background: linear-gradient(110deg, #1d2f22, #252820);
+  color: #bce4c7;
+}
+
+.auth-track-preview svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.auth-track-preview b {
+  display: block;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.auth-track-preview small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.86;
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.role-actions-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.role-action-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.role-action-card:hover {
+  transform: translateY(-2px);
+  border-color: #6ca67c;
+}
+
+.role-action-card > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.role-action-card b {
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.role-action-card small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.role-action-card svg {
+  flex: none;
+  color: var(--green);
+}
+
+@media screen and (max-width: 720px) {
+  .role-actions-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 560px) {
+  .auth-field-grid {
+    grid-template-columns: 1fr;
+  }
+  .auth-mode-tabs a {
+    min-height: 42px;
+  }
+  .auth-eye-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Application Pipeline Tracker, Outreach Pitch, Flashcard Deck & Focus Timer */
+.job-tracker-card {
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.job-tracker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.job-tracker-head h2 {
+  font: 500 21px var(--serif);
+  margin: 5px 0 0;
+}
+
+.job-tracker-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.job-tracker-pills button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.job-tracker-pills button.active {
+  background: #315d45;
+  color: #ffffff;
+  border-color: #315d45;
+}
+
+.job-tracker-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr 110px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.job-tracker-form input,
+.job-tracker-form select,
+.job-tracker-actions select,
+.focus-timer-subject {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-size: 11px;
+}
+
+.job-tracker-empty {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 4px 0;
+}
+
+.job-tracker-list {
+  display: grid;
+  gap: 8px;
+}
+
+.job-tracker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+}
+
+.job-tracker-meta {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.job-tracker-meta b {
+  font-size: 13px;
+}
+
+.job-tracker-meta small {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.job-tracker-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+
+.job-tracker-actions select {
+  width: auto;
+}
+
+.jd-pitch-box {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #cce2d0;
+  background: var(--bg-page);
+}
+
+html.dark .jd-pitch-box {
+  border-color: #385840;
+}
+
+.jd-pitch-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.6 Inter, system-ui, sans-serif;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.notes-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notes-heading-actions .secondary-button,
+.notes-heading-actions .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flashcard-deck-box {
+  padding: 18px;
+  border: 1px solid #b8d8c2;
+  border-radius: 18px;
+  display: grid;
+  gap: 12px;
+  background: radial-gradient(ellipse at 95% 0%, #eff8f0, transparent 45%), var(--bg-card);
+}
+
+html.dark .flashcard-deck-box {
+  border-color: #3a5d45;
+  background: var(--bg-card);
+}
+
+.flashcard-deck-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.7px;
+  color: var(--green);
+}
+
+.flashcard-stage {
+  width: 100%;
+  min-height: 145px;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px dashed #8bb797;
+  background: var(--bg-page);
+  color: var(--text-main);
+  text-align: left;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+
+.flashcard-stage.is-flipped {
+  border-style: solid;
+  border-color: #418558;
+  background: #f2fbf4;
+}
+
+html.dark .flashcard-stage.is-flipped {
+  background: #1d2e23;
+}
+
+.flashcard-stage small {
+  font-size: 9px;
+  font-weight: 850;
+  color: var(--text-muted);
+  letter-spacing: 0.8px;
+}
+
+.flashcard-stage h3 {
+  margin: 0;
+  font: 500 16px/1.5 var(--serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.flashcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.flashcard-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.focus-timer-card {
+  padding: 18px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.focus-timer-copy h2 {
+  font: 500 21px var(--serif);
+  margin: 6px 0 4px;
+}
+
+.focus-timer-copy p {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+
+.focus-timer-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.focus-timer-modes button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.focus-timer-modes button.active {
+  background: #315d45;
+  color: #ffffff;
+  border-color: #315d45;
+}
+
+.focus-timer-panel {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+}
+
+.focus-timer-clock {
+  font: 800 38px/1 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+}
+
+html.dark .focus-timer-clock {
+  color: #bce4c6;
+}
+
+.focus-timer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focus-timer-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media screen and (max-width: 780px) {
+  .job-tracker-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .job-tracker-form button {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .focus-timer-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 580px) {
+  .job-tracker-form {
+    grid-template-columns: 1fr;
+  }
+  .job-tracker-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .job-tracker-actions {
+    flex-wrap: wrap;
+  }
+  .job-tracker-actions select {
+    flex: 1 1 auto;
+  }
+  .notes-heading-actions {
+    width: 100%;
+  }
+  .notes-heading-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .flashcard-controls > button,
+  .focus-timer-controls > button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+}
+
+/* Protected Fullscreen Mock Interview + Role/Qualification Resume & Multi-Lang Assessment Controls */
+.is-taking-interview {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  overflow: auto;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  color: var(--text-main);
+  padding: 18px 24px 40px !important;
+  margin: 0 !important;
+}
+
+.is-taking-interview .interview-room {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.resume-role-qual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.resume-role-qual-grid label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.resume-role-qual-grid select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-page);
+  color: var(--text-main);
+}
+
+.assessment-lang-selects {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 12px;
+}
+
+.assessment-lang-selects label {
+  display: grid;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.assessment-bilingual-note {
+  margin: 12px 24px 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #eff7f1;
+  color: #2c613e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+html.dark .assessment-bilingual-note {
+  background: #1d2f24;
+  color: #bfe4c8;
+}
+
+@media screen and (max-width: 620px) {
+  .is-taking-interview {
+    padding: 12px 10px 28px !important;
+  }
+  .resume-role-qual-grid,
+  .assessment-lang-selects {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+  }
+}

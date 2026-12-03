@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FilePlus2, NotebookPen, Search, Tag, Trash2, Save, X, Download, BookOpenCheck, BookmarkPlus, ExternalLink } from 'lucide-react';
-import { API } from '../context/AuthContext';
+import { FilePlus2, NotebookPen, Search, Tag, Trash2, Save, X, Download, BookOpenCheck, BookmarkPlus, ExternalLink, Layers, RotateCcw, Check } from 'lucide-react';
+import { API, useAuth } from '../context/AuthContext';
+import { getRoleProfile } from '../lib/roleProfile';
 import { useSearchParams } from 'react-router-dom';
 import { STUDY_CATEGORIES, STUDY_NOTES } from '../lib/studyNotes';
 
@@ -14,15 +15,34 @@ const downloadNote = (note) => {
 };
 
 export default function Notes() {
+  const { user } = useAuth();
+  const roleProfile = getRoleProfile(user);
   const [searchParams] = useSearchParams();
   const requestedSubject = searchParams.get('subject') || '';
   const [notes, setNotes] = useState([]); const [draft, setDraft] = useState(empty); const [editing, setEditing] = useState(null);
   const [semesters, setSemesters] = useState([]); const [query, setQuery] = useState(requestedSubject); const [kind, setKind] = useState('all'); const [libraryCategory, setLibraryCategory] = useState('All subjects');
   const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [error, setError] = useState(''); const [libraryMessage, setLibraryMessage] = useState('');
+  const [deckOpen, setDeckOpen] = useState(false); const [deckIdx, setDeckIdx] = useState(0); const [flipped, setFlipped] = useState(false); const [masteredIds, setMasteredIds] = useState([]);
   useEffect(() => { Promise.allSettled([API.get('/user/notes'), API.get('/user/semesters')]).then(([noteResult, semesterResult]) => { if (noteResult.status === 'fulfilled') setNotes(noteResult.value.data.notes || []); else setError(noteResult.reason.response?.data?.error || 'Could not load your notes.'); if (semesterResult.status === 'fulfilled') setSemesters(semesterResult.value.data.semesters || []); }).finally(() => setLoading(false)); }, []);
   const filtered = useMemo(() => notes.filter((note) => (kind === 'all' || (kind === 'notes' ? !note.type || note.type === 'note' : note.type && note.type !== 'note')) && `${note.title} ${note.content} ${(note.tags || []).join(' ')}`.toLowerCase().includes(query.toLowerCase())), [notes, query, kind]);
   const subjects = useMemo(() => semesters.flatMap((term) => (term.courses || []).map((course) => course.name).filter(Boolean)), [semesters]);
   const studyLibrary = useMemo(() => STUDY_NOTES.filter((item) => (libraryCategory === 'All subjects' || item.category === libraryCategory) && (!query.trim() || `${item.subject} ${item.title} ${item.content} ${item.tags.join(' ')}`.toLowerCase().includes(query.toLowerCase()))), [libraryCategory, query]);
+  const flashDeck = useMemo(() => {
+    const userCards = notes.map((n) => ({
+      id: n._id,
+      front: n.title,
+      back: n.content,
+      tag: typeLabel(n.type),
+    }));
+    const studyCards = studyLibrary.slice(0, 8).map((s) => ({
+      id: `study-${s.id}`,
+      front: `${s.subject}: ${s.title}`,
+      back: s.content,
+      tag: s.category,
+    }));
+    return userCards.length ? [...userCards, ...studyCards] : studyCards;
+  }, [notes, studyLibrary]);
+  const currentCard = flashDeck[deckIdx % Math.max(1, flashDeck.length)];
   const openNew = () => { setEditing('new'); setDraft(empty); setError(''); };
   const openNote = (note) => { setEditing(note._id); setDraft({ title: note.title, content: note.content, tags: (note.tags || []).join(', '), type: note.type || 'note' }); setError(''); };
   const closeEditor = () => { setEditing(null); setDraft(empty); setError(''); };
@@ -40,7 +60,23 @@ export default function Notes() {
   };
   const remove = async (id) => { if (!window.confirm('Delete this note?')) return; setError(''); try { const { data } = await API.delete(`/user/notes/${id}`); setNotes(data.notes || []); if (editing === id) closeEditor(); } catch (err) { setError(err.response?.data?.error || 'Could not delete this note.'); } };
   return <div className="notes-page space-y-6">
-    <header className="notes-heading"><div><span className="eyebrow"><NotebookPen size={14}/> YOUR LEARNING LIBRARY</span><h1 className="page-title">Save the useful bits.</h1><p className="page-subtitle">Full notes for class and career prep, plus downloadable short snippets, code, formulas, and flashcards.</p></div><button className="primary-button" onClick={openNew}><FilePlus2 size={16}/> New note or snippet</button></header>
+    <header className="notes-heading"><div><span className="eyebrow"><NotebookPen size={14}/> {roleProfile.trackLabel.toUpperCase()} · LEARNING LIBRARY</span><h1 className="page-title">Save the useful bits.</h1><p className="page-subtitle">Notes and quick revision sheets tailored to {roleProfile.degree} and your {roleProfile.role} goals.</p></div><div className="notes-heading-actions"><button type="button" className="secondary-button" onClick={() => { setDeckOpen((v) => !v); setDeckIdx(0); setFlipped(false); }}><Layers size={15}/> {deckOpen ? 'Close flashcards' : `Study flashcards (${flashDeck.length})`}</button><button className="primary-button" onClick={openNew}><FilePlus2 size={16}/> New note or snippet</button></div></header>
+    {deckOpen && currentCard && (
+      <section className="theme-card flashcard-deck-box" aria-label="Active recall flashcard deck">
+        <div className="flashcard-deck-top">
+          <span>ACTIVE RECALL · CARD {(deckIdx % flashDeck.length) + 1} / {flashDeck.length}</span>
+          <span>✓ {masteredIds.length} mastered</span>
+        </div>
+        <button type="button" className={`flashcard-stage ${flipped ? 'is-flipped' : ''}`} onClick={() => setFlipped((f) => !f)}>
+          <small>{currentCard.tag} · {flipped ? 'ANSWER / NOTES (TAP TO FLIP)' : 'PROMPT (TAP TO REVEAL)'}</small>
+          <h3>{flipped ? currentCard.back : currentCard.front}</h3>
+        </button>
+        <div className="flashcard-controls">
+          <button type="button" className="secondary-button" onClick={() => { setFlipped(false); setDeckIdx((i) => (i + 1) % flashDeck.length); }}><RotateCcw size={14}/> Review again</button>
+          <button type="button" className="primary-button" onClick={() => { setMasteredIds((m) => (m.includes(currentCard.id) ? m : [...m, currentCard.id])); setFlipped(false); setDeckIdx((i) => (i + 1) % flashDeck.length); }}><Check size={15}/> Got it · Next</button>
+        </div>
+      </section>
+    )}
     <nav className="notes-kind-tabs" aria-label="Filter notes">{[['all','All items'],['notes','Full notes'],['snippets','Short snippets']].map(([value, label]) => <button key={value} className={kind === value ? 'active' : ''} onClick={() => setKind(value)}>{label}<span>{value === 'all' ? notes.length : value === 'notes' ? notes.filter((note) => !note.type || note.type === 'note').length : notes.filter((note) => note.type && note.type !== 'note').length}</span></button>)}</nav>
     <div className="notes-search theme-card"><Search size={17}/><input aria-label="Search notes and study topics" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search subjects, exam topics, your notes…"/><span>{notes.length} saved</span></div>
     {query.trim() && <div className="notes-search-resources"><b>More resources for “{query.trim()}”</b><a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${query.trim()} lecture exam revision`)}`} target="_blank" rel="noreferrer"><BookOpenCheck size={14}/> Video lessons <ExternalLink size={12}/></a><a href={`https://www.google.com/search?q=${encodeURIComponent(`${query.trim()} exam notes study guide`)}`} target="_blank" rel="noreferrer"><Search size={14}/> Web notes <ExternalLink size={12}/></a></div>}

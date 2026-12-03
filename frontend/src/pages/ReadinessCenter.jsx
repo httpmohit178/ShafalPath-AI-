@@ -1,15 +1,17 @@
 import { ArrowRight, BookOpenCheck, BriefcaseBusiness, CheckCircle2, Code2, FileText, GraduationCap, Map, Mic, Sparkles, Target, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getRoleProfile } from '../lib/roleProfile';
 import './ReadinessCenter.css';
 
 const clamp = (value) => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
 
 export default function ReadinessCenter() {
   const { user } = useAuth();
-  const role = user?.targetRole || 'your target role';
-  const degree = user?.degree || 'your study path';
-  const technical = /software|developer|computer|data scientist|data analyst|machine learning|\bqa\b|devops|cyber|programmer|\bbca\b|\bmca\b/i.test(`${role} ${degree}`);
+  const profile = getRoleProfile(user);
+  const role = profile.role;
+  const degree = profile.degree;
+  const technical = profile.isTechnical;
   const terms = user?.semesters || [];
   const courses = terms.flatMap((term) => (term.courses || []).filter((course) => course.name?.trim() && course.gradePoint !== '' && course.gradePoint != null).map((course) => ({ credits: Number(course.credits) || 0, score: (Number(course.gradePoint) || 0) / (Number(term.scale) || 10) * 100 })));
   const credits = courses.reduce((sum, course) => sum + course.credits, 0);

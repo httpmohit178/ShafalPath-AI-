@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sun, Moon, Flame, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { getRoleProfile } from '../lib/roleProfile';
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => localStorage.getItem('safalpath-theme') === 'dark');
@@ -56,6 +57,7 @@ export default function Topbar({ navigationHidden = false, onToggleNavigation = 
   const navigate = useNavigate();
   const location = useLocation();
   const title = PAGE_TITLES[location.pathname] || 'SafalPath Workspace';
+  const roleProfile = getRoleProfile(user);
 
   return (
     <header className="workspace-topbar w-full px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 theme-card">
@@ -66,6 +68,11 @@ export default function Topbar({ navigationHidden = false, onToggleNavigation = 
         </Link>
         <span className="hidden sm:inline opacity-30">/</span>
         <h2 className="text-sm font-bold truncate">{title}</h2>
+        {user && (
+          <Link to="/dashboard" className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-900 bg-emerald-50/80 dark:bg-emerald-950/50 text-[11px] font-bold text-emerald-800 dark:text-emerald-200 truncate max-w-[185px]" title={`Active track: ${roleProfile.trackLabel}`}>
+            {roleProfile.role}
+          </Link>
+        )}
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
