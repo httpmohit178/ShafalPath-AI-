@@ -5,6 +5,7 @@ import { getRoleProfile } from './lib/roleProfile';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import SaarthiChat from './components/SaarthiChat';
+import GlobalWeatherOverlay from './components/GlobalWeatherOverlay';
 import Landing from './pages/Landing';
 import Dashboard from './pages/Dashboard';
 import ResumeAnalyzer from './pages/ResumeAnalyzer';
@@ -124,6 +125,7 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
+          <GlobalWeatherOverlay />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<AuthPage mode="login" />} />

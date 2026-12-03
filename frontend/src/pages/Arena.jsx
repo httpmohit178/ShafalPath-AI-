@@ -5,6 +5,7 @@ import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } fro
 import { ECLIPSE_COMPANIONS, ECLIPSE_PROLOGUE, ECLIPSE_REALMS, LEGENDARY_RELIC_ITEMS, SUMMON_EVOLUTION_RANKS } from '../lib/eclipseCampaign';
 import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from '../components/ArenaArt';
 import ArenaVideoCutscene, { ArenaDuelCanvas, ArenaMapCanvas, RealmMiniMap } from '../components/ArenaCutscenes';
+import { setGlobalWeather, useGlobalWeather } from '../components/GlobalWeatherOverlay';
 import './Arena.css';
 import './ArenaJungle.css';
 import './ArenaStory.css';
@@ -419,7 +420,8 @@ export default function Arena() {
   const activeMapMeta = FANTASY_ATLAS_MAPS.find((m) => m.id === selectedRealmId) || FANTASY_ATLAS_MAPS.find((m) => m.terrain === realmTerrain) || FANTASY_ATLAS_MAPS[0];
   const questMeta = QUEST_CAMPAIGNS[activeQuest] || QUEST_CAMPAIGNS['queen-rescue'];
   const activeRoute = activeMapMeta.route;
-  const activeWeather = activeMapMeta.weather || 'spring';
+  const [globalWeather] = useGlobalWeather();
+  const activeWeather = globalWeather === 'off' ? 'spring' : globalWeather;
   const heroStorageKey = `safalpath-arena-hero-${currentUserId}`;
   const [selectedHeroId, setSelectedHeroId] = useState(() => localStorage.getItem(`safalpath-arena-hero-${currentUserId}`) || 'king');
   const [heroAbilityUsed, setHeroAbilityUsed] = useState(false);
@@ -1201,6 +1203,7 @@ export default function Arena() {
     setSelectedRealmId(mapEntry.id);
     setRealmTerrain(mapEntry.terrain);
     setActiveQuest(mapEntry.questId || 'queen-rescue');
+    if (mapEntry.weather) setGlobalWeather(mapEntry.weather);
     if (typeof mapEntry.stageIndex === 'number') setSelectedMapStop(mapEntry.stageIndex);
     setReward('');
     setShowAtlasModal(false);
@@ -1577,15 +1580,10 @@ export default function Arena() {
     </section>}
 
     {arenaTab === 'play' && <section className={`arena-lobby theme-card ${mode === 'scenarios' ? 'treasure-hunt-lobby' : ''} ${mode === 'endless' ? 'survival-lobby' : ''}`}>
-      <div className={`arena-monster-card jungle-encounter-card biome-${activeRoute[jungleStage].biome}`}>
-        <div className="arena-monster-stage">
-          <span className="arena-monster" aria-hidden="true">{mode === 'scenarios' ? <ArenaIconSvg kind="chest" size={56}/> : jungleProgress >= activeRoute.length ? (realmTerrain === 'river' ? <QueenSvg size={58}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={58}/>) : <BossMonsterSvg biome={activeRoute[jungleStage].biome} questId={activeQuest} size={62}/>}</span>
-          <i className="monster-floor-shadow" aria-hidden="true"/>
-        </div>
-        <div><span className="eyebrow">{reward ? 'LATEST ENCOUNTER' : `STAGE ${jungleStage + 1} MATCHUP · ${activeMapMeta.weatherBadge.toUpperCase()} · ${heroDisplayName} VS ${activeRoute[jungleStage].name.toUpperCase()}`}</span>
-          <h2>{jungleProgress >= activeRoute.length ? `All Stages Clear — ${activeMapMeta.title}!` : `${activeRoute[jungleStage].stageName || activeRoute[jungleStage].title} — ${activeRoute[jungleStage].name}`}</h2>
-          <p>{reward || `${activeModeMeta.title} (${activeModeMeta.badge}) · ${activeMapMeta.storyTitle}: ${activeRoute[jungleStage].lore}`}</p>
-          {reward && <b className="arena-reward"><Sparkles size={15}/> {activeMapMeta.title} reward · {reward}</b>}
+      <div className="arena-loadout-strip arena-monster-card">
+        <div>
+          <span className="eyebrow">{reward ? 'LATEST ENCOUNTER' : `STAGE ${jungleStage + 1} MATCHUP · ${activeMapMeta.weatherBadge.toUpperCase()} · ${heroDisplayName} VS ${activeRoute[jungleStage].name.toUpperCase()}`}</span>
+          {reward ? <b className="arena-reward"><Sparkles size={15}/> {activeMapMeta.title} reward · {reward}</b> : <p><b>Loadout:</b> {activeHeroMeta.icon} {activeHeroMeta.name} ({activeHeroMeta.abilityName}) · {activeModeMeta.title} ({activeModeMeta.badge})</p>}
         </div>
       </div>
       {mistakes.length > 0 && <details className="arena-review-panel"><summary>Review {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</summary><ol>{mistakes.map((item, index) => <li key={`${index}-${item.q}`}><b>{item.q}</b><p><span>Your answer:</span> {item.chosen}</p><p><span>Best answer:</span> {item.options[item.answer]}</p><small>{item.explanation || EXPLANATIONS[item.q] || 'Review the idea, then try another example on your next trail.'}</small></li>)}</ol><button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice missed questions</button></details>}

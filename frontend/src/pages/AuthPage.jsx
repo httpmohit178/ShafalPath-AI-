@@ -3,6 +3,8 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Eye, EyeOff, Lock, Sparkles } from 'lucide-react';
 import { API, useAuth } from '../context/AuthContext';
 import BrandLogo from '../components/BrandLogo';
+import { ThemeToggle } from '../components/Topbar';
+import { WeatherToggle } from '../components/GlobalWeatherOverlay';
 import { DEGREES, TARGET_ROLES, getRoleProfile } from '../lib/roleProfile';
 
 const PASSWORD_CHECKS = [
@@ -94,6 +96,10 @@ export default function AuthPage({ mode }) {
       <Link to="/" className="auth-back">
         <ArrowLeft size={16} /> Back to SafalPath
       </Link>
+      <div className="auth-theme-controls">
+        <WeatherToggle compact />
+        <ThemeToggle />
+      </div>
 
       <div className="auth-card">
         <div className="auth-brand">

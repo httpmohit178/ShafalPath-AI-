@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sun, Moon, Flame, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getRoleProfile } from '../lib/roleProfile';
+import { WeatherToggle } from './GlobalWeatherOverlay';
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(() => localStorage.getItem('safalpath-theme') === 'dark');
@@ -10,7 +11,16 @@ export function ThemeToggle() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
     localStorage.setItem('safalpath-theme', dark ? 'dark' : 'light');
+    window.dispatchEvent(new CustomEvent('safalpath-theme-change', { detail: dark }));
   }, [dark]);
+
+  useEffect(() => {
+    const onTheme = (e) => {
+      if (typeof e?.detail === 'boolean') setDark(e.detail);
+    };
+    window.addEventListener('safalpath-theme-change', onTheme);
+    return () => window.removeEventListener('safalpath-theme-change', onTheme);
+  }, []);
 
   return (
     <button
@@ -79,6 +89,7 @@ export default function Topbar({ navigationHidden = false, onToggleNavigation = 
         {user && (
           <><div className="topbar-xp-chip flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-orange-500/10 text-orange-500 text-xs font-bold"><Flame className="w-3.5 h-3.5 shrink-0" /><span>{user.xp || 0} XP</span></div><Link to="/rewards" className="user-avatar-chip" title="Profile, avatar, and rewards"><span>{user.avatar || '🌱'}</span><small>{user.name?.split(' ')[0] || 'Profile'}</small></Link><button type="button" onClick={() => { logout(); navigate('/login', { replace: true }); }} className="logout-button" aria-label="Log out"><LogOut size={15}/><span>Log out</span></button></>
         )}
+        <WeatherToggle />
         <ThemeToggle />
       </div>
     </header>

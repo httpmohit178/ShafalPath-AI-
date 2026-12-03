@@ -62,7 +62,7 @@
 - **Dashboard & Career Modules**:
   - `Dashboard.jsx`: Readiness score, 140-day single-cell-per-date streak heatmap (`Map<YYYY-MM-DD, count>`), 1-click degree presets, GPA summary, Recharts interview trend graph.
   - `SemesterTracker.jsx`, `Notes.jsx`, `ResumeAnalyzer.jsx`, `ResumeBuilder.jsx`, `JobBoards.jsx`, `JdMatcher.jsx`, `Roadmap.jsx`, `ProjectStudio.jsx`, `MockInterview.jsx`, `Assessment.jsx`, `DsaRecommender.jsx`, `LiveCoding.jsx`, `ReadinessCenter.jsx`, `Rewards.jsx`.
-  - Navigation & chrome: `Sidebar.jsx`, `Topbar.jsx`, `SaarthiChat.jsx`, `BrandLogo.jsx`, `AriaAvatar.jsx`, `Celebration.jsx`.
+  - Navigation & chrome: `Sidebar.jsx`, `Topbar.jsx`, `GlobalWeatherOverlay.jsx` (`WeatherToggle` & canvas atmosphere across all routes + Dark/Light themes), `SaarthiChat.jsx`, `BrandLogo.jsx`, `AriaAvatar.jsx`, `Celebration.jsx`.
 
 ---
 

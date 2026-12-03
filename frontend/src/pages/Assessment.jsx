@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { API, useAuth } from '../context/AuthContext';
 import { getRoleProfile } from '../lib/roleProfile';
 import Celebration from '../components/Celebration';
+import { ThemeToggle } from '../components/Topbar';
+import { WeatherToggle } from '../components/GlobalWeatherOverlay';
 import './IntegritySessions.css';
 
 const BANK = {
@@ -515,7 +517,11 @@ export default function Assessment() {
             <h1 className="page-title">{copy.title}</h1>
             <p className="page-subtitle">{copy.subtitle}</p>
           </div>
-          <button className="assessment-back-button" onClick={leave}><ArrowLeft size={15} /> Back to dashboard</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <WeatherToggle compact />
+            <ThemeToggle />
+            <button className="assessment-back-button" onClick={leave}><ArrowLeft size={15} /> Back to dashboard</button>
+          </div>
         </div>
       )}
 

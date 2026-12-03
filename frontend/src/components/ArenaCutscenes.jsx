@@ -598,27 +598,106 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
     ctx.fill();
   }
 
-  // Intro & Rescue architectural silhouettes (Royal Palace + Rajkumari Durg)
+  // Intro, Overview & Rescue architectural silhouettes + Black Crystal Eclipse visuals
   if (type === 'overview') {
+    const cx = w * 0.5;
+    const cy = h * 0.48;
     ctx.save();
-    ctx.translate(w * 0.5, h * 0.5);
+    ctx.translate(cx, cy);
     ctx.rotate(t * 0.45);
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)';
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
     ctx.lineWidth = 2;
-    ctx.setLineDash([12, 8]);
+    ctx.setLineDash([14, 7]);
     ctx.beginPath();
-    ctx.arc(0, 0, Math.min(w, h) * 0.34, 0, Math.PI * 2);
+    ctx.arc(0, 0, Math.min(w, h) * 0.36, 0, Math.PI * 2);
     ctx.stroke();
     ctx.rotate(-t * 0.9);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+    ctx.strokeStyle = 'rgba(168, 85, 247, 0.48)';
     ctx.setLineDash([6, 10]);
     ctx.beginPath();
-    ctx.arc(0, 0, Math.min(w, h) * 0.24, 0, Math.PI * 2);
+    ctx.arc(0, 0, Math.min(w, h) * 0.25, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (progress < 0.34) {
+      // Act 1: Awakening Black Crystal & 7 Orbiting Realm Nodes
+      const pulse = 1 + Math.sin(t * 4) * 0.08;
+      const crystalGlow = ctx.createRadialGradient(0, 0, 4, 0, 0, 62);
+      crystalGlow.addColorStop(0, 'rgba(192, 132, 252, 0.85)');
+      crystalGlow.addColorStop(0.5, 'rgba(126, 34, 206, 0.28)');
+      crystalGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = crystalGlow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 62, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e1b4b';
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -34 * pulse);
+      ctx.lineTo(18 * pulse, 0);
+      ctx.lineTo(0, 34 * pulse);
+      ctx.lineTo(-18 * pulse, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (let r = 0; r < 7; r += 1) {
+        const ang = (r / 7) * Math.PI * 2 + t * 0.7;
+        const rx = Math.cos(ang) * Math.min(w, h) * 0.36;
+        const ry = Math.sin(ang) * Math.min(w, h) * 0.36;
+        ctx.fillStyle = r === 6 ? '#f43f5e' : '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (progress < 0.68) {
+      // Act 2: Converging Hero Skill + Summon Clash Beams
+      const waveX = Math.sin(t * 6) * (w * 0.14);
+      const beamGrad = ctx.createLinearGradient(-w * 0.3, 0, w * 0.3, 0);
+      beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      beamGrad.addColorStop(0.45, 'rgba(250, 204, 21, 0.82)');
+      beamGrad.addColorStop(0.55, 'rgba(244, 63, 94, 0.85)');
+      beamGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.3, 18);
+      ctx.quadraticCurveTo(waveX, -28, w * 0.3, 8);
+      ctx.stroke();
+    } else {
+      // Act 3: Three Portal Pillars of Destiny
+      for (let d = -1; d <= 1; d += 1) {
+        const px = d * 68;
+        const rayG = ctx.createLinearGradient(px, -85, px, 65);
+        rayG.addColorStop(0, d === 0 ? 'rgba(250, 204, 21, 0.45)' : d < 0 ? 'rgba(192, 132, 252, 0.42)' : 'rgba(52, 211, 153, 0.42)');
+        rayG.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = rayG;
+        ctx.fillRect(px - 16, -85, 32, 150);
+      }
+    }
     ctx.restore();
   } else if (type === 'intro') {
     drawPalaceSilhouette(ctx, w * 0.05, h, false);
     drawPalaceSilhouette(ctx, w * 0.95, h, true);
+    // Summoner aura pillar on left + Dark Asur Dimensional Rift on right
+    const leftGlow = ctx.createRadialGradient(w * 0.18, h * 0.72, 4, w * 0.18, h * 0.72, 85);
+    leftGlow.addColorStop(0, 'rgba(251, 191, 36, 0.42)');
+    leftGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = leftGlow;
+    ctx.beginPath();
+    ctx.arc(w * 0.18, h * 0.72, 85, 0, Math.PI * 2);
+    ctx.fill();
+
+    const riftGlow = ctx.createRadialGradient(w * 0.82, h * 0.34, 6, w * 0.82, h * 0.34, 92);
+    riftGlow.addColorStop(0, 'rgba(244, 63, 94, 0.45)');
+    riftGlow.addColorStop(0.55, 'rgba(147, 51, 234, 0.25)');
+    riftGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = riftGlow;
+    ctx.beginPath();
+    ctx.arc(w * 0.82, h * 0.34, 92, 0, Math.PI * 2);
+    ctx.fill();
   } else if (type === 'rescue') {
     drawPalaceSilhouette(ctx, w * 0.43, h, false);
   }
@@ -2195,7 +2274,7 @@ export default function ArenaVideoCutscene({
   const isShaking = summonImpacted || (type === 'travel' && progress >= 0.62 && progress <= 0.85) || (type === 'intro' && progress >= 0.16 && progress <= 0.42) || (type === 'unlock' && progress >= 0.4 && progress <= 0.58);
   const isRoyalQuest = realmTerrain === 'river';
   const stageCallout = type === 'overview'
-    ? (progress < 0.34 ? '🗺️ 1. CHOOSE YOUR WORLD MAP' : progress < 0.68 ? '⚔️ 2. UNIQUE STORY & BOSSES' : '🏆 3. CLIMB ARENA RANKINGS')
+    ? (progress < 0.34 ? '💎 1. BLACK CRYSTAL · 7 REALMS' : progress < 0.68 ? '⚔️ 2. HERO SKILLS, SUMMONS & ASURS' : '👑 3. ROYAL RESCUE, 3 ENDINGS & RANKS')
     : type === 'intro'
       ? (progress < 0.42 ? (mapStory?.introCallout || (isRoyalQuest ? '⚠️ BOSS ASSAULT!' : '⚠️ REALM CRISIS!')) : progress < 0.74 ? '⚡ SPIRIT PACT!' : `⚔️ ${heroName} VS ${guardian?.name?.toUpperCase() || 'BOSS'}`)
       : type === 'travel'
@@ -2246,42 +2325,43 @@ export default function ArenaVideoCutscene({
                 {progress < 0.34 ? (
                   <>
                     <div className="overview-orbit-badge">
-                      <ArenaIconSvg kind="atlas" size={88} />
+                      <PlayableHeroSvg heroId={heroId} size={86} />
                     </div>
                     <div className="overview-relic-strip">
-                      <RealmRelicSvg kind="sun-prism" size={50} className="cutscene-bounce-1" />
-                      <RealmRelicSvg kind="aurora-beacon" size={50} className="cutscene-bounce-2" />
-                      <RealmRelicSvg kind="forge-anvil" size={50} className="cutscene-bounce-3" />
-                      <RealmRelicSvg kind="city-bell" size={50} className="cutscene-bounce-4" />
-                      <RealmRelicSvg kind="eclipse-sundial" size={50} className="cutscene-bounce-1" />
+                      <RealmRelicSvg kind="sun-prism" size={44} className="cutscene-bounce-1" />
+                      <RealmRelicSvg kind="aurora-beacon" size={44} className="cutscene-bounce-2" />
+                      <RealmRelicSvg kind="forge-anvil" size={44} className="cutscene-bounce-3" />
+                      <RealmRelicSvg kind="city-bell" size={44} className="cutscene-bounce-4" />
+                      <RealmRelicSvg kind="royal-queen" size={44} className="cutscene-bounce-2" />
+                      <RealmRelicSvg kind="eclipse-sundial" size={44} className="cutscene-bounce-1" />
                     </div>
                   </>
                 ) : progress < 0.68 ? (
                   <>
                     <div className="actor-king focused" style={{ left: '10%' }}>
-                      <PlayableHeroSvg heroId={heroId} size={94} />
+                      <PlayableHeroSvg heroId={heroId} size={96} />
                     </div>
-                    <div className="actor-companions-row" style={{ left: '28%' }}>
-                      <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
-                      <CompanionSvg id="garuda" size={46} className="cutscene-bounce-2" />
-                      <CompanionSvg id="dolphin" size={44} className="cutscene-bounce-3" />
-                      <CompanionSvg id="phoenix" size={46} className="cutscene-bounce-4" />
+                    <div className="actor-companions-row" style={{ left: '30%' }}>
+                      <CompanionSvg id="dolphin" size={42} className="cutscene-bounce-1" />
+                      <CompanionSvg id="vajra" size={44} className="cutscene-bounce-2" />
+                      <CompanionSvg id="garuda" size={42} className="cutscene-bounce-3" />
+                      <CompanionSvg id="phoenix" size={44} className="cutscene-bounce-4" />
                     </div>
                     <div className="actor-travel-boss clashing" style={{ right: '10%' }}>
-                      <BossMonsterSvg biome="eclipse" questId="eclipse-war" size={112} />
+                      <BossMonsterSvg biome={finalBossBiome || 'eclipse'} questId="eclipse-war" size={112} />
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="overview-orbit-badge">
-                      <ArenaIconSvg kind="sun-crown" size={86} />
+                      <ArenaIconSvg kind="sun-crown" size={82} />
                     </div>
                     <div className="actor-companions-row" style={{ left: '50%', transform: 'translateX(-50%)' }}>
-                      <PlayableHeroSvg heroId={heroId} size={72} />
-                      <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
-                      <CompanionSvg id="garuda" size={44} className="cutscene-bounce-2" />
-                      <CompanionSvg id="phoenix" size={44} className="cutscene-bounce-3" />
-                      <CompanionSvg id="vajra" size={44} className="cutscene-bounce-4" />
+                      <PlayableHeroSvg heroId={heroId} size={68} />
+                      <QueenSvg size={64} />
+                      <CompanionSvg id="wolf" size={40} className="cutscene-bounce-1" />
+                      <CompanionSvg id="phoenix" size={42} className="cutscene-bounce-3" />
+                      <CompanionSvg id="leviathan" size={42} className="cutscene-bounce-4" />
                     </div>
                   </>
                 )}

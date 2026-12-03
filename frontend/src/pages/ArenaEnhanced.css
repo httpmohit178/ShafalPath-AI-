@@ -5447,8 +5447,11 @@
 
 .atlas-map-tile > span {
   font-size: 9px;
-  color: #bbf7d0;
+  color: #14532d;
   font-weight: 700;
+}
+.dark .atlas-map-tile > span {
+  color: #bbf7d0;
 }
 
 .atlas-scroll-footer {
@@ -5489,6 +5492,41 @@
     radial-gradient(ellipse at 16% 88%, rgba(16, 185, 129, 0.14), transparent 42%),
     linear-gradient(135deg, #f0f9ff, #e0f2fe 54%, #cbd5e1) !important;
   color: #0f172a;
+}
+
+.dark .parchment-world-map.terrain-river {
+  border-color: #ec4899 !important;
+  background: radial-gradient(ellipse at 12% 12%, rgba(244, 114, 182, 0.16), transparent 44%),
+    radial-gradient(ellipse at 86% 90%, rgba(34, 197, 94, 0.14), transparent 44%),
+    linear-gradient(135deg, #17241c, #1f2e24 54%, #1b2823) !important;
+  color: #f1f5f9;
+}
+.dark .parchment-world-map.terrain-desert {
+  border-color: #f59e0b !important;
+  background: radial-gradient(ellipse at 86% 12%, rgba(245, 158, 11, 0.22), transparent 46%),
+    radial-gradient(ellipse at 14% 90%, rgba(234, 88, 12, 0.14), transparent 44%),
+    linear-gradient(135deg, #271b0e, #332312 52%, #241910) !important;
+  color: #fef3c7;
+}
+.dark .parchment-world-map.terrain-frost {
+  border-color: #38bdf8 !important;
+  background: radial-gradient(ellipse at 86% 12%, rgba(56, 189, 248, 0.22), transparent 46%),
+    radial-gradient(ellipse at 16% 88%, rgba(16, 185, 129, 0.14), transparent 42%),
+    linear-gradient(135deg, #0f172a, #172554 54%, #1e293b) !important;
+  color: #f8fafc;
+}
+.dark .parchment-world-map.terrain-river > header h2,
+.dark .parchment-world-map.terrain-river .jungle-stop-copy b,
+.dark .parchment-world-map.terrain-desert > header h2,
+.dark .parchment-world-map.terrain-desert .jungle-stop-copy b,
+.dark .parchment-world-map.terrain-frost > header h2,
+.dark .parchment-world-map.terrain-frost .jungle-stop-copy b {
+  color: #ffffff !important;
+}
+.dark .parchment-world-map.terrain-river > header p,
+.dark .parchment-world-map.terrain-desert > header p,
+.dark .parchment-world-map.terrain-frost > header p {
+  color: #cbd5e1 !important;
 }
 
 .parchment-world-map.terrain-dwarf {
@@ -6576,7 +6614,21 @@
   }
 }
 
-/* Eclipse: Rise of the Last Summoner — Quests, Choices, Companions, Evolution & Relic Belt */
+/* Eclipse: Rise of the Last Summoner — Simplified Loadout, Quests, Choices, Companions & Relics (Light + Dark) */
+.arena-loadout-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px !important;
+  border-radius: 13px !important;
+  border: 1px solid var(--border-subtle) !important;
+  background: var(--bg-page) !important;
+}
+.arena-loadout-strip p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
 .eclipse-quests-pills {
   display: flex;
   flex-wrap: wrap;
@@ -6586,11 +6638,16 @@
 .eclipse-quests-pills span {
   padding: 4px 8px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(251, 191, 36, 0.25);
-  color: #fde68a;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #78350f;
   font-size: 10px;
   font-weight: 700;
+}
+.dark .eclipse-quests-pills span {
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fde68a;
 }
 .eclipse-secret-quest-row {
   display: flex;
@@ -6601,21 +6658,32 @@
   margin-top: 10px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(190, 24, 93, 0.14);
-  border: 1px dashed rgba(244, 114, 182, 0.45);
+  background: #fff1f2;
+  border: 1px dashed #fb7185;
+  color: #881337;
   font-size: 11px;
+}
+.dark .eclipse-secret-quest-row {
+  background: rgba(190, 24, 93, 0.16);
+  border-color: rgba(244, 114, 182, 0.45);
+  color: #fecdd3;
 }
 .eclipse-story-choice-box {
   margin: 10px 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #172554, #0f172a);
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  color: #f8fafc;
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #1e293b;
   display: grid;
   gap: 8px;
 }
-.eclipse-story-choice-box p { margin: 0; font-size: 12px; color: #e2e8f0; }
+.dark .eclipse-story-choice-box {
+  background: linear-gradient(135deg, #172554, #0f172a);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #f8fafc;
+}
+.eclipse-story-choice-box p { margin: 0; font-size: 12px; color: inherit; }
 .eclipse-choice-options { display: grid; gap: 6px; }
 .eclipse-choice-btn {
   display: grid;
@@ -6623,12 +6691,19 @@
   text-align: left;
   padding: 8px 11px;
   border-radius: 10px;
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  border: 1px solid #fbbf24;
+  background: #ffffff;
+  color: #0f172a;
+}
+.eclipse-choice-btn:hover { border-color: #d97706; background: #fef3c7; }
+.eclipse-choice-btn small { font-size: 10px; color: #475569; }
+.dark .eclipse-choice-btn {
+  border-color: rgba(251, 191, 36, 0.35);
   background: rgba(30, 41, 59, 0.9);
   color: #ffffff;
 }
-.eclipse-choice-btn:hover { border-color: #fbbf24; background: rgba(180, 83, 9, 0.35); }
-.eclipse-choice-btn small { font-size: 10px; color: #cbd5e1; }
+.dark .eclipse-choice-btn:hover { border-color: #fbbf24; background: rgba(180, 83, 9, 0.35); }
+.dark .eclipse-choice-btn small { color: #cbd5e1; }
 
 .eclipse-campaign-sheet { padding: 18px; border-radius: 18px; }
 .eclipse-sheet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px; }
