@@ -5,10 +5,21 @@ export const TARGET_ROLES = [
   'Full Stack Developer',
   'Data Analyst',
   'Data Scientist',
+  'Doctor / Resident Physician',
+  'MBBS Intern / Junior Resident',
+  'Surgeon / Clinical Specialist',
+  'Dental Surgeon (BDS)',
+  'Clinical Pharmacist',
+  'Nursing Officer / ICU Nurse',
+  'Physiotherapist / Rehab Specialist',
+  'Public Health / Epidemiologist',
   'UI/UX Designer',
   'Product Manager',
   'Business Analyst',
+  'Chartered Accountant / Auditor',
   'Digital Marketer',
+  'Advocate / Legal Counsel',
+  'Architect / Urban Designer',
   'Mechanical Engineer',
   'Civil Engineer',
   'Electrical Engineer',
@@ -20,23 +31,45 @@ export const TARGET_ROLES = [
 
 export const DEGREES = [
   'Other / not listed',
+  'MBBS',
+  'MD / MS / DM (Medical PG)',
+  'BDS (Dental Surgery)',
+  'BAMS / BHMS / BUMS',
+  'B.Pharm / M.Pharm',
+  'B.Sc. Nursing / GNM',
+  'BPT / Physiotherapy',
   'B.Tech / B.E.',
-  'B.Sc.',
-  'B.Com.',
-  'B.A.',
-  'BBA',
   'BCA',
-  'M.Tech / M.E.',
-  'M.Sc.',
-  'M.Com.',
-  'M.A.',
-  'MBA',
   'MCA',
+  'M.Tech / M.E.',
+  'LLB / BA LLB (Law)',
+  'B.Com.',
+  'M.Com.',
+  'BBA',
+  'MBA',
+  'CA / CS / CMA',
+  'B.Des / M.Des',
+  'B.Arch (Architecture)',
+  'B.Sc.',
+  'M.Sc.',
+  'B.A.',
+  'M.A.',
   'Diploma',
   'Ph.D. / Doctorate',
   'Bootcamp / Certificate',
   'High school',
   'Working professional',
+];
+
+export const DEGREE_PRESETS = [
+  { id: 'mbbs', label: '🩺 MBBS · Doctor', degree: 'MBBS', role: 'Doctor / Resident Physician' },
+  { id: 'pharma', label: '💊 B.Pharm · Pharmacist', degree: 'B.Pharm / M.Pharm', role: 'Clinical Pharmacist' },
+  { id: 'nursing', label: '🏥 B.Sc. Nursing', degree: 'B.Sc. Nursing / GNM', role: 'Nursing Officer / ICU Nurse' },
+  { id: 'tech', label: '💻 B.Tech · Software', degree: 'B.Tech / B.E.', role: 'Software Engineer' },
+  { id: 'mba', label: '📊 MBA · Business', degree: 'MBA', role: 'Product Manager' },
+  { id: 'commerce', label: '💰 B.Com · Finance/CA', degree: 'B.Com.', role: 'Chartered Accountant / Auditor' },
+  { id: 'law', label: '⚖️ LLB · Legal', degree: 'LLB / BA LLB (Law)', role: 'Advocate / Legal Counsel' },
+  { id: 'core', label: '⚙️ B.Tech · Mechanical', degree: 'B.Tech / B.E.', role: 'Mechanical Engineer' },
 ];
 
 export function getRoleProfile(userOrRole, degreeOverride) {
@@ -96,7 +129,96 @@ export function getRoleProfile(userOrRole, degreeOverride) {
     };
   }
 
-  if (/ui\/ux|design|product manager/i.test(combined)) {
+  if (/mbbs|md \/ ms|bds|bams|bhms|bums|b\.pharm|m\.pharm|nursing|gnm|bpt|physiotherap|doctor|physician|surgeon|clinical|medical|pharmacist|patient|epidemiolog/i.test(combined)) {
+    return {
+      role,
+      degree,
+      trackId: 'medical',
+      trackLabel: 'Medical, MBBS & Healthcare Track',
+      isTechnical: false,
+      heroSubtitle: `${degree} · ${role} — Clinical vignettes, OSCE/viva practice, pharmacology assessments, and anatomy study notes.`,
+      quickActions: [
+        { label: 'Medical Skill Arena', to: '/arena', hint: 'Clinical vignettes & pharmacology duels' },
+        { label: 'Clinical Assessment', to: '/assessment', hint: 'Anatomy, triage & patient safety' },
+        { label: 'Mock Viva / OSCE', to: '/interview', hint: 'History taking & clinical communication' },
+        { label: 'Medical Study Notes', to: '/notes', hint: 'Cardiology, pharmacology & pathology cards' },
+      ],
+      jobBoards: [
+        { name: 'LinkedIn Healthcare', type: 'Hospitals & MedTech', description: 'Resident, clinical research, and hospital officer openings.', url: (q, place) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}&location=${encodeURIComponent(place)}` },
+        { name: 'Practo / Hospital Portals', type: 'Clinical Practice', description: 'Explore clinic, specialist, and telemedicine doctor roles.', url: () => 'https://www.practo.com/careers' },
+        { name: 'Naukri Healthcare', type: 'India Hospitals & Pharma', description: 'Medical officer, RMO, clinical trials, and pharma positions.', url: () => 'https://www.naukri.com/healthcare-jobs' },
+        { name: 'Indeed Medical', type: 'Clinical & Allied', description: 'Hospital resident, nursing officer, and pharmacy postings.', url: (q, place) => `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}&l=${encodeURIComponent(place)}` },
+        { name: 'DocPlexus / Fellowship', type: 'Medical Community', description: 'Clinical case discussions and residency/fellowship notices.', url: () => 'https://www.docplexus.com/' },
+        { name: 'Glassdoor Medical', type: 'Residency & Pay', description: 'Inspect hospital interviews, stipends, and duty hours.', url: (q) => `https://www.glassdoor.co.in/Job/index.htm?sc.keyword=${encodeURIComponent(q)}` },
+      ],
+      projectHints: {
+        title: 'e.g. Emergency Sepsis Triage Audit / Drug Interaction Protocol',
+        description: 'Summarize the clinical problem, sample/patient safety protocol, diagnostic metrics monitored, and measured clinical outcome.',
+        stack: 'History Taking, Differential Diagnosis, BLS/ACLS, EBM, Biostatistics',
+        milestones: ['Define clinical audit question & ethics approval', 'Collect anonymized observation / lab checklist', 'Evaluate sensitivity/triage turnaround metrics', 'Present clinical findings & safety recommendations'],
+      },
+      resumeHints: {
+        skills: 'Patient Triage, History Taking, ECG & Lab Interpretation, Pharmacology Safety, BLS / ACLS, Clinical Documentation',
+        experience: 'Medical Intern (CRMI) · Teaching Hospital · 2025\n• Managed OPD screening & emergency triage across 35+ patients/shift\n• Assisted ward rounds, discharge summaries, and bedside procedures',
+        projects: 'Hypertension Adherence Clinical Audit · Medicine Ward · 2025\n• Evaluated blood-pressure follow-up across 60 outpatients improving control by 22%',
+        education: 'MBBS / Clinical Sciences · Medical College & Hospital · 2025',
+        jdPlaceholder: 'Paste a Medical Officer, Resident, Clinical Research, or Healthcare job description to align clinical competencies...',
+      },
+      interviewRounds: [
+        'Clinical presentation & history taking',
+        'Differential diagnosis & investigations',
+        'Pharmacology & patient safety',
+        'Bedside empathy & family communication',
+        'Emergency triage & ethics',
+      ],
+    };
+  }
+
+  if (/\bllb\b|\bllm\b|advocate|lawyer|legal|judicial|bar council/i.test(combined)) {
+    return {
+      role,
+      degree,
+      trackId: 'law',
+      trackLabel: 'Law & Legal Practice Track',
+      isTechnical: false,
+      heroSubtitle: `${degree} · ${role} — Case briefing, statutory reasoning, contract assessments, and moot-court viva prep.`,
+      quickActions: [
+        { label: 'Legal Skill Arena', to: '/arena', hint: 'Constitutional, contract & precedent duels' },
+        { label: 'Legal Reasoning Check', to: '/assessment', hint: 'Jurisprudence, contracts & ethics' },
+        { label: 'Mock Viva / Argument', to: '/interview', hint: 'IRAC structuring & cross-questions' },
+      ],
+      jobBoards: [
+        { name: 'LinkedIn Legal', type: 'Law Firms & In-House', description: 'Corporate counsel, litigation associate, and compliance roles.', url: (q, place) => `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(q)}&location=${encodeURIComponent(place)}` },
+        { name: 'Bar & Bench / LiveLaw', type: 'Chambers & Firms', description: 'Track chamber openings, judicial clerkships, and law firm hiring.', url: () => 'https://www.barandbench.com/' },
+        { name: 'Indeed Legal', type: 'Legal & Compliance', description: 'Contract drafting, legal research, and paralegal roles nearby.', url: (q, place) => `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}&l=${encodeURIComponent(place)}` },
+        { name: 'Naukri Legal', type: 'Corporate & IP', description: 'India corporate legal, IP, and regulatory compliance postings.', url: () => 'https://www.naukri.com/' },
+        { name: 'Internshala Law', type: 'Legal Internships', description: 'Chamber, NGO, and corporate legal internships for law students.', url: () => 'https://internshala.com/internships/law-internship/' },
+        { name: 'Glassdoor Legal', type: 'Firm Interviews', description: 'Review associate assessment tasks and compensation bands.', url: (q) => `https://www.glassdoor.co.in/Job/index.htm?sc.keyword=${encodeURIComponent(q)}` },
+      ],
+      projectHints: {
+        title: 'e.g. SaaS Master Service Agreement Risk Playbook',
+        description: 'State the legal issue framed via IRAC, key statutory/precedent authorities, indemnity & liability trade-offs, and drafted clauses.',
+        stack: 'Contract Drafting, Legal Research, IRAC, Compliance, Arbitration',
+        milestones: ['Identify statutory & case-law framework', 'Draft issue-spot matrix & risk tiers', 'Write model clauses with fallback positions', 'Peer-review memo citations & clarity'],
+      },
+      resumeHints: {
+        skills: 'Legal Research (SCC/Manupatra), Contract Drafting, Constitutional & Corporate Law, Moot Advocacy, Due Diligence, IRAC',
+        experience: 'Legal Intern · Chambers / Law Firm · 2024\n• Drafted written submissions, legal notices, and contract redlines\n• Summarized precedent rulings for commercial arbitration hearings',
+        projects: 'Moot Court Memorial · Constitutional & Privacy Law · 2025\n• Co-authored 38-page petitioner memorial reaching quarter-finals',
+        education: 'BA LLB (Hons.) / LLB · Law University · 2025',
+        jdPlaceholder: 'Paste a Legal Associate, Compliance, or In-House Counsel description to compare statutory & drafting keywords...',
+      },
+      interviewRounds: [
+        'Statutory interpretation & IRAC analysis',
+        'Experience & moot/drafting work',
+        'Contract risk & precedent reasoning',
+        'Client communication & negotiation',
+        'Professional ethics & situational judgment',
+      ],
+    };
+  }
+
+  if (/ui\/ux|design|product manager|architect|b\.arch|b\.des|m\.des/i.test(combined)) {
     return {
       role,
       degree,

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { API, useAuth } from '../context/AuthContext';
 import { BadgeCheck, BookOpen, ChevronLeft, ChevronRight, Compass, Film, Flame, Heart, Loader2, LockKeyhole, MapPin, Medal, RefreshCw, RotateCcw, Shield, Shuffle, Skull, Sparkles, Swords, Trophy, Volume2, VolumeX, Zap } from 'lucide-react';
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
+import { DEGREE_PRESETS } from '../lib/roleProfile';
 import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from '../components/ArenaArt';
 import ArenaVideoCutscene, { ArenaDuelCanvas, ArenaMapCanvas, RealmMiniMap } from '../components/ArenaCutscenes';
 import './Arena.css';
@@ -61,6 +62,23 @@ const BANKS = {
     ['A prototype fails a load test. What next?', ['Record conditions, inspect causes, revise safely', 'Hide the result', 'Increase load immediately', 'Declare success by appearance'], 0],
     ['Why document design assumptions?', ['Others can review limits and update the design', 'It avoids testing', 'It guarantees no failure', 'It replaces calculations'], 0],
   ],
+  medical: [
+    ['ST elevation in ECG leads II, III, and aVF primarily points to which infarction territory?', ['Inferior wall (Right Coronary Artery)', 'Anterior wall (LAD artery)', 'Isolated lateral wall (LCx)', 'Posterior cerebellum'], 0],
+    ['Which receptor mediates airway bronchodilation in beta-2 agonist therapy like salbutamol?', ['Beta-2 adrenergic receptors', 'Alpha-1 adrenergic receptors', 'Muscarinic M3 receptors', 'Histamine H1 receptors'], 0],
+    ['What is the immediate first-line antidote for acute opioid-induced respiratory depression?', ['Naloxone', 'Flumazenil', 'N-acetylcysteine', 'Protamine sulfate'], 0],
+    ['Why are non-selective beta-blockers contraindicated in severe bronchial asthma?', ['Unopposed beta-2 blockade can precipitate bronchospasm', 'They trigger acute hypokalemia', 'They accelerate gastric emptying', 'They block hemoglobin oxygenation directly'], 0],
+    ['Which shock pattern presents with raised JVP/PCWP and severely reduced cardiac output?', ['Cardiogenic shock', 'Hypovolemic shock', 'Anaphylactic shock', 'Neurogenic shock'], 0],
+    ['Damage to which cranial nerve deviates the uvula AWAY from the lesion side?', ['Vagus nerve (CN X)', 'Optic nerve (CN II)', 'Trochlear nerve (CN IV)', 'Abducens nerve (CN VI)'], 0],
+    ['Which lab test is standard for titrating unfractionated heparin anticoagulation?', ['aPTT (Activated Partial Thromboplastin Time)', 'Serum bilirubin', 'HbA1c', 'Alkaline phosphatase'], 0],
+    ['Early N-acetylcysteine in paracetamol overdose works primarily by replenishing…', ['Hepatic glutathione stores', 'Pancreatic lipase', 'Renal bicarbonate', 'Alveolar surfactant'], 0],
+  ],
+  law: [
+    ['In legal IRAC methodology, what does the "R" represent?', ['Stating the governing statutory rule or binding precedent', 'Requesting an adjournment', 'Rejecting witness affidavits', 'Recording court fees'], 0],
+    ['What distinguishes ratio decidendi from obiter dicta in a judgment?', ['Ratio is the binding legal principle essential to deciding the case', 'Obiter binds every higher court permanently', 'Ratio refers only to courtroom etiquette', 'Neither influences common law'], 0],
+    ['Why is an agreement procured by coercion legally "voidable" rather than valid?', ['The aggrieved party may elect to rescind or affirm the contract', 'It automatically converts into a tax penalty', 'It removes court jurisdiction', 'Only oral contracts are enforceable'], 0],
+    ['What is the primary role of an indemnity clause in commercial drafting?', ['Allocate compensation obligation for specified third-party claims or losses', 'Cancel all statutory compliance', 'Prevent signatures', 'Waive notice periods automatically'], 0],
+    ['Civil liability disputes normally apply which standard of proof?', ['Preponderance of probabilities', 'Proof beyond a reasonable doubt', 'Purely discretionary conjecture', 'Unanimous jury verdict only'], 0],
+  ],
 };
 const EXPLANATIONS = {
   'What is the time complexity of binary search?': 'Binary search halves the remaining sorted search range each step, so its work grows logarithmically.',
@@ -96,6 +114,19 @@ const EXPLANATIONS = {
   'A free-body diagram shows…': 'A free-body diagram isolates an object and marks the forces acting on it.',
   'A prototype fails a load test. What next?': 'Recording test conditions and inspecting the failure safely turns it into evidence for a revision.',
   'Why document design assumptions?': 'Documented assumptions let reviewers see the design’s limits and revisit them when conditions change.',
+  'ST elevation in ECG leads II, III, and aVF primarily points to which infarction territory?': 'Leads II, III, and aVF inspect the inferior diaphragmatic wall of the heart, supplied predominantly by the Right Coronary Artery.',
+  'Which receptor mediates airway bronchodilation in beta-2 agonist therapy like salbutamol?': 'Beta-2 receptors on bronchial smooth muscle elevate cAMP and relax constricted airways.',
+  'What is the immediate first-line antidote for acute opioid-induced respiratory depression?': 'Naloxone rapidly displaces opioids at mu-opioid receptors, restoring spontaneous ventilation.',
+  'Why are non-selective beta-blockers contraindicated in severe bronchial asthma?': 'Blocking bronchial beta-2 receptors removes sympathetic bronchodilation and worsens bronchospasm.',
+  'Which shock pattern presents with raised JVP/PCWP and severely reduced cardiac output?': 'In cardiogenic shock, pump failure causes venous blood to back up (high JVP/PCWP) while cardiac output falls.',
+  'Damage to which cranial nerve deviates the uvula AWAY from the lesion side?': 'The healthy contralateral vagus pulls the soft palate and uvula toward the intact side.',
+  'Which lab test is standard for titrating unfractionated heparin anticoagulation?': 'Unfractionated heparin primarily prolongs the intrinsic clotting cascade measured via aPTT.',
+  'Early N-acetylcysteine in paracetamol overdose works primarily by replenishing…': 'Glutathione conjugates toxic NAPQI metabolites before centrilobular hepatocyte injury progresses.',
+  'In legal IRAC methodology, what does the "R" represent?': 'IRAC stands for Issue, Rule, Application, and Conclusion.',
+  'What distinguishes ratio decidendi from obiter dicta in a judgment?': 'Only the legal principle necessary for the court’s holding (ratio decidendi) sets binding precedent.',
+  'Why is an agreement procured by coercion legally "voidable" rather than valid?': 'Defective free consent gives the coerced party legal election to rescind the contract.',
+  'What is the primary role of an indemnity clause in commercial drafting?': 'Indemnity clauses define risk allocation by compensating specific covered losses or claims.',
+  'Civil liability disputes normally apply which standard of proof?': 'Civil claims turn on balance/preponderance of probabilities rather than the criminal reasonable-doubt threshold.',
 };
 const ROLE_QUESTIONS = [
   { match: /frontend|front-end|web developer|ui developer/i, items: [['What does semantic HTML primarily improve?', ['Page appearance only', 'Meaning and assistive technology interpretation', 'Database speed', 'Image compression'], 1], ['When should a React component use local state?', ['For values that change and affect its rendered UI', 'For every constant', 'For imported CSS', 'For URL origins only'], 0]] },
@@ -106,9 +137,12 @@ const ROLE_QUESTIONS = [
   { match: /teacher|educator|tutor|teaching/i, items: [['Formative assessment is mainly used to…', ['Adjust teaching while learning is in progress', 'Assign a final credential only', 'Rank schools by size', 'Replace feedback'], 0], ['An effective lesson objective should describe…', ['An observable learner outcome', 'The teacher’s speaking time', 'A list of decorations', 'A textbook page count'], 0]] },
   { match: /research|scientist|laboratory/i, items: [['Why preregister a research hypothesis?', ['Make planned analyses transparent before seeing results', 'Guarantee the hypothesis is true', 'Skip peer review', 'Hide the method'], 0], ['A control group helps researchers…', ['Compare outcomes against a reference condition', 'Remove every source of uncertainty', 'Prove causation in all studies', 'Avoid collecting data'], 0]] },
   { match: /civil engineer|mechanical engineer|electrical engineer/i, items: [['Why include a safety factor in an engineering design?', ['Account for uncertainty and variation in loads/materials', 'Make units unnecessary', 'Avoid inspection', 'Guarantee zero maintenance'], 0], ['A free-body diagram is used to identify…', ['Forces and moments acting on an object', 'Project milestones', 'Material purchase prices', 'Electrical billing dates'], 0]] },
+  { match: /mbbs|doctor|physician|surgeon|clinical|medical|nurse|nursing|pharmacist|bds|bpt/i, items: [['A patient arrives stridorous with absent unilateral breath sounds and tracheal deviation after chest trauma. First step?', ['Immediate needle decompression before chest imaging', 'Schedule elective outpatient X-ray', 'Prescribe oral antitussive', 'Wait for overnight observation'], 0], ['What should a safe SBAR clinical handover always include?', ['Situation, Background, Assessment, and clear Recommendation', 'Personal opinions without vitals', 'Abbreviated unverified medication doses', 'Verbal guessing without chart check'], 0]] },
   { match: /lawyer|legal|advocate/i, items: [['A strong legal argument should connect a claim to…', ['Relevant authority and supporting facts', 'Confidence alone', 'An unrelated precedent', 'An unsupported assumption'], 0], ['Why distinguish a primary source from a commentary?', ['They provide different kinds of evidence and interpretation', 'One is always correct', 'Commentary has no use', 'It removes the need for citations'], 0]] },
 ];
 const DEGREE_QUESTIONS = [
+  { match: /mbbs|md \/ ms|bds|bams|bhms|bums|b\.pharm|m\.pharm|nursing|gnm|bpt|medical|health/i, items: [['During triage of suspected sepsis, rising serial serum lactate most strongly indicates…', ['Ongoing tissue hypoperfusion requiring urgent resuscitation review', 'Complete remission of infection', 'Routine laboratory error only', 'Normal hydration status'], 0], ['In pharmacology, drugs with a narrow therapeutic index (e.g. digoxin, warfarin, lithium) require…', ['Closer dose monitoring and plasma/clinical level checks', 'Triple loading doses without monitoring', 'Stopping all lab follow-ups', 'Identical fixed dosing regardless of renal function'], 0]] },
+  { match: /llb|llm|law/i, items: [['In statutory interpretation, when plain statutory text is clear and unambiguous, courts first apply…', ['The literal/plain-meaning rule unless absurdity results', 'Ignoring enacted statutory wording', 'Informal social polls', 'Arbitrary fee multipliers'], 0]] },
   { match: /b\.tech|b\.e\.|m\.tech|m\.e\.|engineering/i, items: [['Dimensional analysis checks whether…', ['Units are consistent across an equation', 'A diagram is attractive', 'A result is popular', 'A component has a warranty'], 0], ['A design tolerance describes…', ['The acceptable range of variation around a specified value', 'The project deadline', 'The material supplier', 'The average temperature'], 0]] },
   { match: /bca|mca|computer science|information technology/i, items: [['What is the main purpose of a data structure?', ['Organize data for useful operations', 'Choose a screen theme', 'Replace tests', 'Encrypt every file automatically'], 0], ['Why use version control branches?', ['Develop changes separately before integrating them', 'Back up the production database', 'Compress images', 'Manage browser cookies'], 0]] },
   { match: /b\.com|m\.com|commerce|accountancy/i, items: [['A balance sheet reports…', ['Assets, liabilities, and equity at a point in time', 'Cash flows for every future year', 'Only monthly sales', 'Marketing goals'], 0], ['If current assets exceed current liabilities, working capital is…', ['Positive', 'Negative', 'Always zero', 'Impossible to calculate'], 0]] },
@@ -120,12 +154,14 @@ const DEGREE_QUESTIONS = [
 ];
 const categoryFrom = (text = '') => {
   const normalized = text.toLowerCase();
+  if (/mbbs|md \/ ms|bds|bams|bhms|bums|b\.pharm|m\.pharm|nursing|gnm|bpt|physiotherap|doctor|physician|surgeon|clinical|medical|pharmacist|health|epidemiolog/.test(normalized)) return 'medical';
+  if (/\bllb\b|\bllm\b|lawyer|advocate|legal|judicial/.test(normalized)) return 'law';
   if (/software|developer|computer|data scientist|data analyst|machine learning|qa|test engineer|devops|cyber|information technology|bca|mca/.test(normalized)) return 'technology';
-  if (/commerce|business|finance|marketing|mba|bba|account|product manager|business analyst/.test(normalized)) return 'business';
-  if (/design|ux|product/.test(normalized)) return 'design';
-  if (/science|research|medical|health|b\.sc|m\.sc|ph\.d/.test(normalized)) return 'science';
-  if (/engineer|engineering|b\.tech|b\.e\./.test(normalized)) return 'engineering';
-  if (/arts|humanit|history|literature|law|teacher|social|educat/.test(normalized)) return 'humanities';
+  if (/commerce|business|finance|marketing|mba|bba|account|product manager|business analyst|chartered/.test(normalized)) return 'business';
+  if (/design|ux|product|b\.des|m\.des|b\.arch|architect/.test(normalized)) return 'design';
+  if (/science|research|b\.sc|m\.sc|ph\.d/.test(normalized)) return 'science';
+  if (/engineer|engineering|b\.tech|b\.e\.|m\.tech/.test(normalized)) return 'engineering';
+  if (/arts|humanit|history|literature|teacher|social|educat/.test(normalized)) return 'humanities';
   return null;
 };
 const categoryFor = (user) => {
@@ -137,7 +173,7 @@ const questionsForLearner = (user, category) => {
   const degree = String(user?.degree || '');
   const roleQuestions = ROLE_QUESTIONS.find((entry) => entry.match.test(role))?.items || [];
   const degreeQuestions = DEGREE_QUESTIONS.find((entry) => entry.match.test(degree))?.items || [];
-  const unique = new Map([...roleQuestions, ...degreeQuestions, ...BANKS[category]].map((item) => [item[0], item]));
+  const unique = new Map([...roleQuestions, ...degreeQuestions, ...(BANKS[category] || BANKS.technology)].map((item) => [item[0], item]));
   return [...unique.values()];
 };
 const JUNGLE_ROUTE = [
@@ -651,6 +687,21 @@ export default function Arena() {
   const [showDefeat, setShowDefeat] = useState(false);
   const [lastOutcome, setLastOutcome] = useState({ score: 0, maxCombo: 0, remainingHp: 0, guardianIndex: 0 });
   const [mode, setMode] = useState('arcade');
+  const [arenaTab, setArenaTab] = useState('play');
+  const [switchingTrack, setSwitchingTrack] = useState(false);
+  const switchArenaTrack = async (preset) => {
+    if (active || mapMarch || switchingTrack) return;
+    setSwitchingTrack(true);
+    unlockArenaAudio();
+    playArenaSound('powerup', soundEnabled);
+    setQuestionNotice('');
+    if (user) syncUser({ ...user, targetRole: preset.role, degree: preset.degree });
+    try {
+      const { data } = await API.put('/user/profile/preferences', { targetRole: preset.role, degree: preset.degree });
+      syncUser(data.user, data.levelInfo);
+    } catch { /* optimistic local preference preserved */ }
+    finally { setSwitchingTrack(false); }
+  };
   const [realmTerrain, setRealmTerrain] = useState('river');
   const [showAtlasModal, setShowAtlasModal] = useState(false);
   const [arenaBadges, setArenaBadges] = useState(readArenaBadges);
@@ -1463,13 +1514,19 @@ export default function Arena() {
 
     {showBestiary && <div className="arena-bestiary-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-bestiary-title"><section className="arena-bestiary-card theme-card"><header><div><span className="eyebrow"><BookOpen size={13}/> GUARDIAN FIELD GUIDE · {activeMapMeta.title.toUpperCase()}</span><h2 id="arena-bestiary-title">{activeMapMeta.storyTitle}</h2><p>{activeMapMeta.storyHook}</p></div><button type="button" className="dragon-victory-close" onClick={() => setShowBestiary(false)} aria-label="Close bestiary">×</button></header><div className="arena-bestiary-grid">{activeRoute.map((guardian, idx) => { const dKey = realmTerrain === 'river' ? idx : `${realmTerrain}-${idx}`; const count = guardianDefeats[dKey] || 0; const unlocked = idx <= jungleProgress; return <article key={guardian.name} className={`bestiary-entry biome-${guardian.biome} ${count > 0 ? 'defeated' : ''} ${!unlocked ? 'locked' : ''}`}><div className="bestiary-avatar"><BossMonsterSvg biome={guardian.biome} questId={activeQuest} size={48}/>{count > 0 && <i>×{count}</i>}</div><div className="bestiary-copy"><small>{guardian.place} · {guardian.element.toUpperCase()}</small><b>{guardian.name}</b><p>{guardian.lore}</p><div className="bestiary-meta"><span>⚔️ {guardian.attack}</span><span>🏅 {guardian.reward}</span><button type="button" className="bestiary-preview-btn" onClick={() => { unlockArenaAudio(); setShowBestiary(false); setPreviewGuardian(guardian); }}><Film size={12}/> VS Clash</button></div></div></article>; })}</div></section></div>}
 
-    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (activeMapMeta.victoryStamp || '🏆 REALM RESTORED!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><PlayableHeroSvg heroId={selectedHeroId} size={68}/></span><span className="victory-garland">{realmTerrain === 'river' ? '💐💍' : (activeMapMeta.mapStory?.victoryEmblem || '✨🔥🏆')}</span><span className="victory-queen">{realmTerrain === 'river' ? <QueenSvg size={68}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={72}/>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeRoute[activeRoute.length - 1]?.biome || 'eclipse'} questId={activeQuest} size={62}/></span><span className="victory-crown">{realmTerrain === 'river' ? '👑' : '✨'}</span></> : <><span className="victory-king"><PlayableHeroSvg heroId={selectedHeroId} size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? activeMapMeta.title.toUpperCase() : `STAGE CLEARED · ${activeMapMeta.weatherBadge.toUpperCase()}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? activeMapMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? `${activeMapMeta.victorySummary} (${run.score.toLocaleString()} pts)` : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. Next Battle Stage unlocked.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${activeMapMeta.title}` : 'Advance to Next Stage'}</button><button className="secondary-button" onClick={() => setShowVictory(false)}>See updated rankings</button></div></section></div>}
+    {showVictory && <div className="dragon-victory-overlay" role="dialog" aria-modal="true" aria-labelledby="dragon-victory-title"><div className="dragon-victory-confetti" aria-hidden="true">{Array.from({ length: 38 }, (_, index) => <i key={index} style={{ left: `${(index * 37 + 7) % 100}%`, animationDelay: `${(index % 12) * 0.08}s`, backgroundColor: `hsl(${index * 37}, 82%, 65%)` }}/>)}</div><section className="dragon-victory-card"><button type="button" className="dragon-victory-close" onClick={() => setShowVictory(false)} aria-label="Close victory celebration">×</button><div className="dragon-victory-scene has-sunburst" aria-hidden="true"><div className="victory-sunburst"/><span className="victory-defeated-stamp">{run.jungleStage === activeRoute.length - 1 ? (activeMapMeta.victoryStamp || '🏆 REALM RESTORED!') : 'K.O.! DEFEATED'}</span>{run.jungleStage === activeRoute.length - 1 ? <><span className="victory-king"><PlayableHeroSvg heroId={selectedHeroId} size={68}/></span><span className="victory-garland">{realmTerrain === 'river' ? '💐💍' : (activeMapMeta.mapStory?.victoryEmblem || '✨🔥🏆')}</span><span className="victory-queen">{realmTerrain === 'river' ? <QueenSvg size={68}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={72}/>}</span><span className="victory-dragon"><BossMonsterSvg biome={activeRoute[activeRoute.length - 1]?.biome || 'eclipse'} questId={activeQuest} size={62}/></span><span className="victory-crown">{realmTerrain === 'river' ? '👑' : '✨'}</span></> : <><span className="victory-king"><PlayableHeroSvg heroId={selectedHeroId} size={68}/></span><span className="jungle-victory-monster"><BossMonsterSvg biome={activeRoute[run.jungleStage]?.biome || 'forest'} questId={activeQuest} size={66}/></span><span className="victory-ko-stars">💫</span></>}<span className="victory-firework">✦</span></div><div className="victory-stars" aria-label={`${lastOutcome.stars || 1} out of 3 battle stars`}>{[1, 2, 3].map((star) => <span key={star} className={star <= (lastOutcome.stars || 1) ? 'earned' : ''}>★</span>)}</div><span className="eyebrow"><Trophy size={14}/> {run.jungleStage === activeRoute.length - 1 ? activeMapMeta.title.toUpperCase() : `STAGE CLEARED · ${activeMapMeta.weatherBadge.toUpperCase()}`}</span><h2 id="dragon-victory-title">{run.jungleStage === activeRoute.length - 1 ? activeMapMeta.victoryHeadline : `${activeRoute[run.jungleStage]?.name} defeated!`}</h2><p>{run.jungleStage === activeRoute.length - 1 ? `${activeMapMeta.victorySummary} (${run.score.toLocaleString()} pts)` : `${activeRoute[run.jungleStage]?.title} cleared with ${run.score.toLocaleString()} points. Next Battle Stage unlocked.`}</p><div className="victory-score-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 25} XP</b><small>Profile XP</small></span>{yourRankIndex >= 0 && <span><b>#{yourRankIndex + 1}</b><small>Leaderboard</small></span>}</div>{relicChest && <div className={`mystery-chest-box ${relicChest.opened ? 'opened' : ''}`}><span className="chest-icon" aria-hidden="true">{relicChest.opened ? '💎' : <ArenaIconSvg kind="chest" size={40}/>}</span><div><b>{relicChest.opened ? `Relic Unboxed: +${relicChest.points} Bonus Arena Pts!` : 'Mystery Relic Chest Dropped!'}</b><small>{relicChest.opened ? 'Bonus points and +15 XP synced to your leaderboard.' : 'Tap to crack open the guardian’s relic cache.'}</small></div>{!relicChest.opened && <button type="button" className="bounty-claim-btn" onClick={openMysteryChest}>Open Chest</button>}</div>}<div className="dragon-victory-reward"><Sparkles size={16}/>{reward}</div>{newBadges.length > 0 && <div className="dragon-new-badges"><BadgeCheck size={15}/> New title: {newBadges.map((id) => ARENA_BADGES.find((badge) => badge.id === id)?.title).filter(Boolean).join(' · ')}</div>}<div className="dragon-victory-actions"><button className="primary-button" onClick={() => { setShowVictory(false); start(true); }}><Swords size={15}/>{jungleProgress >= activeRoute.length ? `Restart ${activeMapMeta.title}` : 'Advance to Next Stage'}</button><button className="secondary-button" onClick={() => { setShowVictory(false); setArenaTab('ranks'); }}>See updated rankings</button></div></section></div>}
 
     {showDefeat && <div className="arena-defeat-overlay" role="dialog" aria-modal="true" aria-labelledby="arena-defeat-title"><div className="defeat-embers" aria-hidden="true">{Array.from({ length: 18 }, (_, index) => <i key={index} style={{ left: `${(index * 41 + 9) % 100}%`, animationDelay: `${(index % 7) * 0.18}s` }}/>)}</div><section className="arena-defeat-card"><button type="button" className="dragon-victory-close" onClick={() => setShowDefeat(false)} aria-label="Close battle summary">×</button><div className="arena-defeat-scene" aria-hidden="true"><span className="defeat-guardian"><BossMonsterSvg biome={activeRoute[lastOutcome.guardianIndex]?.biome || 'citadel'} questId={activeQuest} size={78}/></span><span className="defeat-broken-shield">💔</span><span className="defeat-slash">⚡</span></div><span className="eyebrow defeat-eyebrow"><Skull size={14}/> STAGE HELD · TRY AGAIN</span><h2 id="arena-defeat-title">{activeRoute[lastOutcome.guardianIndex]?.name} stood strong!</h2><p>The boss countered with {activeRoute[lastOutcome.guardianIndex]?.attack || 'a heavy blow'} ({lastOutcome.remainingHp} vitality left). Your effort still earned leaderboard points and XP.</p><div className="victory-score-strip defeat-strip"><span><b>+{lastOutcome.score.toLocaleString()}</b><small>Battle score</small></span><span><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></span><span><b>+{lastBattleXp || 10} XP</b><small>Effort XP</small></span></div><div className="dragon-victory-actions">{mistakes.length > 0 && <button type="button" className="primary-button" onClick={startReview}><RefreshCw size={15}/> Practice {mistakes.length} missed question{mistakes.length === 1 ? '' : 's'}</button>}<button type="button" className={mistakes.length > 0 ? 'secondary-button' : 'primary-button'} onClick={() => start(true)}><RotateCcw size={15}/> Rematch {activeRoute[lastOutcome.guardianIndex]?.name}</button><button type="button" className="secondary-button" onClick={() => setShowDefeat(false)}>Back to map</button></div></section></div>}
 
-    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {activeMapMeta.title.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span><h1>{activeMapMeta.storyTitle}</h1><p>{activeMapMeta.storyHook} Choose a Fantasy Map below — each realm brings distinct live weather and its own 7-stage story campaign.</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowArenaOverview(true); }}><Compass size={14}/> Arena Guide</button><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> Fantasy Atlas Maps</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Story Intro</button><button type="button" className="arena-tool-pill" onClick={() => setShowBestiary(true)}><BookOpen size={14}/> Bestiary</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Music & SFX On' : 'Audio Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><PlayableHeroSvg heroId={selectedHeroId} size={94}/><i>{realmTerrain === 'river' ? <CompanionSvg id="garuda" size={38}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={40}/>}</i></div></header>
+    <header className="arena-hero jungle-hero"><div><span className="eyebrow"><Swords size={14}/> {activeMapMeta.title.toUpperCase()} · {activeMapMeta.weatherBadge.toUpperCase()}</span><h1>{activeMapMeta.storyTitle}</h1><p>{activeMapMeta.storyHook}</p><div className="arena-hero-tools"><span className="arena-track"><Sparkles size={14}/> {user?.degree || 'Open learning'} · {user?.targetRole || 'Your career path'} · {category.toUpperCase()}</span><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowArenaOverview(true); }}><Compass size={14}/> Arena Guide</button><button type="button" className="arena-tool-pill atlas-pill-btn" onClick={() => { unlockArenaAudio(); setShowAtlasModal(true); }}><Compass size={14}/> Switch World</button><button type="button" className="arena-tool-pill" onClick={() => { unlockArenaAudio(); setShowOpening(true); }}><Film size={14}/> Story</button><button type="button" className="arena-tool-pill" onClick={toggleSound} aria-pressed={soundEnabled}>{soundEnabled ? <Volume2 size={14}/> : <VolumeX size={14}/>}{soundEnabled ? 'Audio On' : 'Muted'}</button></div></div><div className="arena-hero-figure jungle-hero-figure" aria-hidden="true"><PlayableHeroSvg heroId={selectedHeroId} size={94}/><i>{realmTerrain === 'river' ? <CompanionSvg id="garuda" size={38}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={40}/>}</i></div></header>
 
-    <div className="adventure-quest-switcher" role="tablist" aria-label="Quick Switch Story Campaign">
+    <div className="arena-hub-tabs" role="tablist" aria-label="Skill Up Arena sections">
+      <button type="button" role="tab" aria-selected={arenaTab === 'play'} className={arenaTab === 'play' ? 'active' : ''} onClick={() => setArenaTab('play')}>⚔️ Quest &amp; Battle</button>
+      <button type="button" role="tab" aria-selected={arenaTab === 'worlds'} className={arenaTab === 'worlds' ? 'active' : ''} onClick={() => setArenaTab('worlds')}>🗺️ Worlds &amp; Bestiary ({FANTASY_ATLAS_MAPS.length})</button>
+      <button type="button" role="tab" aria-selected={arenaTab === 'ranks'} className={arenaTab === 'ranks' ? 'active' : ''} onClick={() => setArenaTab('ranks')}>🏆 Ranks, Bounties &amp; Badges</button>
+    </div>
+
+    {arenaTab === 'worlds' && <div className="adventure-quest-switcher" role="tablist" aria-label="Quick Switch Story Campaign">
       {Object.values(QUEST_CAMPAIGNS).map((campaign) => {
         const isCurrent = activeQuest === campaign.id;
         return (
@@ -1498,15 +1555,16 @@ export default function Arena() {
           </button>
         );
       })}
-    </div>
+    </div>}
 
-    <section className="parchment-atlas-strip" aria-label="Fantasy Worlds Map Selector">
+    {arenaTab === 'worlds' && <section className="parchment-atlas-strip" aria-label="Fantasy Worlds Map Selector">
       <div className="parchment-atlas-head">
         <div>
           <small>SELECT A MAP · EACH WORLD HAS UNIQUE WEATHER &amp; STORY</small>
           <h3>Fantasy Worlds Atlas</h3>
         </div>
         <div className="parchment-atlas-actions">
+          <button type="button" className="atlas-wood-btn" onClick={() => setShowBestiary(true)}><BookOpen size={13}/> Guardian Bestiary</button>
           <button type="button" className="atlas-wood-btn" onClick={selectRandomRealmMap} disabled={active || Boolean(mapMarch)}><Shuffle size={13}/> Random Map</button>
           <button type="button" className="atlas-wood-btn primary" onClick={() => setShowAtlasModal(true)} disabled={active || Boolean(mapMarch)}><Compass size={13}/> Open Full Atlas</button>
         </div>
@@ -1528,9 +1586,9 @@ export default function Arena() {
           </button>
         ))}
       </div>
-    </section>
+    </section>}
 
-    <section ref={questMapRef} className={`jungle-route theme-card adventure-world-map parchment-world-map quest-map-${activeQuest} terrain-${realmTerrain} weather-${activeWeather} ${mapMarch ? 'is-marching' : ''}`} aria-label="Adventure quest route">
+    {arenaTab === 'play' && <section ref={questMapRef} className={`jungle-route theme-card adventure-world-map parchment-world-map quest-map-${activeQuest} terrain-${realmTerrain} weather-${activeWeather} ${mapMarch ? 'is-marching' : ''}`} aria-label="Adventure quest route">
       <ArenaMapCanvas progress={mapMarch ? mapMarch.stage : jungleProgress} activeStage={mapMarch ? mapMarch.stage : jungleStage} totalStops={activeRoute.length} questId={activeQuest} realmTerrain={realmTerrain} weather={activeWeather} />
       <header>
         <div>
@@ -1645,9 +1703,9 @@ export default function Arena() {
           ))}
         </div>
       </div>
-    </section>
+    </section>}
 
-    <section className={`arena-lobby theme-card ${mode === 'scenarios' ? 'treasure-hunt-lobby' : ''} ${mode === 'endless' ? 'survival-lobby' : ''}`}>
+    {arenaTab === 'play' && <section className={`arena-lobby theme-card ${mode === 'scenarios' ? 'treasure-hunt-lobby' : ''} ${mode === 'endless' ? 'survival-lobby' : ''}`}>
       <div className={`arena-monster-card jungle-encounter-card biome-${activeRoute[jungleStage].biome}`}>
         <div className="arena-monster-stage">
           <span className="arena-monster" aria-hidden="true">{mode === 'scenarios' ? <ArenaIconSvg kind="chest" size={56}/> : jungleProgress >= activeRoute.length ? (realmTerrain === 'river' ? <QueenSvg size={58}/> : <RealmRelicSvg kind={activeMapMeta.relicKind} size={58}/>) : <BossMonsterSvg biome={activeRoute[jungleStage].biome} questId={activeQuest} size={62}/>}</span>
@@ -1689,39 +1747,60 @@ export default function Arena() {
           })}
         </div>
       </div>
+      <div className="arena-degree-strip">
+        <span>QUESTION BANK BY DEGREE · {category.toUpperCase()} ({trackLabel})</span>
+        <div className="arena-degree-pills">
+          {DEGREE_PRESETS.map((preset) => {
+            const isCurr = user?.degree === preset.degree && user?.targetRole === preset.role;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={switchingTrack || generatingQuestions || Boolean(mapMarch)}
+                className={`arena-degree-chip ${isCurr ? 'active' : ''}`}
+                onClick={() => switchArenaTrack(preset)}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
       <div className="arena-mode-picker"><span>CHOOSE QUESTION &amp; BATTLE MODE · {trackLabel.toUpperCase()}</span>{Object.entries(MODES).map(([id, option]) => <button type="button" disabled={generatingQuestions} className={`arena-mode-option mode-${id} ${mode === id ? 'selected' : ''}`} key={id} onClick={() => setMode(id)}><em className="mode-style-tag">{option.badge}</em><b>{option.title}</b><small>{id === 'rivalry' ? dailyModifier.detail : option.detail}</small></button>)}</div>
       {questionNotice && <p className="arena-question-source local" role="status">{questionNotice}</p>}
       <div className="arena-lobby-footer"><span>Stage {jungleStage + 1} · {activeMapMeta.weatherBadge} · {activeModeMeta.title}{isFinalBossNext ? ` · FINAL BOSS SURGE: ${activeStageStats.hp} HP · ${activeStageStats.rounds} Qs · ${activeStageStats.lives} ❤️` : ` · ${activeStageStats.hp} HP · ${activeStageStats.rounds} Qs`}</span><button type="button" className="primary-button" onClick={() => start(false)} disabled={generatingQuestions || Boolean(mapMarch)}>{generatingQuestions ? <><Loader2 size={16} className="arena-ai-loading"/> Preparing {activeModeMeta.title}…</> : mapMarch ? <><Swords size={16}/> Marching along map…</> : <><Sparkles size={16}/>{jungleProgress === activeRoute.length - 1 ? `Challenge Final Boss: ${activeRoute[jungleStage].name}` : jungleProgress >= activeRoute.length ? `Begin New ${activeMapMeta.title}` : `Fight ${activeRoute[jungleStage].name} (Stage ${jungleStage + 1})`}</>}</button></div>
-    </section>
+    </section>}
 
-    <section className="arena-stats"><article><Trophy/><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></article><article><Sparkles/><b>{best.toLocaleString()}</b><small>Best run</small></article><article><Shield/><b>{wins}</b><small>Victories</small></article><article><Flame/><b>{dailyBest.toLocaleString()}</b><small>Today’s best</small></article></section>
+    {arenaTab === 'ranks' && <>
+      <section className="arena-stats"><article><Trophy/><b>{totalArenaPts.toLocaleString()}</b><small>Total Arena pts</small></article><article><Sparkles/><b>{best.toLocaleString()}</b><small>Best run</small></article><article><Shield/><b>{wins}</b><small>Victories</small></article><article><Flame/><b>{dailyBest.toLocaleString()}</b><small>Today’s best</small></article></section>
 
-    <section className="arena-rank-banner theme-card" aria-label="Warrior rank progression">
-      <div className="arena-rank-crest"><span>{currentRank.icon}</span></div>
-      <div className="arena-rank-copy">
-        <div><small>ARENA WARRIOR RANK</small><b>{currentRank.name}</b></div>
-        <div className="arena-rank-bar"><i style={{ width: `${rankProgress}%` }}/></div>
-        <small>{nextRank ? `${(nextRank.min - totalArenaPts).toLocaleString()} pts to ${nextRank.icon} ${nextRank.name}` : 'Maximum Arena rank achieved!'}</small>
-      </div>
-      <div className="arena-rank-streak"><b>🔥 {user?.skillArena?.winStreak || 0}</b><small>Win streak</small></div>
-    </section>
+      <section className="arena-rank-banner theme-card" aria-label="Warrior rank progression">
+        <div className="arena-rank-crest"><span>{currentRank.icon}</span></div>
+        <div className="arena-rank-copy">
+          <div><small>ARENA WARRIOR RANK</small><b>{currentRank.name}</b></div>
+          <div className="arena-rank-bar"><i style={{ width: `${rankProgress}%` }}/></div>
+          <small>{nextRank ? `${(nextRank.min - totalArenaPts).toLocaleString()} pts to ${nextRank.icon} ${nextRank.name}` : 'Maximum Arena rank achieved!'}</small>
+        </div>
+        <div className="arena-rank-streak"><b>🔥 {user?.skillArena?.winStreak || 0}</b><small>Win streak</small></div>
+      </section>
 
-    <section className="arena-bounties-card theme-card" aria-label="Daily Arena Bounties">
-      <header><div><span className="eyebrow"><Sparkles size={13}/> DAILY ARENA BOUNTIES</span><h2>Complete missions for bonus leaderboard points.</h2></div><span className="arena-achievement-count">{claimedBounties}/{DAILY_BOUNTIES.length} claimed</span></header>
-      <div className="arena-bounties-grid">
-        {DAILY_BOUNTIES.map((bounty) => {
-          const state = dailyBounties[bounty.id] || {};
-          return <article key={bounty.id} className={`bounty-item ${state.claimed ? 'claimed' : state.ready ? 'ready' : ''}`}>
-            <div><b>{bounty.title}</b><small>{bounty.detail}</small></div>
-            {state.claimed ? <span className="bounty-done">✓ Claimed</span> : state.ready ? <button type="button" className="bounty-claim-btn" onClick={() => claimBounty(bounty)}>Claim +{bounty.reward} pts</button> : <span className="bounty-reward">+{bounty.reward} pts</span>}
-          </article>;
-        })}
-      </div>
-    </section>
+      <section className="arena-bounties-card theme-card" aria-label="Daily Arena Bounties">
+        <header><div><span className="eyebrow"><Sparkles size={13}/> DAILY ARENA BOUNTIES</span><h2>Complete missions for bonus leaderboard points.</h2></div><span className="arena-achievement-count">{claimedBounties}/{DAILY_BOUNTIES.length} claimed</span></header>
+        <div className="arena-bounties-grid">
+          {DAILY_BOUNTIES.map((bounty) => {
+            const state = dailyBounties[bounty.id] || {};
+            return <article key={bounty.id} className={`bounty-item ${state.claimed ? 'claimed' : state.ready ? 'ready' : ''}`}>
+              <div><b>{bounty.title}</b><small>{bounty.detail}</small></div>
+              {state.claimed ? <span className="bounty-done">✓ Claimed</span> : state.ready ? <button type="button" className="bounty-claim-btn" onClick={() => claimBounty(bounty)}>Claim +{bounty.reward} pts</button> : <span className="bounty-reward">+{bounty.reward} pts</span>}
+            </article>;
+          })}
+        </div>
+      </section>
 
-    <section className="skill-arena-leaderboard theme-card" aria-labelledby="skill-arena-leaderboard-title"><header><div><span className="eyebrow"><Medal size={14}/> SKILL UP ARENA · LEADERBOARD</span><h2 id="skill-arena-leaderboard-title">Challenge the champions.</h2><p>Every battle updates your cumulative Arena points and awards profile XP. Toggle between total points and single-run high scores.</p></div><button type="button" className="arena-rank-refresh-btn" onClick={() => setLeaderboardRefresh((n) => n + 1)} aria-label="Refresh Arena leaderboard"><RefreshCw size={15} className={leaderboardLoading ? 'arena-ai-loading' : ''}/></button></header>{leaderboardUpdateNote && <div className="arena-leaderboard-updated" role="status"><Sparkles size={14}/><span>{leaderboardUpdateNote}</span></div>}<div className="arena-leaderboard-controls"><div className="skill-arena-rank-tabs" role="group" aria-label="Choose leaderboard scope"><button type="button" className={leaderboardScope === 'all' ? 'selected' : ''} aria-pressed={leaderboardScope === 'all'} onClick={() => setLeaderboardScope('all')}>Arena Masters</button><button type="button" className={leaderboardScope === 'track' ? 'selected' : ''} aria-pressed={leaderboardScope === 'track'} onClick={() => setLeaderboardScope('track')}>My role + degree</button></div><div className="skill-arena-rank-tabs" role="group" aria-label="Sort leaderboard by"><button type="button" className={leaderboardSort === 'total' ? 'selected' : ''} aria-pressed={leaderboardSort === 'total'} onClick={() => setLeaderboardSort('total')}>Total points</button><button type="button" className={leaderboardSort === 'best' ? 'selected' : ''} aria-pressed={leaderboardSort === 'best'} onClick={() => setLeaderboardSort('best')}>Best run</button></div></div>{leaderboardLoading ? <p className="skill-arena-rank-empty" role="status">Loading Arena rankings…</p> : leaderboardError ? <p className="skill-arena-rank-error" role="status">{leaderboardError}</p> : leaderboard.length === 0 ? <p className="skill-arena-rank-empty">No Arena scores in this board yet. Battle your first guardian to claim a place.</p> : <ol className="skill-arena-rank-list">{leaderboard.map((entry, index) => { const entryId = String(entry.id || entry._id || ''); const isYou = entryId === currentUserId; const shownScore = leaderboardSort === 'best' ? (entry.bestScore || 0) : (entry.totalScore || entry.bestScore || 0); return <li key={entryId || `${entry.name}-${index}`} className={isYou ? 'is-you' : ''}><span className="skill-arena-rank-number">{index < 3 ? ['🥇','🥈','🥉'][index] : index + 1}</span><span className="skill-arena-rank-avatar" aria-hidden="true">{entry.avatar || '🌱'}</span><span className="skill-arena-rank-person"><b>{entry.name}{isYou ? ' · you' : ''}</b><small>{entry.targetRole || 'Open learning'} · {entry.degree || 'Other'}{entry.winStreak >= 2 ? ` · 🔥 ${entry.winStreak} streak` : ''}</small></span><span className="skill-arena-rank-score"><b>{shownScore.toLocaleString()} pts</b><small>{leaderboardSort === 'best' ? `total ${(entry.totalScore || entry.bestScore || 0).toLocaleString()} · ` : `best ${(entry.bestScore || 0).toLocaleString()} · `}{entry.wins || 0} wins</small></span></li>; })}</ol>}{!leaderboardLoading && leaderboardError && <button type="button" className="skill-arena-rank-retry" onClick={() => setLeaderboardRefresh((n) => n + 1)}>Retry rankings</button>}<small className="skill-arena-track-label">Your path: {trackLabel}</small></section>
+      <section className="skill-arena-leaderboard theme-card" aria-labelledby="skill-arena-leaderboard-title"><header><div><span className="eyebrow"><Medal size={14}/> SKILL UP ARENA · LEADERBOARD</span><h2 id="skill-arena-leaderboard-title">Challenge the champions.</h2><p>Every battle updates your cumulative Arena points and awards profile XP. Toggle between total points and single-run high scores.</p></div><button type="button" className="arena-rank-refresh-btn" onClick={() => setLeaderboardRefresh((n) => n + 1)} aria-label="Refresh Arena leaderboard"><RefreshCw size={15} className={leaderboardLoading ? 'arena-ai-loading' : ''}/></button></header>{leaderboardUpdateNote && <div className="arena-leaderboard-updated" role="status"><Sparkles size={14}/><span>{leaderboardUpdateNote}</span></div>}<div className="arena-leaderboard-controls"><div className="skill-arena-rank-tabs" role="group" aria-label="Choose leaderboard scope"><button type="button" className={leaderboardScope === 'all' ? 'selected' : ''} aria-pressed={leaderboardScope === 'all'} onClick={() => setLeaderboardScope('all')}>Arena Masters</button><button type="button" className={leaderboardScope === 'track' ? 'selected' : ''} aria-pressed={leaderboardScope === 'track'} onClick={() => setLeaderboardScope('track')}>My role + degree</button></div><div className="skill-arena-rank-tabs" role="group" aria-label="Sort leaderboard by"><button type="button" className={leaderboardSort === 'total' ? 'selected' : ''} aria-pressed={leaderboardSort === 'total'} onClick={() => setLeaderboardSort('total')}>Total points</button><button type="button" className={leaderboardSort === 'best' ? 'selected' : ''} aria-pressed={leaderboardSort === 'best'} onClick={() => setLeaderboardSort('best')}>Best run</button></div></div>{leaderboardLoading ? <p className="skill-arena-rank-empty" role="status">Loading Arena rankings…</p> : leaderboardError ? <p className="skill-arena-rank-error" role="status">{leaderboardError}</p> : leaderboard.length === 0 ? <p className="skill-arena-rank-empty">No Arena scores in this board yet. Battle your first guardian to claim a place.</p> : <ol className="skill-arena-rank-list">{leaderboard.map((entry, index) => { const entryId = String(entry.id || entry._id || ''); const isYou = entryId === currentUserId; const shownScore = leaderboardSort === 'best' ? (entry.bestScore || 0) : (entry.totalScore || entry.bestScore || 0); return <li key={entryId || `${entry.name}-${index}`} className={isYou ? 'is-you' : ''}><span className="skill-arena-rank-number">{index < 3 ? ['🥇','🥈','🥉'][index] : index + 1}</span><span className="skill-arena-rank-avatar" aria-hidden="true">{entry.avatar || '🌱'}</span><span className="skill-arena-rank-person"><b>{entry.name}{isYou ? ' · you' : ''}</b><small>{entry.targetRole || 'Open learning'} · {entry.degree || 'Other'}{entry.winStreak >= 2 ? ` · 🔥 ${entry.winStreak} streak` : ''}</small></span><span className="skill-arena-rank-score"><b>{shownScore.toLocaleString()} pts</b><small>{leaderboardSort === 'best' ? `total ${(entry.totalScore || entry.bestScore || 0).toLocaleString()} · ` : `best ${(entry.bestScore || 0).toLocaleString()} · `}{entry.wins || 0} wins</small></span></li>; })}</ol>}{!leaderboardLoading && leaderboardError && <button type="button" className="skill-arena-rank-retry" onClick={() => setLeaderboardRefresh((n) => n + 1)}>Retry rankings</button>}<small className="skill-arena-track-label">Your path: {trackLabel}</small></section>
 
-    <section className="arena-achievement-board theme-card"><header><div><span className="eyebrow"><Medal size={13}/> ARENA QUEST BOARD</span><h2>Earn your battle titles.</h2><p>Achievements save on this device and unlock as your play style improves.</p></div><span className="arena-achievement-count">{arenaBadges.length}/{ARENA_BADGES.length} unlocked</span></header><div className="arena-achievement-grid">{ARENA_BADGES.map((badge) => { const unlocked = arenaBadges.includes(badge.id); return <article key={badge.id} className={unlocked ? 'unlocked' : ''}>{unlocked ? <BadgeCheck size={19}/> : <LockKeyhole size={18}/>}<span><b>{badge.title}</b><small>{badge.detail}</small></span>{newBadges.includes(badge.id) && <i>NEW</i>}</article>; })}</div></section>
+      <section className="arena-achievement-board theme-card"><header><div><span className="eyebrow"><Medal size={13}/> ARENA QUEST BOARD</span><h2>Earn your battle titles.</h2><p>Achievements save on this device and unlock as your play style improves.</p></div><span className="arena-achievement-count">{arenaBadges.length}/{ARENA_BADGES.length} unlocked</span></header><div className="arena-achievement-grid">{ARENA_BADGES.map((badge) => { const unlocked = arenaBadges.includes(badge.id); return <article key={badge.id} className={unlocked ? 'unlocked' : ''}>{unlocked ? <BadgeCheck size={19}/> : <LockKeyhole size={18}/>}<span><b>{badge.title}</b><small>{badge.detail}</small></span>{newBadges.includes(badge.id) && <i>NEW</i>}</article>; })}</div></section>
+    </>}
 
     {active && <div className="arena-battle-fullscreen-overlay" role="dialog" aria-modal="true" aria-label="Skill Up Arena Fullscreen Battle">
       <section className={`arena-battle is-fullscreen-battle theme-card weather-${activeWeather} ${mode === 'scenarios' ? 'treasure-hunt-battle' : ''} ${mode === 'endless' ? 'survival-battle' : ''} ${battleFx ? `fx-${battleFx}` : ''} ${koState ? `ko-${koState}` : ''} ${isEnraged ? 'monster-enraged' : ''} ${run.lives === 1 ? 'low-lives' : ''}`}>

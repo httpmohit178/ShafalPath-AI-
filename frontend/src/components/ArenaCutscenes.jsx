@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Compass, FastForward, Pause, Play, RotateCcw, Sparkles, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from './ArenaArt';
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
@@ -1096,7 +1096,7 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
   drawWeatherEffect(ctx, w, h, t, weather);
 }
 
-export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '', enraged = false, koState = '', staggered = false }) {
+function _ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '', enraged = false, koState = '', staggered = false }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const sparksRef = useRef([]);
@@ -1432,7 +1432,7 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
   );
 }
 
-export function RealmMiniMap({ terrain = 'river', weather = 'spring' }) {
+function _RealmMiniMap({ terrain = 'river', weather = 'spring' }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -1589,7 +1589,7 @@ export function RealmMiniMap({ terrain = 'river', weather = 'spring' }) {
   return <canvas ref={canvasRef} className="realm-mini-canvas" width={180} height={104} aria-hidden="true" />;
 }
 
-export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, questId = 'queen-rescue', realmTerrain = 'river', weather = 'spring' }) {
+function _ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, questId = 'queen-rescue', realmTerrain = 'river', weather = 'spring' }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const mapSizeRef = useRef({ w: 720, h: 280, dpr: 1 });
@@ -1626,7 +1626,8 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
         if (!reducedMotion) rafId = window.requestAnimationFrame(render);
         return;
       }
-      if (isCompactDevice() && lastDraw > 0 && (now - lastDraw) < 40) {
+      const minGap = isCompactDevice() ? 55 : 42;
+      if (lastDraw > 0 && (now - lastDraw) < minGap) {
         if (!reducedMotion) rafId = window.requestAnimationFrame(render);
         return;
       }
@@ -1815,6 +1816,10 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
     </div>
   );
 }
+
+export const ArenaDuelCanvas = memo(_ArenaDuelCanvas);
+export const RealmMiniMap = memo(_RealmMiniMap);
+export const ArenaMapCanvas = memo(_ArenaMapCanvas);
 
 export default function ArenaVideoCutscene({
   type = 'intro',

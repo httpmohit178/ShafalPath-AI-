@@ -4,7 +4,7 @@ import { Flame, Zap, ListChecks, Trophy, CheckCircle2, GraduationCap, ArrowRight
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { API, useAuth } from '../context/AuthContext';
 import AriaAvatar from '../components/AriaAvatar';
-import { DEGREES, TARGET_ROLES, getRoleProfile } from '../lib/roleProfile';
+import { DEGREES, DEGREE_PRESETS, TARGET_ROLES, getRoleProfile } from '../lib/roleProfile';
 
 export default function Dashboard() {
   const { user, levelInfo, syncUser } = useAuth();
@@ -60,7 +60,21 @@ export default function Dashboard() {
   });
   const activeDaysCount = heatmapDays.filter((d) => d.active).length;
 
-  const saveProfile = async (event) => { event.preventDefault(); setSavingProfile(true); setProfileMessage(''); try { const { data } = await API.put('/user/profile/preferences', profile); syncUser(data.user, data.levelInfo); setProfileMessage('Your dashboard recommendations are updated.'); } catch (err) { setProfileMessage(err.response?.data?.error || 'Could not update your career profile.'); } finally { setSavingProfile(false); } };
+  const updateCareerTrack = async (nextRole, nextDegree) => {
+    setSavingProfile(true); setProfileMessage('');
+    setProfile({ targetRole: nextRole, degree: nextDegree });
+    if (user) syncUser({ ...user, targetRole: nextRole, degree: nextDegree });
+    try {
+      const { data } = await API.put('/user/profile/preferences', { targetRole: nextRole, degree: nextDegree });
+      syncUser(data.user, data.levelInfo);
+      setProfileMessage(`Switched workspace & Skill Arena to ${nextDegree} · ${nextRole}.`);
+    } catch (err) {
+      setProfileMessage(err.response?.data?.error || 'Updated workspace profile locally.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+  const saveProfile = async (event) => { event.preventDefault(); await updateCareerTrack(profile.targetRole, profile.degree); };
 
   return (
     <div className="space-y-6">
@@ -89,7 +103,37 @@ export default function Dashboard() {
 
       <section className="readiness-card theme-card"><div className="readiness-summary"><span className="eyebrow"><CheckCircle2 size={13}/> YOUR CAREER PREP</span><h2>Readiness for {role}</h2><p>Use your recent practice to choose the next step for your {degree} path.</p><div className="readiness-score" style={{'--readiness': `${readinessScore}%`}}><div><b>{readinessScore}</b><small>/100</small></div></div><Link to={nextReadinessStep.to} className="primary-button">{nextReadinessStep.cta}</Link><small className="readiness-note">A progress guide based on your SafalPath activity, not a hiring prediction.</small></div><div className="readiness-breakdown">{readinessItems.map((item) => <div className="readiness-metric" key={item.label}><div><b>{item.label}</b><span>{item.active ? `${item.score}%` : 'Not started'}</span></div><div className="readiness-track"><i style={{width:`${item.active ? item.score : 0}%`}}/></div><Link to={item.to}>{item.active ? 'Open' : 'Start'}</Link></div>)}</div></section>
 
-      <details className="career-profile-settings theme-card"><summary>Switch target role or degree <span>{role} · {degree}</span></summary><form onSubmit={saveProfile}><label>Target role<select value={profile.targetRole} onChange={(event) => setProfile({ ...profile, targetRole: event.target.value })}>{TARGET_ROLES.map((item) => <option key={item}>{item}</option>)}</select></label><label>Degree / education<select value={profile.degree} onChange={(event) => setProfile({ ...profile, degree: event.target.value })}>{DEGREES.map((item) => <option key={item}>{item}</option>)}</select></label><button className="secondary-button" disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Update role across all pages'}</button>{profileMessage && <small role="status">{profileMessage}</small>}</form></details>
+      <section className="degree-switcher-bar theme-card" aria-label="Quick switch degree and career track">
+        <div className="degree-switcher-head">
+          <span>ACTIVE DEGREE &amp; SKILL ARENA TRACK</span>
+          <small>{degree} · {role}</small>
+        </div>
+        <div className="degree-preset-pills">
+          {DEGREE_PRESETS.map((preset) => {
+            const activePreset = degree === preset.degree && role === preset.role;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                disabled={savingProfile}
+                className={`degree-preset-chip ${activePreset ? 'active' : ''}`}
+                onClick={() => updateCareerTrack(preset.role, preset.degree)}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+        <details className="career-profile-settings">
+          <summary>Custom degree or role <span>Choose from all {DEGREES.length} degrees &amp; roles</span></summary>
+          <form onSubmit={saveProfile}>
+            <label>Target role<select value={profile.targetRole} onChange={(event) => setProfile({ ...profile, targetRole: event.target.value })}>{TARGET_ROLES.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label>Degree / education<select value={profile.degree} onChange={(event) => setProfile({ ...profile, degree: event.target.value })}>{DEGREES.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <button className="secondary-button" disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Update across all pages'}</button>
+          </form>
+        </details>
+        {profileMessage && <small className="degree-switch-status" role="status">{profileMessage}</small>}
+      </section>
 
       <Link className="semester-dashboard-card theme-card" to="/semester"><span><GraduationCap size={17}/> SEMESTER EXAM PREP</span><div><strong>{normalizedCgpa === null ? 'Plan exams and track CGPA' : `Estimated CGPA ${normalizedCgpa.toFixed(2)} / 10`}</strong><small>Plan each subject's exam date, syllabus, and revision · {semesterCredits} credits tracked across {(user?.semesters || []).length} terms.</small></div><b>Open semester planner →</b></Link>
 

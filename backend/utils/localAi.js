@@ -7,11 +7,25 @@ const BANKS = {
     'How do you test a feature when requirements are still changing?',
     'Explain a data structure you used recently and why it fit the problem.'
   ],
+  medical: [
+    'Walk me through how you take a focused history and perform red-flag triage for an acute chest pain patient.',
+    'How do you communicate an unclear diagnosis or high-risk medication warning calmly to a patient and family?',
+    'Describe a clinical audit or ward challenge where double-checking vitals or drug doses prevented an error.',
+    'How do you structure an accurate SBAR handover at the end of a busy shift?',
+    'How do you manage emergency stabilization before definitive investigations return?'
+  ],
+  law: [
+    'Walk me through how you apply IRAC to spot liability risks in an unfamiliar commercial contract.',
+    'How do you reconcile two conflicting precedents while preparing written submissions?',
+    'Tell me about a drafting or compliance audit where you caught an indemnity or termination gap.'
+  ],
   data: ['How do you check a dataset for missing or unreliable values?', 'Describe a time data changed a recommendation you made.', 'Which metric would you choose for this role and why?'],
   general: ['Tell me about a piece of work you are proud of and the part you handled.', 'Describe a time you had to learn something quickly.', 'How do you prioritize when several deadlines compete?', 'Tell me about feedback you received and how you used it.', 'What would your teammates say you contribute?']
 };
 
 function bankFor(role = '') {
+  if (/mbbs|doctor|physician|surgeon|medical|clinical|nurse|nursing|pharm|dentist|bds|bpt|physio/i.test(role)) return BANKS.medical;
+  if (/llb|lawyer|advocate|legal|judicial/i.test(role)) return BANKS.law;
   if (/engineer|developer|software|frontend|backend|full.?stack|sde|technology/i.test(role)) return BANKS.technology;
   if (/data|analyst|research|scient/i.test(role)) return BANKS.data;
   return BANKS.general;

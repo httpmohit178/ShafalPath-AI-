@@ -14,13 +14,23 @@ const downloadNote = (note) => {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' })); const link = document.createElement('a'); link.href = url; link.download = `${note.title.replace(/[^a-z0-9-_ ]/gi, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'safalpath-note'}.${extension}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+const defaultStudyCategory = (trackId) => ({
+  medical: 'Medical (MBBS)',
+  law: 'Law',
+  business: 'Business',
+  engineering: 'Engineering',
+  design: 'Design',
+  tech: 'Computing',
+}[trackId] || 'All subjects');
+
 export default function Notes() {
   const { user } = useAuth();
   const roleProfile = getRoleProfile(user);
   const [searchParams] = useSearchParams();
   const requestedSubject = searchParams.get('subject') || '';
   const [notes, setNotes] = useState([]); const [draft, setDraft] = useState(empty); const [editing, setEditing] = useState(null);
-  const [semesters, setSemesters] = useState([]); const [query, setQuery] = useState(requestedSubject); const [kind, setKind] = useState('all'); const [libraryCategory, setLibraryCategory] = useState('All subjects');
+  const [semesters, setSemesters] = useState([]); const [query, setQuery] = useState(requestedSubject); const [kind, setKind] = useState('all'); const [libraryCategory, setLibraryCategory] = useState(() => defaultStudyCategory(roleProfile.trackId));
+  useEffect(() => { setLibraryCategory(defaultStudyCategory(roleProfile.trackId)); }, [roleProfile.trackId]);
   const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [error, setError] = useState(''); const [libraryMessage, setLibraryMessage] = useState('');
   const [deckOpen, setDeckOpen] = useState(false); const [deckIdx, setDeckIdx] = useState(0); const [flipped, setFlipped] = useState(false); const [masteredIds, setMasteredIds] = useState([]);
   useEffect(() => { Promise.allSettled([API.get('/user/notes'), API.get('/user/semesters')]).then(([noteResult, semesterResult]) => { if (noteResult.status === 'fulfilled') setNotes(noteResult.value.data.notes || []); else setError(noteResult.reason.response?.data?.error || 'Could not load your notes.'); if (semesterResult.status === 'fulfilled') setSemesters(semesterResult.value.data.semesters || []); }).finally(() => setLoading(false)); }, []);

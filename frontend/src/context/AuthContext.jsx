@@ -381,6 +381,14 @@ export function AuthProvider({ children }) {
       setLoading(false);
       return;
     }
+    const cachedUser = getDemoUser();
+    if (token === 'demo-token' && cachedUser) {
+      const demoUser = { ...cachedUser, demoMode: true };
+      setUser(demoUser);
+      setLevelInfo(getDemoLevel(demoUser.xp || 40));
+      setLoading(false);
+      return;
+    }
     API.get('/auth/me', { timeout: 10000 })
       .then((res) => {
         setUser(res.data.user);

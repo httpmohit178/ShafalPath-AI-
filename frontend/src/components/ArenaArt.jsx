@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { memo } from 'react';
 
-export function KingHeroSvg({ className = '', size = 76 }) {
+function _KingHeroSvg({ className = '', size = 76 }) {
   return (
     <svg className={`arena-svg arena-king-svg ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <defs>
@@ -75,7 +75,7 @@ export function KingHeroSvg({ className = '', size = 76 }) {
   );
 }
 
-export function PlayableHeroSvg({ heroId = 'king', className = '', size = 76 }) {
+function _PlayableHeroSvg({ heroId = 'king', className = '', size = 76 }) {
   if (heroId === 'mage') {
     // Aria · Astral Sage (Indigo Celestial Cloak, Crescent Diadem & Floating Star-Crystal Staff)
     return (
@@ -182,7 +182,7 @@ export function PlayableHeroSvg({ heroId = 'king', className = '', size = 76 }) 
   return <KingHeroSvg className={className} size={size} />;
 }
 
-export function QueenSvg({ className = '', size = 76 }) {
+function _QueenSvg({ className = '', size = 76 }) {
   return (
     <svg className={`arena-svg arena-queen-svg ${className}`} width={size} height={size} viewBox="0 0 120 120" fill="none" aria-hidden="true">
       <defs>
@@ -226,7 +226,7 @@ export function QueenSvg({ className = '', size = 76 }) {
   );
 }
 
-export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
+function _CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
   if (id === 'garuda') {
     return (
       <svg className={`arena-svg ${className}`} width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -370,7 +370,7 @@ export function CompanionSvg({ id = 'wolf', className = '', size = 56 }) {
   );
 }
 
-export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', className = '', size = 86 }) {
+function _BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', className = '', size = 86 }) {
   const isPirate = questId === 'pirate-seas';
   const isEclipse = questId === 'eclipse-war';
   const pirateTag = isPirate || isEclipse ? 'pirate-boss' : '';
@@ -886,7 +886,7 @@ export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', cla
   );
 }
 
-export function RealmRelicSvg({ kind = 'sun-prism', size = 68, className = '' }) {
+function _RealmRelicSvg({ kind = 'sun-prism', size = 68, className = '' }) {
   if (kind === 'aurora-beacon') {
     return (
       <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
@@ -940,7 +940,7 @@ export function RealmRelicSvg({ kind = 'sun-prism', size = 68, className = '' })
 }
 
 
-export function ArenaIconSvg({ kind = 'sword', size = 32, className = '' }) {
+function _ArenaIconSvg({ kind = 'sword', size = 32, className = '' }) {
   if (kind === 'eclipse-quest') {
     return (
       <svg className={`arena-svg arena-icon-svg ${className}`} width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -1037,3 +1037,11 @@ export function ArenaIconSvg({ kind = 'sword', size = 32, className = '' }) {
     </svg>
   );
 }
+
+export const KingHeroSvg = memo(_KingHeroSvg);
+export const PlayableHeroSvg = memo(_PlayableHeroSvg);
+export const QueenSvg = memo(_QueenSvg);
+export const CompanionSvg = memo(_CompanionSvg);
+export const BossMonsterSvg = memo(_BossMonsterSvg);
+export const RealmRelicSvg = memo(_RealmRelicSvg);
+export const ArenaIconSvg = memo(_ArenaIconSvg);

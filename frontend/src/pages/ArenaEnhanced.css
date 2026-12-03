@@ -6270,3 +6270,105 @@
     padding: 8px 10px;
   }
 }
+
+/* Streamlined 3-Tab Arena Hub, Quick Degree Track Strip & Smooth 60fps Paint Polish */
+.arena-hub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.arena-hub-tabs button {
+  flex: 1 1 160px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+
+.arena-hub-tabs button:hover {
+  color: var(--text-main);
+  background: var(--bg-page);
+}
+
+.arena-hub-tabs button.active {
+  background: linear-gradient(120deg, #315d45, #254a36);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(49, 93, 69, 0.24);
+}
+
+.arena-degree-strip {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+}
+
+.arena-degree-strip > span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--green);
+}
+
+.arena-degree-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.arena-degree-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 700;
+  transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease;
+}
+
+.arena-degree-chip:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #d8793c;
+}
+
+.arena-degree-chip.active {
+  background: linear-gradient(120deg, #e96f2d, #315d45);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* Eliminate expensive continuous off-battle paint/drop-shadow churn for silky 60fps */
+.arena-hero-figure > span,
+.arena-hero-figure i,
+.arena-monster-card .arena-monster,
+.monster-floor-shadow,
+.monster-aura {
+  animation: none !important;
+}
+
+.arena-enemy-stage .arena-enemy-avatar,
+.arena-achievement-grid,
+.skill-arena-rank-list {
+  will-change: transform;
+}
+
+.skill-arena-rank-list,
+.arena-achievement-grid,
+.arena-bounties-grid {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px;
+}

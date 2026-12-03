@@ -28,7 +28,8 @@ function groupFor(role = '') {
   if (/human resource|\bhr\b|recruit|people|talent/.test(value)) return 'people';
   if (/support|customer service|success|call center/.test(value)) return 'service';
   if (/teacher|teach|educat|tutor|instructor|professor/.test(value)) return 'education';
-  if (/health|nurse|doctor|clinical|medical|caregiver/.test(value)) return 'healthcare';
+  if (/mbbs|md\/ms|bds|bams|bhms|pharm|nursing|gnm|bpt|physio|health|nurse|doctor|clinical|medical|surgeon|physician|caregiver/i.test(value)) return 'healthcare';
+  if (/law|llb|llm|advocate|lawyer|legal|judicial/i.test(value)) return 'people';
   if (/operation|project manager|product manager|logistic|supply/.test(value)) return 'operations';
   if (/finance|accountant|audit|bank|investment/.test(value)) return 'finance';
   if (/engineer|developer|software|frontend|backend|full stack|\bsde\b|technology|data/.test(value)) return 'technology';

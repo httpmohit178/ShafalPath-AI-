@@ -167,6 +167,27 @@ const BANK = {
     { q: 'How should you handle discovering an error right before client delivery?', options: ['Flag the risk transparently with impact assessment and a concrete fix timeline', 'Hide it silently', 'Blame teammates', 'Ship broken work'], answer: 0, why: 'Early transparency protects trust and allows mitigation.' },
     { q: 'What makes post-project reflection valuable?', options: ['Captures repeatable wins, root causes of delays, and one process change', 'Finds someone to blame', 'Lists only praise', 'Is skipped once shipped'], answer: 0, why: 'Structured retrospectives compound team skill.' },
   ],
+  'Clinical Anatomy & Triage': [
+    { q: 'ST elevation in leads II, III, and aVF most specifically suggests ischemia in which myocardial wall?', options: ['Inferior wall (Right Coronary Artery territory)', 'Anterior wall (LAD)', 'Lateral wall (LCx)', 'Isolated right atrium'], answer: 0, why: 'Leads II, III, and aVF monitor the inferior aspect of the heart supplied predominantly by the RCA.' },
+    { q: 'Which shock state presents classically with elevated JVP/PCWP and decreased cardiac output?', options: ['Cardiogenic shock', 'Hypovolemic shock', 'Neurogenic shock', 'Early septic shock'], answer: 0, why: 'Pump failure raises filling pressures (JVP/PCWP) while cardiac output falls.' },
+    { q: 'A trauma patient arrives stridorous with deviated trachea and absent breath sounds on the right hemithorax. Immediate action?', options: ['Immediate needle decompression followed by tube thoracostomy', 'Wait for formal CT chest', 'Start oral bronchodilator', 'Administer hypertonic saline'], answer: 0, why: 'Tension pneumothorax is a clinical emergency requiring immediate decompression before imaging.' },
+    { q: 'Damage to which cranial nerve causes uvula deviation AWAY from the affected side?', options: ['Vagus nerve (CN X)', 'Hypoglossal nerve (CN XII)', 'Facial nerve (CN VII)', 'Trigeminal nerve (CN V)'], answer: 0, why: 'An intact contralateral palatal elevator pulls the uvula away from the paralyzed vagal side.' },
+    { q: 'What does a rising serum lactate level during emergency sepsis resuscitation indicate?', options: ['Ongoing tissue hypoperfusion requiring reassessment of fluids and perfusion', 'Resolved infection', 'Normal liver clearance guarantee', 'Isolated vitamin deficiency'], answer: 0, why: 'Lactate trends guide resuscitation adequacy in septic shock.' },
+  ],
+  'Pharmacology & Safety': [
+    { q: 'Why are non-selective beta-blockers like propranolol contraindicated in bronchial asthma?', options: ['Beta-2 blockade triggers bronchospasm and worsens airway resistance', 'They cause acute hyperglycemia', 'They paralyze renal cilia', 'They increase mucociliary clearance'], answer: 0, why: 'Airway smooth muscle relaxation relies on Beta-2 receptors.' },
+    { q: 'What is the specific antidote for acute opioid respiratory depression?', options: ['Naloxone (IV/IM/intranasal competitive mu-receptor antagonist)', 'Flumazenil', 'Atropine', 'N-acetylcysteine'], answer: 0, why: 'Naloxone rapidly reverses opioid-induced CNS and respiratory depression.' },
+    { q: 'Which laboratory monitor tracks unfractionated heparin anticoagulation therapy?', options: ['aPTT (Activated Partial Thromboplastin Time)', 'PT / INR', 'Serum amylase', 'Reticulocyte count'], answer: 0, why: 'Unfractionated heparin prolongs intrinsic pathway clotting measured by aPTT; warfarin uses INR.' },
+    { q: 'Why administer N-acetylcysteine (NAC) early in acetaminophen (paracetamol) overdose?', options: ['Replenishes hepatic glutathione stores to detoxify NAPQI', 'Blocks renal tubular secretion', 'Neutralizes gastric acid directly', 'Stimulates erythropoiesis'], answer: 0, why: 'Glutathione conjugates toxic NAPQI metabolites before centrilobular hepatic necrosis occurs.' },
+    { q: 'An elderly patient on ACE inhibitors develops painless lip swelling and hoarseness. Primary suspect?', options: ['Bradykinin-mediated angioedema requiring immediate drug cessation & airway vigilance', 'Simple iron toxicity', 'Benign aspirin flush', 'Vitamin B12 deficit'], answer: 0, why: 'ACE breaks down bradykinin; inhibiting it can precipitate airway-threatening angioedema.' },
+  ],
+  'Law & Legal Reasoning': [
+    { q: 'Under IRAC legal analysis, what follows stating the governing statutory rule or precedent?', options: ['Application of every element of that rule to both parties’ specific facts', 'Jumping straight to sentencing', 'Replacing evidence with moral opinion', 'Omitting counter-arguments'], answer: 0, why: 'Systematic application bridges abstract rules with concrete case facts.' },
+    { q: 'What makes an agreement "voidable" rather than "void ab initio"?', options: ['One party (e.g. coerced or misled) holds the option to enforce or rescind it', 'It involves illegal subject matter', 'Zero consideration was exchanged', 'No offer existed'], answer: 0, why: 'Consent vitiated by coercion, fraud, or misrepresentation leaves rescission up to the aggrieved party.' },
+    { q: 'What is the purpose of an indemnity clause in commercial contracts?', options: ['Shifts specific third-party loss or liability exposure to the indemnifying party', 'Eliminates court jurisdiction globally', 'Waives tax registration', 'Acts as an automatic NDA'], answer: 0, why: 'Indemnity allocates defined financial responsibility for covered breaches or third-party claims.' },
+    { q: 'Why distinguish ratio decidendi from obiter dicta in case law?', options: ['Only ratio decidendi forms binding legal precedent on lower courts', 'Obiter dicta binds all tribunals permanently', 'Both are non-binding statutes', 'Ratio refers only to filing fees'], answer: 0, why: 'The core reasoning necessary to decide the dispute establishes binding precedent.' },
+    { q: 'Which standard of proof governs civil contract disputes compared to criminal trials?', options: ['Preponderance of probabilities (civil) vs beyond reasonable doubt (criminal)', 'Identical reasonable doubt standard in both', 'Guesswork in civil courts', 'Arbitrary fee payment'], answer: 0, why: 'Civil liability weighs probability; criminal conviction demands proof beyond reasonable doubt.' },
+  ],
   'Study skills & communication': [
     { q: 'Which approach usually helps long-term recall?', options: ['Retrieval practice with spaced review', 'Rereading once only', 'Highlighting every sentence', 'Cramming all night'], answer: 0, why: 'Active recall strengthens memory consolidation.' },
     { q: 'What makes feedback easier to act on?', options: ['Specific observation paired with one concrete next step', 'Vague labels', 'Just a letter score', 'Unrelated comparisons'], answer: 0, why: 'Actionable feedback shows exactly what to change.' },
@@ -180,6 +201,12 @@ const BANK = {
 const topicsForRole = (user) => {
   const role = String(user?.targetRole || '').toLowerCase();
   const degree = String(user?.degree || '').toLowerCase();
+  if (/mbbs|md \/ ms|bds|bams|bhms|bums|b\.pharm|m\.pharm|nursing|gnm|bpt|physio|doctor|physician|surgeon|clinical|medical|pharmacist|health/.test(`${role} ${degree}`)) {
+    return ['Clinical Anatomy & Triage', 'Pharmacology & Safety', 'Science & research'];
+  }
+  if (/\bllb\b|\bllm\b|advocate|lawyer|legal|judicial/.test(`${role} ${degree}`)) {
+    return ['Law & Legal Reasoning', 'Writing & society', 'Workplace problem solving'];
+  }
   if (/data scientist|data analyst|machine learning|analytics/.test(role)) {
     return ['Python & Data', 'SQL & Analytics', 'Statistics & ML', 'Coding challenge'];
   }
