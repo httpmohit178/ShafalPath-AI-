@@ -1,7 +1,7 @@
 # SafalPath MERN — Full-Fledged Complete Project, Code & Technology Guide
 
 **Academic Readiness, Multi-Degree Career Copilot & _Eclipse: Rise of the Last Summoner_ RPG Arena**  
-**Prepared:** December 3, 2026 | **Stack:** MongoDB · Express 4.19 · React 18.3 · Vite 7.3 · Node.js
+**Prepared:** December 4, 2026 | **Stack:** MongoDB · Express 4.19 · React 18.3 · Vite 7.3 · Node.js
 
 ---
 
@@ -22,13 +22,13 @@
 | --- | --- | --- | --- |
 | **React** | `18.3.1` | `frontend/src/**` | Component state, hooks, `React.memo` optimization on Arena canvas views, `ErrorBoundary` fault isolation. |
 | **Vite** | `7.3.1` | `frontend/vite.config.js` | Instant HMR dev server (`--host` LAN access), Tailwind v4 plugin, `/api` proxy to `:5000`, production Rollup chunking. |
-| **React Router DOM** | `7.18.5` | `frontend/src/App.jsx` | Client-side routing across 19 routes with `ProtectedLayout` (JWT gate) and `TechTrackOnly` (coding route guard). |
-| **Tailwind CSS** | `4.0.0` | `frontend/src/index.css`, Pages | Utility-first styling (`@tailwindcss/vite`) paired with custom dark-fantasy RPG stylesheets (`ArenaEnhanced.css`, etc.). |
+| **React Router DOM** | `7.18.5` | `frontend/src/App.jsx` | Client-side routing across 21 routes with `ProtectedLayout` (JWT gate) and `TechTrackOnly` (coding route guard). |
+| **Tailwind CSS** | `4.0.0` | `frontend/src/index.css`, Pages | Utility-first styling (`@tailwindcss/vite`) paired with custom Light/Dark stylesheets (`ArenaEnhanced.css`, etc.). |
 | **Axios** | `1.7.2` | `frontend/src/context/AuthContext.jsx` | Centralized HTTP client attaching Bearer JWT headers and triggering `503` demo/offline fallback hydration. |
 | **Recharts** | `2.12.7` | `Dashboard.jsx`, `ReadinessCenter.jsx` | Renders interview trend lines and placement readiness analytics charts. |
 | **Lucide React** | `0.395.0` | Navigation & Pages | Consistent vector UI iconography across sidebar, readiness widgets, and studio cards. |
-| **HTML5 Canvas 2D + SVG** | Browser API | `ArenaCutscenes.jsx`, `ArenaArt.jsx` | 2.5D parallax biome stages, twin flickering braziers, seasonal weather particles, animated cutscenes & boss SVGs. |
-| **Web Audio API** | Browser API | `frontend/src/lib/arenaAudio.js` | Zero-asset procedural synthesizer (`AudioContext`, `ConvolverNode`, `DynamicsCompressorNode`, filtered pink/brown noise, flute/plucked/pad/taiko music themes + combat SFX). |
+| **HTML5 Canvas 2D + SVG** | Browser API | `ArenaCutscenes.jsx`, `ArenaArt.jsx`, `GlobalWeatherOverlay.jsx` | 2.5D parallax biome stages, cross-route weather particles, twin flickering braziers, Warrior Chronicle / VS / Summon cutscenes & boss SVGs. |
+| **Web Audio & Speech API** | Browser API | `frontend/src/lib/arenaAudio.js` | Zero-asset synthesizer (`ConvolverNode`, `DynamicsCompressorNode`, pink/brown noise, taiko/steel `vs` Clash SFX) + spoken `"<Hero> versus <Boss>!"` callouts via `speakArenaAnnounce()`. |
 | **Node.js & Express** | `4.19.2` | `backend/server.js`, `routes/*` | Stateless REST API server on port `5000` with `1mb` JSON limit, CORS, and modular routers (`/auth`, `/user`, `/ai`). |
 | **MongoDB & Mongoose** | `8.4.0` | `backend/models/User.js` | Unified `User` schema + instance method `getLevelInfo()` eliminating multi-collection joins on `/api/auth/me`. |
 | **jsonwebtoken & bcryptjs** | `9.0.2` / `2.4.3` | `routes/auth.js`, `middleware/auth.js` | Salted password hashing, signed Bearer JWT issuance/verification, and password-reset token validation. |
@@ -45,20 +45,20 @@
 - **`context/AuthContext.jsx`**: Manages `user`, `token`, login/register/Google sign-in, instant demo hydration when backend/DB returns `503`, `refreshUser()`, and profile preference updates.
 
 ### 3.2 Domain & Game Engines (`frontend/src/lib/`)
-- **`eclipseCampaign.js`**: Stores the complete narrative & mechanical definition for **Eclipse: Rise of the Last Summoner** (`ECLIPSE_PROLOGUE`, `ECLIPSE_REALMS` Maps 1–7, `ECLIPSE_COMPANIONS`, `SUMMON_EVOLUTION_RANKS`, and `LEGENDARY_RELIC_ITEMS`).
-- **`arenaAudio.js`**: Procedural Web Audio synthesis engine providing `playArenaSound()` (button ticks, hits, crits, staggers, heals, shields, hero abilities, relic activation, story choice chimes, victory fanfare), continuous biome soundscapes (`startAmbientSoundscape` across river/desert/frost/dwarf/city/eclipse), and adaptive loop themes (`MUSIC_THEMES`).
+- **`eclipseCampaign.js`**: Stores the narrative & mechanical bible for **Eclipse: Rise of the Last Summoner** (`ECLIPSE_PROLOGUE`, `ECLIPSE_REALMS` Maps 1–7 with strict 7 stages each and zero `Lv` range labels, `ECLIPSE_COMPANIONS`, and `SUMMON_EVOLUTION_RANKS`).
+- **`arenaAudio.js`**: Procedural Web Audio & Speech engine providing `playArenaSound()` (`vs`, `hit`, `crit`, `stagger`, `heal`, `shield`, `hero-ability`, `choice`, `victory`), `speakArenaAnnounce()` (`"<Hero> versus <Asur Boss>!"` and Spirit awakenings), biome soundscapes (`startAmbientSoundscape`), and adaptive loops (`MUSIC_THEMES`).
 - **`roleProfile.js`**: Exports `TARGET_ROLES`, `DEGREES`, `DEGREE_PRESETS`, and `getRoleProfile(user)` categorizing tracks (Medical, Legal, Business, Finance, Core Engineering, Software) to lock Arena questions, Assessments, Notes, and Roadmaps to the learner's profile.
 - **`studyNotes.js` & `localInterview.js` & `localDsa.js` & `localChallenges.js` & `localMentor.js` & `islandSideQuest.js`**: Offline/local domain banks supplying categorized flashcards/notes (including MBBS Cardiology/Triage), mock interview prompts/scoring, DSA recommendations, coding prompts, Saarthi mentor guidance, and Island side quests.
 
 ### 3.3 Arena Components & Pages (`frontend/src/components/` & `pages/`)
 - **`ArenaCutscenes.jsx`**:
-  - `ArenaVideoCutscene`: Multi-act scripted cinematic engine (`overview`, `intro`, `victory`) synchronized with biome weather (`spring`, `summer`, `winter`, `mountains`, `storm`, `eclipse`).
+  - `ArenaVideoCutscene`: Multi-mode scripted cinematic engine (`overview` Warrior Chronicle played once on first Arena visit, `4.2s` spoken `VS` Clash screen, `4.2s` Spirit Summon awakening cutscenes, Realm Intros, and Victory finales) synced with biome weather.
   - `ArenaDuelCanvas`: Memoized 2.5D Canvas backdrop rendering layered mountains, ancient silhouettes, weather particles, and flickering battle braziers during combat.
-  - `RealmMiniMap` & `ArenaMapCanvas`: Interactive 7-node campaign route progress bar and animated travel stage.
-- **`ArenaArt.jsx`**: Multi-layered SVG illustrations for Playable Heroes (`arav`, `aria`, `rudra`, `kavach`), Summons (`shadow-wolf`, `sand-dragon`, `ice-phoenix`, `infernal-dragon`, `leviathan`, `vajra`), companions, and realm bosses.
+  - `RealmMiniMap` & `ArenaMapCanvas`: Interactive 7-stage campaign stepper and animated travel stage.
+- **`ArenaArt.jsx`**: Multi-layered bespoke SVG illustrations for the **7 Unlocked Playable Heroes** (`king`/`Arav`, `queen`/`Seraphina`, `guardian`/`Kavach`, `ranger`/`Vanraj`, `princess`/`Ananya`, `assassin`/`Rudra`, `mage`/`Aria` — zero gods), 6 distinct Mythic Spirit Summons (`Vanya`, `Garuda`, `Nila`, `Agni`, `Vajra`, `Sagara`), and 6 biome-tinted mid-stage creature archetypes (`arch-stalker`, `arch-arachnid`, `arch-warlock`, `arch-wyvern`, `arch-brute`, `arch-senapati`) + 7 dedicated Stage 7 Final Asur Bosses keyed by `stageIndex`.
 - **`Arena.jsx`** & modular stylesheets (`Arena.css`, `ArenaEnhanced.css`, `ArenaMobile.css`, `ArenaModes.css`, `ArenaStory.css`, `ArenaVictory.css`, etc.):
   - Connects `eclipseCampaign.js`, `arenaAudio.js`, `roleProfile.js`, `/api/ai/arena-questions`, and `/api/user/skill-arena/*`.
-  - Runs the 3-tab hub (`Campaign & Battle`, `Realms, Allies & Sheet`, `Rankings`), Playable Hero selector, 6 battle modes, 5 Legendary Relics belt, Summon Evolution (`Rank 1–5`), Secret Quests, Post-Boss Story Choices & Three Endings, and **Stage 7 Final Boss Surge**.
+  - Runs the 3-tab hub (`Campaign & Battle`, `Realms, Allies & Sheet`, `Rankings`), Playable Hero selector, 6 battle modes, focused Hero Active Ability + 6 Spirit Summons (with extra Stance/Shrine/Relic belt clutter removed), Summon Evolution (`Rank 1–5`), Crisp **White Light-mode Battle Arena (`rgb(255, 255, 255)`)** paired with `.dark` Obsidian tactical console, Post-Boss Story Choices & Three Endings, and **Stage 7 Final Boss Surge**.
 - **Dashboard & Career Modules**:
   - `Dashboard.jsx`: Readiness score, 140-day single-cell-per-date streak heatmap (`Map<YYYY-MM-DD, count>`), 1-click degree presets, GPA summary, Recharts interview trend graph.
   - `SemesterTracker.jsx`, `Notes.jsx`, `ResumeAnalyzer.jsx`, `ResumeBuilder.jsx`, `JobBoards.jsx`, `JdMatcher.jsx`, `Roadmap.jsx`, `ProjectStudio.jsx`, `MockInterview.jsx`, `Assessment.jsx`, `DsaRecommender.jsx`, `LiveCoding.jsx`, `ReadinessCenter.jsx`, `Rewards.jsx`.
@@ -81,32 +81,32 @@
 ## 5. Skill Up Arena: _Eclipse: Rise of the Last Summoner_
 
 ### 5.1 Seven-Realm Storyline (`ECLIPSE_REALMS`)
-| Map | Story Act | Realm & Weather | Stage 7 Asur Boss & Mechanic | 7-Stage Flow, Story & Major Rewards |
+| Map | Story Act | Realm & Weather | Stage 7 Boss | 7-Stage Storyline & Hero Connections |
 | --- | --- | --- | --- | --- |
-| **1** | `Act I (7 Stages)` | **The Forgotten Forest** (`🌸 Whispering Woods`) | **Vrikshasur (वृक्षासुर)** · Break 3 Root Seals (`×1.5` dmg) | Stages 1–6 (*Van-Pishach* to *Rakt-Shwan*) → Secret Quest *The Old Wedding Tree* · Unlocks Spirit *Vanya*, *Forest Guardian Charm*, *1st Divine Clue*. |
-| **2** | `Act II (7 Stages)` | **Lost Desert Kingdom (Qasira)** (`☀️ Mirage`) | **Pretasur (प्रेतासुर)** · Break 4 Sun Seals | Stages 1–6 (*Maru-Skandh* to *Swarna-Sarp*) protecting *Princess Evelyne* · Spirit *Garuda*, *Sunblade*, Royal Throne Choice. |
-| **3** | `Act III (7 Stages)` | **Frostfall Kingdom** (`❄️ Glacial Blizzard`) | **Himasur (हिमासुर)** · Break Frozen Pillars | Stages 1–6 (*Sheeta-Bhediya* to *Kaal-Dwarpal*) + Ashen Citadel rescuing **King Aldric** · Spirit *Nila*, *Frost Armor*, *Royal Signet*. |
-| **4** | `Act IV (7 Stages)` | **Inferno Abyss** (`🔥 Volcanic Abyss`) | **Bhasmasur (भस्मासुर)** · Overload volcanic armor | Stages 1–6 (*Vedi-Pishach* to *Varkhul-Senapati*) + Moonless Tower rescuing **Queen Seraphina** · Spirit *Agni*, *Flame Sword*, *Royal Reunion*. |
-| **5** | `Act V (7 Stages)` | **Sunken Atlantis** (`🌊 Abyssal Maelstrom`) | **Samudrasur (समुद्रासुर)** · Calm 3 Ocean Runes | Stages 1–6 (*Tarang-Pishach* to *Sindhu-Dwarpal*) + *Oracle's Truth* · Spirit *Sagara*, *Memory Crystal*, Council-Led Valoria vow. |
-| **6** | `Act VI (7 Stages)` | **Celestial Empire** (`✨ Celestial Dawn`) | **Narakasur (नरकासुर)** · Three-Form Asur | Stages 1–6 (*Chhaya-Pankh* to *Tri-Roop Senapati*) + **Royal Wedding Vow Renewal** · Spirit *Vajra*, *Heart of Valoria*, Guardian Choice. |
-| **7** | `Act VII (7 Stages)` | **The Void Dimension** (`🌑 Void Shattering`) | **Shunyasur (शून्यासुर)** · 3 Phases Void War | Stages 1–6 (*Dwar-Asur I* to *Antim-Prahari*) + *Origin Memory* · **Three Final Endings**: *Eclipse*, *Guardian*, or *Sacrifice Ending*. |
+| **1** | `Act I (7 Stages)` | **Kala Durg** (`🌸 Crimson Duskwoods`) | **Bandhanasur (बंधनासुर)** | **Rescue the Queen:** King *Arav* rescues *Queen Seraphina*; Spirit *Vanya* awakens. |
+| **2** | `Act II (7 Stages)` | **Qasira Betrayal** (`☀️ Desert Mirage`) | **Senapati Kalidhwaj (सेनापति कलिध्वज)** | **King Betrayed by Senapati:** *Kavach* & *Aria* break the traitor Commander’s coup; Spirit *Garuda*. |
+| **3** | `Act III (7 Stages)` | **Van-Gram Woods** (`🌲 Timberland Storm`) | **Vanrakshasur (वनराक्षसासुर)** | **Save Villagers:** Forest Warden *Vanraj* slays the Hindi Forest Monster ravaging villages; Spirit *Nila*. |
+| **4** | `Act IV (7 Stages)` | **Hima-Durg Spire** (`🔥 Glacial-Volcanic`) | **Himasur (हिमासुर)** | **King’s Daughter Kidnapped:** *Arav* & *Seraphina* free Crown Princess *Ananya* (Moon-Blades); Spirit *Agni*. |
+| **5** | `Act V (7 Stages)` | **Kaal-Kshetra** (`⚡ Rival Arena`) | **Kaalveer (कालवीर · भटका मित्र)** | **King’s Friend Becomes Rival:** *Arav* & *Rudra* shatter childhood friend Kaalveer’s Eclipse curse; Spirit *Vajra*. |
+| **6** | `Act VI (7 Stages)` | **Sunken & Celestial Spire** (`🌊 Abyssal Tempest`) | **Samudrasur (समुद्रासुर)** | **United Seven Heroes:** All 7 unlocked champions defeat the Ocean Tyrant; Spirit *Sagara* & Void Key. |
+| **7** | `Act VII (7 Stages)` | **The Void Dimension** (`🌑 Void Shattering`) | **Shunyasur (शून्यासुर)** | **Final Eclipse War:** All 7 Heroes & 6 Spirits decide the Three Final Endings. |
 
-### 5.2 Playable Heroes, Companions, Evolution & Relics
-- **4 Playable Heroes (`PLAYABLE_HEROES`):** *Arav* (`Royal Decree Strike`: `30 DMG`, `-1 Armor`, `+10s`), *Aria* (`Chrono-Nova Pulse`: eliminates `2` wrong options, `+12s`, `20 DMG`), *Rudra* (`Shadow Twin-Slash`: `2× Fury`, `+15` next strike, `25 DMG`), *Kavach* (`Immortal Bulwark`: `+1 Heart`, Aegis Shield, `15 DMG`).
-- **4 Companions (`ECLIPSE_COMPANIONS`):** *Elara* (Forest Archer/Healer), *Drakon* (Exiled Knight/Tank), *Lyra* (Void Mage/DPS), *Kael* (Shadow Guild/Assassin).
+### 5.2 7 Unlocked Playable Heroes, 6 Spirit Summons & Evolution Ranks
+- **7 Unlocked Playable Heroes (`PLAYABLE_HEROES` — Zero Gods):** *Arav* (`Royal Decree Strike`: Map 1 & Map 5), *Rani Seraphina* (`Lotus Sovereign Mend`: freed Map 1, fights Map 4), *Kavach* (`Immortal Bulwark`: shields King in Map 2), *Vanraj* (`Aranya Viper Volley`: saves Map 3 villagers from *Vanrakshasur*), *Ananya* (`Moon-Petal Blitz`: kidnapped daughter freed in Map 4), *Rudra* (`Shadow Twin-Slash`: exposes Rival friend in Map 5), and *Aria* (`Chrono-Nova Pulse`: breaks seals across Maps 2–7).
+- **6 Battle Spirit Summons (`COMPANIONS` with Cutscenes):** *Vanya* (`-20 HP + +100 pts`), *Garuda* (`-15 HP + -2 Options`), *Nila* (`Shield + Heal +1 ❤️`), *Agni* (`2× Fury · -15 HP · +10s`), *Vajra* (`-30 HP + Shatter Armor`), *Sagara* (`+1 ❤️ + Shatter + 150 pts`). Narrative story allies (`ECLIPSE_COMPANIONS`) include *Elara*, *Drakon*, *Lyra*, and *Kael*.
 - **Summon Evolution (`SUMMON_EVOLUTION_RANKS`):** Rank 1 `Basic` (`0+ wins`), Rank 2 `Awakened` (`2+`, `+6 DMG`), Rank 3 `Elite` (`4+`, `+12 DMG`), Rank 4 `Legendary` (`7+`, `+18 DMG` & `+100 pts`), Rank 5 `Divine` (`10+`, `+26 DMG`).
-- **5 Legendary Relics (`LEGENDARY_RELIC_ITEMS`):** *Dragon Heart* (`+20 DMG`), *Divine Eye* (`-2 Options`), *Time Fragment* (`+14s`), *Heart of Valoria* (`Shield + Heal`), *Godslayer Rune* (`35 Pure DMG`).
+- **Focused Combat Loop:** Cluttered extra mid-battle Stance, Shrine, and Relic Belt buttons are removed; first-visit Warrior Chronicle (`safalpath-arena-overview-seen-v3`), spoken VS Clash (`"<Hero> versus <Boss>!"`), Companion awakening cutscenes, and the White Light-mode Battle Arena keep UX clean on desktop and mobile.
 
 ### 5.3 Stage 7 Final Boss Surge Math (`getStageBattleStats`)
 For Stage 7 (`stage === activeRoute.length - 1`), encounter scaling guarantees both intensity and fairness:
 - `rounds = Math.min(11, Math.max(8, rules.rounds + 4))` (`8–11` questions)
 - `hp = Math.max(rules.hp + 90, (rounds - 1) * rules.damage)` (`175–280 HP`)
 - `lives = Math.min(5, rules.lives + 1)` (`+1` extra Heart)
-Because `(rounds - 1) * damage` hits 100% of boss HP before `3×` crits, `1.5×` Stagger, Relics, Summons, or Hero Skills, Stage 7 stays reliably beatable even after mistakes.
+Because `(rounds - 1) * damage` hits 100% of boss HP before `3×` crits, `1.5×` Stagger, Spirit Summons, or Hero Skills, Stage 7 stays reliably beatable even after mistakes.
 
 ---
 
 ## 6. Verification & QA Results
-- **Frontend Production Build:** `npm --prefix frontend run build` (`vite build`) exited `0` (2,036 modules).
+- **Frontend Production Build:** `npm --prefix frontend run build` (`vite build`) exited `0` (2,037 modules in `6.25s`).
 - **JSX Reference Audit & Git Hygiene:** `check_jsx_refs.cjs` returned `[]` (0 unresolved symbols); `git diff --check` exited `0`.
-- **Headless Chromium E2E (`probe_headless.mjs`):** `ERRORS: 0`, `CONSOLE: []` across `/`, `/login`, `/dashboard` (`1 active day (5 total activities)`), Desktop PC (`1280×800`), Mobile Portrait (`390×844`, `portraitBattleOk: true`, `overflowX: false`), Mobile Landscape (`844×390`, `landscapeBattleOk: true`, `overflowX: false`), MBBS profile-locked Arena Stage 7 (`280 / 280 HP`, `ROUND 1/9`, `4` hearts, `5` relics, *Shunyasur (शून्यासुर)*), MBBS `/notes`, and MBBS `/assessment`.
+- **Headless Chromium E2E (`probe_headless.mjs`):** `ERRORS: 0`, `CONSOLE: []` across `/`, `/login`, Light/Dark (`darkApplied: true`) + `<GlobalWeatherOverlay />` (`globalWeatherCanvas: true`), Light-mode white Character Selector (`lobbyBgLight: rgb(255, 255, 255)`, `heroCardBgLight: rgb(255, 255, 255)`), 7 distinct Stage SVGs per Map (`arch-stalker`..`arch-senapati` + Final Asur), first-entry Warrior Chronicle, spoken VS Clash, Spirit Summon cutscene (*Vanya*), crisp White Battle Arena, zero clutter buttons (`stanceBtnCount: 0`, `relicBtnCount: 0`, `heroAbilityBtn: true`), Desktop PC (`1280×800`), Mobile Portrait (`390×844`, `portraitBattleOk: true`, `overflowX: false`), Mobile Landscape (`844×390`, `landscapeBattleOk: true`, `overflowX: false`), MBBS Stage 7 (`280 / 280 HP`, `ROUND 1/9`, `4` hearts), and MBBS `/notes` & `/assessment`.

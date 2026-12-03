@@ -6186,7 +6186,7 @@
 
 .hero-roster-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
   gap: 10px;
 }
 
@@ -6219,11 +6219,46 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.1));
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.2), rgba(241, 245, 249, 0.92));
+  border: 1.5px solid rgba(245, 158, 11, 0.38);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.hero-roster-card.hero-mage .hero-roster-avatar {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.22), rgba(238, 242, 255, 0.94));
+  border-color: rgba(99, 102, 241, 0.38);
+}
+
+.hero-roster-card.hero-assassin .hero-roster-avatar {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.2), rgba(254, 242, 242, 0.94));
+  border-color: rgba(239, 68, 68, 0.36);
+}
+
+.hero-roster-card.hero-guardian .hero-roster-avatar {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.22), rgba(239, 246, 255, 0.94));
+  border-color: rgba(37, 99, 235, 0.38);
+}
+
+.hero-roster-card.hero-queen .hero-roster-avatar {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.22), rgba(255, 241, 242, 0.94));
+  border-color: rgba(244, 63, 94, 0.38);
+}
+
+.hero-roster-card.hero-ranger .hero-roster-avatar {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.22), rgba(240, 253, 244, 0.94));
+  border-color: rgba(22, 163, 74, 0.38);
+}
+
+.hero-roster-card.hero-princess .hero-roster-avatar {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.22), rgba(250, 245, 255, 0.94));
+  border-color: rgba(168, 85, 247, 0.38);
+}
+
+.dark .hero-roster-avatar {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.9));
 }
 
 .hero-roster-copy {
@@ -6366,80 +6401,193 @@
   contain-intrinsic-size: 320px;
 }
 
-/* === AAA Dark-Fantasy RPG Game Styling (Lobby + Fullscreen Combat Console) === */
+/* === Light Mode Crisp Porcelain UI + Dark Mode Obsidian-Bronze Console === */
 .arena-page .arena-hero.jungle-hero {
+  background: radial-gradient(circle at 84% 26%, rgba(251, 191, 36, 0.18), transparent 42%), linear-gradient(128deg, #ffffff 0%, #f8fafc 58%, #fffbeb 100%) !important;
+  border: 1.5px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+.arena-page .arena-hero.jungle-hero h1 { color: #0f172a !important; }
+.arena-page .arena-hero.jungle-hero p { color: #475569 !important; }
+.arena-page .arena-hero .eyebrow {
+  background: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #92400e !important;
+}
+.arena-page .arena-tool-pill {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.arena-page .arena-tool-pill:hover {
+  background: #fffbeb !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+.arena-page .arena-track {
+  background: #ecfdf5 !important;
+  border-color: #6ee7b7 !important;
+  color: #065f46 !important;
+}
+.arena-page .arena-hero-figure.jungle-hero-figure {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.24), #ffffff) !important;
+  border: 1.5px solid #fcd34d !important;
+  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.14) !important;
+}
+
+.arena-page .arena-lobby {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06) !important;
+}
+.arena-page .arena-monster-card.jungle-encounter-card {
+  background: linear-gradient(110deg, #f8fafc, #fffbeb) !important;
+  border: 1px solid #fde68a !important;
+}
+.arena-page .arena-monster-card h2 { color: #0f172a !important; }
+.arena-page .arena-monster-card p { color: #334155 !important; }
+.arena-page .hero-roster-picker > span,
+.arena-page .arena-mode-picker > span { color: #b45309 !important; }
+.arena-page .hero-roster-card {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+}
+.arena-page .hero-roster-card:hover:not(:disabled) {
+  border-color: #f59e0b !important;
+  background: #fffdf7 !important;
+}
+.arena-page .hero-roster-card.selected {
+  background: linear-gradient(135deg, #fffbeb 0%, #f0fdf4 100%) !important;
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.34), 0 10px 24px rgba(245, 158, 11, 0.14) !important;
+}
+.arena-page .hero-roster-card.hero-mage.selected {
+  background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%) !important;
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3), 0 10px 24px rgba(99, 102, 241, 0.14) !important;
+}
+.arena-page .hero-roster-card.hero-assassin.selected {
+  background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%) !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.28), 0 10px 24px rgba(239, 68, 68, 0.14) !important;
+}
+.arena-page .hero-roster-card.hero-guardian.selected {
+  background: linear-gradient(135deg, #eff6ff 0%, #fefce8 100%) !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28), 0 10px 24px rgba(37, 99, 235, 0.14) !important;
+}
+.arena-page .hero-roster-card.hero-queen.selected {
+  background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%) !important;
+  border-color: #e11d48 !important;
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.28), 0 10px 24px rgba(225, 29, 72, 0.14) !important;
+}
+.arena-page .hero-roster-card.hero-ranger.selected {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%) !important;
+  border-color: #16a34a !important;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.28), 0 10px 24px rgba(22, 163, 74, 0.14) !important;
+}
+.arena-page .hero-roster-card.hero-princess.selected {
+  background: linear-gradient(135deg, #faf5ff 0%, #fdf2f8 100%) !important;
+  border-color: #9333ea !important;
+  box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.28), 0 10px 24px rgba(147, 51, 234, 0.14) !important;
+}
+.arena-page .hero-roster-copy small { color: #b45309 !important; }
+.arena-page .hero-roster-copy b { color: #0f172a !important; }
+.arena-page .hero-roster-copy em { color: #047857 !important; }
+.arena-page .hero-roster-copy span { color: #475569 !important; }
+.arena-page .arena-mode-option {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04) !important;
+}
+.arena-page .arena-mode-option b { color: #0f172a !important; }
+.arena-page .arena-mode-option small { color: #475569 !important; }
+.arena-page .arena-mode-option.selected {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+  border-color: #d97706 !important;
+}
+.arena-page .arena-lobby-footer { color: #334155; border-top: 1px solid #e2e8f0; padding-top: 14px; }
+
+/* Dark Mode Obsidian-Bronze RPG Hub & Selector Overrides */
+.dark .arena-page .arena-hero.jungle-hero {
   background: radial-gradient(circle at 82% 28%, rgba(245, 158, 11, 0.24), transparent 36%), linear-gradient(128deg, #0d1626 0%, #162238 56%, #24192a 100%) !important;
   border-color: rgba(251, 191, 36, 0.36) !important;
   color: #f8fafc !important;
   box-shadow: 0 20px 54px rgba(2, 6, 23, 0.34);
 }
-.arena-page .arena-hero.jungle-hero h1 { color: #fef3c7 !important; }
-.arena-page .arena-hero.jungle-hero p { color: #cbd5e1 !important; }
-.arena-page .arena-hero .eyebrow {
+.dark .arena-page .arena-hero.jungle-hero h1 { color: #fef3c7 !important; }
+.dark .arena-page .arena-hero.jungle-hero p { color: #cbd5e1 !important; }
+.dark .arena-page .arena-hero .eyebrow {
   background: rgba(251, 191, 36, 0.14) !important;
   border-color: rgba(251, 191, 36, 0.4) !important;
   color: #fde047 !important;
 }
-.arena-page .arena-tool-pill {
+.dark .arena-page .arena-tool-pill {
   background: rgba(15, 23, 42, 0.72) !important;
   border-color: rgba(148, 163, 184, 0.32) !important;
   color: #e2e8f0 !important;
 }
-.arena-page .arena-tool-pill:hover {
+.dark .arena-page .arena-tool-pill:hover {
   background: rgba(251, 191, 36, 0.18) !important;
   border-color: #fbbf24 !important;
   color: #fef08a !important;
 }
-.arena-page .arena-track {
+.dark .arena-page .arena-track {
   background: rgba(16, 185, 129, 0.14) !important;
   border-color: rgba(52, 211, 153, 0.35) !important;
   color: #6ee7b7 !important;
 }
-.arena-page .arena-hero-figure.jungle-hero-figure {
+.dark .arena-page .arena-hero-figure.jungle-hero-figure {
   background: radial-gradient(circle, rgba(251, 191, 36, 0.22), rgba(15, 23, 42, 0.92)) !important;
   border-color: rgba(251, 191, 36, 0.45) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
 }
-
-.arena-page .arena-lobby {
+.dark .arena-page .arena-lobby {
   background: linear-gradient(180deg, #101829 0%, #0b1120 100%) !important;
   border: 1px solid rgba(251, 191, 36, 0.28) !important;
   color: #f1f5f9 !important;
   box-shadow: 0 18px 46px rgba(2, 6, 23, 0.28) !important;
 }
-.arena-page .arena-monster-card.jungle-encounter-card {
+.dark .arena-page .arena-monster-card.jungle-encounter-card {
   background: linear-gradient(110deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92)) !important;
   border: 1px solid rgba(251, 191, 36, 0.28) !important;
 }
-.arena-page .arena-monster-card h2 { color: #fef3c7 !important; }
-.arena-page .arena-monster-card p { color: #cbd5e1 !important; }
-.arena-page .hero-roster-picker > span,
-.arena-page .arena-mode-picker > span { color: #fde68a !important; }
-.arena-page .hero-roster-card {
+.dark .arena-page .arena-monster-card h2 { color: #fef3c7 !important; }
+.dark .arena-page .arena-monster-card p { color: #cbd5e1 !important; }
+.dark .arena-page .hero-roster-picker > span,
+.dark .arena-page .arena-mode-picker > span { color: #fde68a !important; }
+.dark .arena-page .hero-roster-card {
   background: rgba(15, 23, 42, 0.78) !important;
   border-color: rgba(148, 163, 184, 0.25) !important;
   color: #f8fafc !important;
 }
-.arena-page .hero-roster-card.selected {
+.dark .arena-page .hero-roster-card.selected {
   background: linear-gradient(135deg, rgba(22, 101, 52, 0.45), rgba(15, 23, 42, 0.96)) !important;
   border-color: #fbbf24 !important;
   box-shadow: 0 0 0 1px #fbbf24, 0 8px 22px rgba(251, 191, 36, 0.16) !important;
 }
-.arena-page .hero-roster-copy small { color: #94a3b8 !important; }
-.arena-page .hero-roster-copy em { color: #6ee7b7 !important; }
-.arena-page .hero-roster-copy span { color: #cbd5e1 !important; }
-.arena-page .arena-mode-option {
+.dark .arena-page .hero-roster-copy small { color: #94a3b8 !important; }
+.dark .arena-page .hero-roster-copy b { color: #f8fafc !important; }
+.dark .arena-page .hero-roster-copy em { color: #6ee7b7 !important; }
+.dark .arena-page .hero-roster-copy span { color: #cbd5e1 !important; }
+.dark .arena-page .arena-mode-option {
   background: rgba(15, 23, 42, 0.78) !important;
   border-color: rgba(148, 163, 184, 0.25) !important;
   color: #f8fafc !important;
 }
-.arena-page .arena-mode-option b { color: #ffffff !important; }
-.arena-page .arena-mode-option small { color: #cbd5e1 !important; }
-.arena-page .arena-mode-option.selected {
+.dark .arena-page .arena-mode-option b { color: #ffffff !important; }
+.dark .arena-page .arena-mode-option small { color: #cbd5e1 !important; }
+.dark .arena-page .arena-mode-option.selected {
   background: linear-gradient(135deg, rgba(180, 83, 9, 0.38), rgba(15, 23, 42, 0.96)) !important;
   border-color: #fbbf24 !important;
 }
-.arena-page .arena-lobby-footer { color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+.dark .arena-page .arena-lobby-footer { color: var(--text-muted); border-top: 1px solid var(--border-subtle); }
 
 /* Fullscreen Battle Arena: Clean White Card in Light Mode, Obsidian-Bronze Console in Dark Mode */
 .arena-battle.is-fullscreen-battle {

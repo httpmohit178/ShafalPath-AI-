@@ -2137,17 +2137,17 @@ export default function ArenaVideoCutscene({
 
   if (type === 'overview') {
     if (progress < 0.34) {
-      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 1 / 3 · THE 4 CHAMPIONS';
-      sceneTitle = 'Four Warriors & the Black Crystal Rise Against the Asurs!';
-      caption = 'Ancient chronicles recall no gods left to fight—instead, four mortal warriors (Arav, Aria, Rudra & Kavach) awaken unique combat arts in Eldoria to battle Shunyasur’s Asur legions across 7 Maps.';
+      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 1 / 3 · ALL 7 HEROES UNLOCKED';
+      sceneTitle = 'Seven Unlocked Warriors Rise Against the Asurs!';
+      caption = 'Choose King Arav, Queen Seraphina, Loyal Shield Kavach, Forest Warden Vanraj, Princess Ananya, Shadow Tracker Rudra, or Sage Aria—each unlocked from start with a dedicated story arc across 7 Maps.';
     } else if (progress < 0.68) {
-      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 2 / 3 · UNIQUE ABILITIES & SUMMONS';
-      sceneTitle = 'Break Asur Shields With Warrior Skills & Spirit Summons!';
-      caption = 'Each warrior commands a signature battle art, while Vanya, Garuda, Nila, Agni, Vajra & Sagara unleash Spirit Summon cutscenes on your degree/role trials!';
+      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 2 / 3 · BETRAYAL, RESCUES & MONSTERS';
+      sceneTitle = 'Rescue the Queen, Crush the Traitor Senapati & Slay Vanrakshasur!';
+      caption = 'Free Queen Seraphina (Map 1), defeat betrayer Senapati Kalidhwaj (Map 2), save villagers from Forest Monster Vanrakshasur (Map 3), rescue kidnapped Princess Ananya (Map 4) & face Rival Friend Kaalveer (Map 5)!';
     } else {
-      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 3 / 3 · ROYAL RESCUE & 3 ENDINGS';
-      sceneTitle = 'Rescue Valoria’s Rulers, Clear 7 Stages per Realm & Climb Ranks!';
-      caption = `Protect Princess Evelyne, save King Aldric & Queen Seraphina, conquer each 7-Stage Realm on your ${trackLabel || 'profile'} path, and choose from Three Final Endings.`;
+      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 3 / 3 · HERO ARTS & SPIRIT SUMMONS';
+      sceneTitle = 'Break Asur Shields Across 7 Stages & Claim Your Ending!';
+      caption = `Unleash Hero Special Arts and 6 Spirit Summons (Vanya, Garuda, Nila, Agni, Vajra & Sagara) on your ${trackLabel || 'profile'} path against Shunyasur in Map 7.`;
     }
   } else if (type === 'intro') {
     if (mapStory) {
@@ -2332,10 +2332,13 @@ export default function ArenaVideoCutscene({
                 {progress < 0.34 ? (
                   <>
                     <div className="overview-relic-strip">
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="king" size={68} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="mage" size={68} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="assassin" size={68} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="guardian" size={68} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="king" size={54} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="queen" size={54} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="guardian" size={54} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="ranger" size={54} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="princess" size={54} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="assassin" size={54} /></div>
+                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="mage" size={54} /></div>
                     </div>
                   </>
                 ) : progress < 0.68 ? (
@@ -2350,7 +2353,7 @@ export default function ArenaVideoCutscene({
                       <CompanionSvg id="phoenix" size={44} className="cutscene-bounce-4" />
                     </div>
                     <div className="actor-travel-boss clashing" style={{ right: '10%' }}>
-                      <BossMonsterSvg biome={finalBossBiome || 'eclipse'} questId="eclipse-war" size={112} />
+                      <BossMonsterSvg biome={finalBossBiome || 'eclipse'} stageIndex={6} bossName="Shunyasur" questId="eclipse-war" size={112} />
                     </div>
                   </>
                 ) : (
@@ -2396,7 +2399,7 @@ export default function ArenaVideoCutscene({
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
                 <div className={`actor-boss-swoop ${progress >= 0.14 && progress < 0.44 ? 'roaring' : ''}`} style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
-                  <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} questId={questId} size={108} />
+                  <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} stageIndex={6} bossName={guardian?.name || ''} questId={questId} size={108} />
                 </div>
                 </>
               );
@@ -2425,7 +2428,7 @@ export default function ArenaVideoCutscene({
                       transform: `translateY(${-clashBurst * 6}px) rotate(${clashBurst * -6}deg)`,
                     }}
                   >
-                    <BossMonsterSvg biome={biome} questId={questId} size={114} />
+                    <BossMonsterSvg biome={biome} stageIndex={Math.max(0, (stageNum || 1) - 1)} bossName={guardian?.name || ''} questId={questId} size={114} />
                   </div>
                 </>
               );
@@ -2444,7 +2447,7 @@ export default function ArenaVideoCutscene({
                   <CompanionSvg id={companionId} size={134} className="cutscene-bounce-2" />
                 </div>
                 <div className={`actor-summon-boss ${summonImpacted && companionId !== 'dolphin' ? 'hit-recoil' : ''}`}>
-                  <BossMonsterSvg biome={biome} questId={questId} size={126} />
+                  <BossMonsterSvg biome={biome} stageIndex={Math.max(0, (stageNum || 1) - 1)} bossName={guardian?.name || ''} questId={questId} size={126} />
                 </div>
                 {summonImpacted && impactLabel && (
                   <div className={`summon-impact-banner ${companionId === 'dolphin' ? 'is-shield' : ''}`}>
@@ -2486,7 +2489,7 @@ export default function ArenaVideoCutscene({
                 </div>
                 {progress < 0.45 ? (
                   <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 90}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
-                    <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} questId={questId} size={106} />
+                    <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} stageIndex={6} bossName={guardian?.name || ''} questId={questId} size={106} />
                   </div>
                 ) : (
                   <div className="actor-companions-row rescue-cheer">
