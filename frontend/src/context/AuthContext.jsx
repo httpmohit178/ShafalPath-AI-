@@ -7,8 +7,13 @@ import { makeLocalChallenge } from '../lib/localChallenges';
 import { createLocalIslandSideQuest } from '../lib/islandSideQuest';
 
 const AuthContext = createContext();
+const resolveApiBase = () => {
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
+  if (typeof window !== 'undefined' && ['5173', '4173'].includes(window.location.port)) return '/api';
+  return 'http://localhost:5000/api';
+};
 export const API = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+  baseURL: resolveApiBase(),
 });
 
 const getDemoUser = () => {

@@ -35,6 +35,31 @@ export default function Dashboard() {
   const trendData = user?.interviewHistory?.length
     ? user.interviewHistory.map((item, idx) => ({ name: `#${idx + 1}`, score: item.score }))
     : [{ name: '#1', score: 0 }];
+
+  // Aggregate activities strictly by calendar date so multiple activities in one day only highlight that single day cell
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const activityByDay = new Map();
+  (user?.activityLog || []).forEach((entry) => {
+    const dayKey = String(entry?.date || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) {
+      activityByDay.set(dayKey, (activityByDay.get(dayKey) || 0) + 1);
+    }
+  });
+  const lastStreakDate = String(user?.streak?.lastActiveDate || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(lastStreakDate) && !activityByDay.has(lastStreakDate)) {
+    activityByDay.set(lastStreakDate, 1);
+  }
+  if (!activityByDay.size) activityByDay.set(todayKey, 1);
+
+  const heatmapDays = Array.from({ length: 140 }, (_, i) => {
+    const d = new Date(`${todayKey}T00:00:00.000Z`);
+    d.setUTCDate(d.getUTCDate() - (139 - i));
+    const key = d.toISOString().slice(0, 10);
+    const count = activityByDay.get(key) || 0;
+    return { key, count, active: count > 0 };
+  });
+  const activeDaysCount = heatmapDays.filter((d) => d.active).length;
+
   const saveProfile = async (event) => { event.preventDefault(); setSavingProfile(true); setProfileMessage(''); try { const { data } = await API.put('/user/profile/preferences', profile); syncUser(data.user, data.levelInfo); setProfileMessage('Your dashboard recommendations are updated.'); } catch (err) { setProfileMessage(err.response?.data?.error || 'Could not update your career profile.'); } finally { setSavingProfile(false); } };
 
   return (
@@ -109,12 +134,17 @@ export default function Dashboard() {
 
       <div className="bg-white p-6 rounded-2xl border border-gray-100">
         <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
-          <h3 className="font-bold text-sm">{user?.activityLog?.length || 1} activities in the last 5 months</h3>
+          <h3 className="font-bold text-sm">{activeDaysCount} active {activeDaysCount === 1 ? 'day' : 'days'} ({user?.activityLog?.length || 1} total activities)</h3>
           <span className="text-xs text-[#FF6B00] font-semibold">🔥 {user?.streak?.current || 1} day streak</span>
         </div>
         <div className="grid grid-flow-col grid-rows-7 gap-1.5 overflow-x-auto">
-          {Array.from({ length: 140 }).map((_, i) => (
-            <div key={i} className={`w-3.5 h-3.5 rounded-sm ${i >= 140 - (user?.activityLog?.length || 1) ? 'bg-orange-400' : 'bg-gray-100'}`} />
+          {heatmapDays.map((day) => (
+            <div
+              key={day.key}
+              title={`${day.key}: ${day.active ? `${day.count} ${day.count === 1 ? 'activity' : 'activities'}` : 'No activity'}`}
+              aria-label={`${day.key}: ${day.active ? `${day.count} activities` : 'inactive'}`}
+              className={`w-3.5 h-3.5 rounded-sm transition-colors ${day.active ? 'bg-[#FF6B00]' : 'bg-gray-100'}`}
+            />
           ))}
         </div>
       </div>

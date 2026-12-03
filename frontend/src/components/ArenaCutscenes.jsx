@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { FastForward, Pause, Play, RotateCcw, Sparkles, Swords, Volume2, VolumeX } from 'lucide-react';
-import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, QueenSvg } from './ArenaArt';
+import { Compass, FastForward, Pause, Play, RotateCcw, Sparkles, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, KingHeroSvg, QueenSvg, RealmRelicSvg } from './ArenaArt';
 import { playArenaSound, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
 
+const isCompactDevice = () => typeof window !== 'undefined' && (window.innerWidth <= 980 || window.matchMedia?.('(pointer: coarse)')?.matches);
+
 const DURATION_MS = {
+  overview: 9600,
   intro: 8400,
   travel: 3900,
   rescue: 7400,
@@ -593,7 +596,24 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
   }
 
   // Intro & Rescue architectural silhouettes (Royal Palace + Rajkumari Durg)
-  if (type === 'intro') {
+  if (type === 'overview') {
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.5);
+    ctx.rotate(t * 0.45);
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.min(w, h) * 0.34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.rotate(-t * 0.9);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+    ctx.setLineDash([6, 10]);
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.min(w, h) * 0.24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  } else if (type === 'intro') {
     drawPalaceSilhouette(ctx, w * 0.05, h, false);
     drawPalaceSilhouette(ctx, w * 0.95, h, true);
   } else if (type === 'rescue') {
@@ -738,7 +758,7 @@ function drawBiomeScene(ctx, w, h, t, biome, type, progress, companionId = 'wolf
   }
 
   // Intro Scene 1: Dragon breath / Quest II Kraken ocean storm & treasure raid; Scene 2: Summon Mandala
-  if (type === 'intro') {
+  if (type === 'intro' || type === 'overview') {
     // Drifting storm clouds & dramatic horizon pirate ship silhouette (Quest II)
     ctx.save();
     for (let cl = 0; cl < 4; cl += 1) {
@@ -1107,18 +1127,36 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
     }
 
     const count = fx === 'crit' || koState === 'monster-ko' || staggered ? 44 : 26;
+    const hitDir = isIncoming ? -1 : 1;
+    const footY = h * 0.84;
+    // Directional launch dust at attacker's feet & impact bounce sparks
+    for (let d = 0; d < 7; d += 1) {
+      sparksRef.current.push({
+        x: (isIncoming ? w * 0.84 : w * 0.16) + (Math.random() - 0.5) * 16,
+        y: footY - Math.random() * 5,
+        vx: -hitDir * (0.9 + Math.random() * 2.1),
+        vy: -(0.6 + Math.random() * 1.4),
+        life: 1,
+        decay: 0.032,
+        color: 'rgba(226, 232, 240, 0.72)',
+        size: 3.4 + Math.random() * 2.2,
+        dust: true,
+      });
+    }
     for (let i = 0; i < count; i += 1) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 2.0 + Math.random() * (fx === 'crit' || koState === 'monster-ko' || staggered ? 6.4 : 4.0);
+      const spreadAngle = (Math.random() - 0.5) * Math.PI * 1.15;
+      const baseAngle = hitDir > 0 ? 0 : Math.PI;
+      const ang = baseAngle + spreadAngle;
+      const spd = 2.4 + Math.random() * (fx === 'crit' || koState === 'monster-ko' || staggered ? 7.2 : 4.6);
       sparksRef.current.push({
         x: originX,
         y: originY,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 1.3,
+        vy: Math.sin(ang) * spd - 1.6,
         life: 1,
-        decay: 0.022 + Math.random() * 0.02,
+        decay: 0.02 + Math.random() * 0.018,
         color: i % 3 === 0 ? '#ffffff' : hue,
-        size: 2.0 + Math.random() * 2.5,
+        size: 2.0 + Math.random() * 2.6,
       });
     }
   }, [fx, koState, staggered]);
@@ -1131,7 +1169,7 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
     const syncSize = () => {
       const rect = wrap.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = Math.min(isCompactDevice() ? 1.5 : 2, window.devicePixelRatio || 1);
         sizeRef.current = { w: rect.width, h: rect.height, dpr };
         canvas.width = Math.round(rect.width * dpr);
         canvas.height = Math.round(rect.height * dpr);
@@ -1142,9 +1180,26 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
     ro?.observe(wrap);
 
     const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let inView = true;
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => { inView = Boolean(entry?.isIntersecting); }, { threshold: 0.02 })
+      : null;
+    io?.observe(wrap);
     let rafId = 0;
+    let lastDraw = 0;
 
     const render = (now) => {
+      if (document.hidden || !inView) {
+        if (!reducedMotion) rafId = window.requestAnimationFrame(render);
+        return;
+      }
+      const hasAction = strikesRef.current.length > 0 || sparksRef.current.length > 0;
+      const mobile = isCompactDevice();
+      if (mobile && !hasAction && lastDraw > 0 && (now - lastDraw) < 33) {
+        if (!reducedMotion) rafId = window.requestAnimationFrame(render);
+        return;
+      }
+      lastDraw = now;
       const ctx = canvas.getContext('2d');
       if (ctx) {
         const { w, h, dpr } = sizeRef.current;
@@ -1203,7 +1258,7 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
 
         // Ambient weather + stage particles
         drawWeatherEffect(ctx, w, h, t, weather);
-        const particleCount = enraged ? 30 : 14;
+        const particleCount = isCompactDevice() ? (enraged ? 14 : 6) : (enraged ? 30 : 14);
         for (let i = 0; i < particleCount; i += 1) {
           const driftX = biome === 'ocean' ? Math.sin(t * 2 + i) * 18 : Math.sin(t + i) * 9;
           const speedY = biome === 'falls' ? 58 : enraged ? -48 : -20;
@@ -1264,17 +1319,21 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
               ctx.lineTo(hx, arcY(beamHead));
               ctx.stroke();
 
-              // Impact shockwave + radial anime speedlines + blade slash arcs upon reaching target
-              if (prog > 0.22) {
-                const imp = Math.min(1, (prog - 0.22) / 0.78);
-                const r = 16 + imp * (st.kind === 'crit' ? 88 : 62);
+              // Impact flash, ground dust wave, crescent blade arc & speedlines
+              if (prog > 0.2) {
+                const imp = Math.min(1, (prog - 0.2) / 0.8);
+                if (prog < 0.34 && st.kind === 'crit') {
+                  ctx.fillStyle = 'rgba(255, 250, 220, 0.22)';
+                  ctx.fillRect(0, 0, w, h);
+                }
+                const r = 18 + imp * (st.kind === 'crit' ? 92 : 66);
                 for (let sp = 0; sp < (st.kind === 'crit' ? 14 : 8); sp += 1) {
                   const ang = (sp / (st.kind === 'crit' ? 14 : 8)) * Math.PI * 2 + imp * 0.35;
                   ctx.strokeStyle = sp % 2 === 0 ? '#ffffff' : st.color;
                   ctx.lineWidth = st.kind === 'crit' ? 2.6 * (1 - imp * 0.5) : 1.8 * (1 - imp * 0.5);
                   ctx.beginPath();
-                  ctx.moveTo(st.toX + Math.cos(ang) * (r * 0.45), st.y + Math.sin(ang) * (r * 0.45));
-                  ctx.lineTo(st.toX + Math.cos(ang) * (r * 1.35), st.y + Math.sin(ang) * (r * 1.35));
+                  ctx.moveTo(st.toX + Math.cos(ang) * (r * 0.42), st.y + Math.sin(ang) * (r * 0.42));
+                  ctx.lineTo(st.toX + Math.cos(ang) * (r * 1.38), st.y + Math.sin(ang) * (r * 1.38));
                   ctx.stroke();
                 }
 
@@ -1286,18 +1345,19 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
 
                 // Ground elliptical shockwave under target
                 ctx.beginPath();
-                ctx.ellipse(st.toX, h * 0.84, r * 0.95, 11 * (1 - imp * 0.4), 0, 0, Math.PI * 2);
+                ctx.ellipse(st.toX, h * 0.84, r * 1.02, 12 * (1 - imp * 0.4), 0, 0, Math.PI * 2);
                 ctx.stroke();
 
-                const span = 34 * Math.min(1, imp * 3);
+                // Sweeping curved crescent slash ribbon across target
+                const span = 38 * Math.min(1, imp * 3.2);
                 ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = st.kind === 'crit' ? 5.5 : 3.6;
+                ctx.lineWidth = st.kind === 'crit' ? 6 : 3.8;
                 ctx.beginPath();
-                ctx.moveTo(st.toX - span, st.y - span);
-                ctx.lineTo(st.toX + span, st.y + span);
+                ctx.moveTo(st.toX - span, st.y + span * 0.65);
+                ctx.quadraticCurveTo(st.toX, st.y - span * 0.55, st.toX + span, st.y - span * 0.85);
                 if (st.kind === 'crit') {
-                  ctx.moveTo(st.toX + span, st.y - span);
-                  ctx.lineTo(st.toX - span, st.y + span);
+                  ctx.moveTo(st.toX - span * 0.9, st.y - span * 0.75);
+                  ctx.quadraticCurveTo(st.toX, st.y + span * 0.5, st.toX + span * 0.95, st.y + span * 0.72);
                 }
                 ctx.stroke();
               }
@@ -1307,24 +1367,37 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
           });
         }
 
-        // Live physics sparks on impact
+        // Live physics sparks & bouncing dust motes on impact
         if (sparksRef.current.length) {
+          const floorLimit = h * 0.86;
           sparksRef.current = sparksRef.current.filter((p) => {
             p.x += p.vx;
             p.y += p.vy;
-            p.vy += 0.15;
-            p.vx *= 0.96;
+            p.vy += p.dust ? -0.02 : 0.22;
+            p.vx *= p.dust ? 0.93 : 0.96;
+            if (!p.dust && p.y > floorLimit) {
+              p.y = floorLimit;
+              p.vy *= -0.45;
+              p.vx *= 0.82;
+            }
             p.life -= p.decay;
             if (p.life <= 0) return false;
             ctx.save();
             ctx.globalAlpha = Math.max(0, p.life);
-            ctx.strokeStyle = p.color;
-            ctx.lineWidth = p.size;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4);
-            ctx.stroke();
+            if (p.dust) {
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size * (1.35 - p.life * 0.3), 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = p.size;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - p.vx * 2.5, p.y - p.vy * 2.5);
+              ctx.stroke();
+            }
             ctx.restore();
             return true;
           });
@@ -1337,6 +1410,7 @@ export function ArenaDuelCanvas({ biome = 'forest', weather = 'spring', fx = '',
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
+      io?.disconnect();
     };
   }, [biome, enraged, weather]);
 
@@ -1517,7 +1591,7 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
     const syncSize = () => {
       const rect = wrap.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = Math.min(isCompactDevice() ? 1.35 : 2, window.devicePixelRatio || 1);
         mapSizeRef.current = { w: rect.width, h: rect.height, dpr };
         canvas.width = Math.round(rect.width * dpr);
         canvas.height = Math.round(rect.height * dpr);
@@ -1528,9 +1602,24 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
     ro?.observe(wrap);
 
     const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    let inView = true;
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => { inView = Boolean(entry?.isIntersecting); }, { threshold: 0.02 })
+      : null;
+    io?.observe(wrap);
     let rafId = 0;
+    let lastDraw = 0;
 
     const render = (now) => {
+      if (document.hidden || !inView) {
+        if (!reducedMotion) rafId = window.requestAnimationFrame(render);
+        return;
+      }
+      if (isCompactDevice() && lastDraw > 0 && (now - lastDraw) < 40) {
+        if (!reducedMotion) rafId = window.requestAnimationFrame(render);
+        return;
+      }
+      lastDraw = now;
       const ctx = canvas.getContext('2d');
       if (ctx) {
         const { w, h, dpr } = mapSizeRef.current;
@@ -1705,6 +1794,7 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       ro?.disconnect();
+      io?.disconnect();
     };
   }, [progress, activeStage, totalStops, questId, realmTerrain, weather]);
 
@@ -1718,6 +1808,9 @@ export function ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, 
 export default function ArenaVideoCutscene({
   type = 'intro',
   questId = 'queen-rescue',
+  realmTerrain = 'river',
+  relicKind = 'royal-queen',
+  finalBossBiome = 'citadel',
   guardian,
   companion = null,
   impactLabel = '',
@@ -1745,8 +1838,10 @@ export default function ArenaVideoCutscene({
   const impactPlayedRef = useRef(false);
   const travelSlashRef = useRef(false);
 
-  const biome = type === 'intro' ? 'citadel' : type === 'rescue' ? 'island' : (guardian?.biome || 'forest');
-  const musicTheme = type === 'intro' ? 'intro' : type === 'rescue' ? 'rescue' : biome;
+  const biome = type === 'overview'
+    ? (progress < 0.34 ? 'island' : progress < 0.68 ? 'eclipse' : 'citadel')
+    : type === 'intro' ? (realmTerrain === 'river' ? 'citadel' : finalBossBiome) : type === 'rescue' ? 'island' : (guardian?.biome || 'forest');
+  const musicTheme = type === 'intro' || type === 'overview' ? 'intro' : type === 'rescue' ? 'rescue' : biome;
   const companionId = companion?.id || 'wolf';
 
   useEffect(() => {
@@ -1782,7 +1877,7 @@ export default function ArenaVideoCutscene({
     const syncSize = () => {
       const rect = stage.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = Math.min(isCompactDevice() ? 1.5 : 2, window.devicePixelRatio || 1);
         stageSizeRef.current = { w: rect.width, h: rect.height, dpr };
         canvas.width = Math.round(rect.width * dpr);
         canvas.height = Math.round(rect.height * dpr);
@@ -1797,15 +1892,24 @@ export default function ArenaVideoCutscene({
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
+    let lastUiSync = 0;
 
     const step = (now) => {
+      if (document.hidden) {
+        lastTs = now;
+        rafId = window.requestAnimationFrame(step);
+        return;
+      }
       const dt = Math.min(80, now - lastTs);
       lastTs = now;
       if (playing && !doneRef.current) {
         elapsedRef.current = Math.min(duration, elapsedRef.current + dt);
       }
       const p = elapsedRef.current / duration;
-      setProgress(p);
+      if (p >= 1 || !isCompactDevice() || (now - lastUiSync) >= 33) {
+        lastUiSync = now;
+        setProgress(p);
+      }
 
       if (type === 'intro' && p >= 0.14 && !roarPlayedRef.current) {
         roarPlayedRef.current = true;
@@ -1844,7 +1948,7 @@ export default function ArenaVideoCutscene({
         }
       }
 
-      if (p >= 1 && !doneRef.current && (type === 'travel' || type === 'summon')) {
+      if (p >= 1 && !doneRef.current && (type === 'travel' || type === 'summon' || type === 'overview')) {
         doneRef.current = true;
         onComplete?.();
         return;
@@ -1897,7 +2001,21 @@ export default function ArenaVideoCutscene({
   let caption = '';
   let eyebrow = '';
 
-  if (type === 'intro') {
+  if (type === 'overview') {
+    if (progress < 0.34) {
+      eyebrow = 'SKILL UP ARENA · ACT 1 / 3 · FANTASY MAPS';
+      sceneTitle = 'Six Fantasy Realms with Live Seasonal Weather!';
+      caption = 'Pick your expedition from the Fantasy Atlas — Spring Blossoms, Summer Heatwaves, Winter Snow, Alpine Mountains, Monsoon Storms, or Solar Eclipse.';
+    } else if (progress < 0.68) {
+      eyebrow = 'SKILL UP ARENA · ACT 2 / 3 · UNIQUE STORIES & ALLIES';
+      sceneTitle = 'Six Distinct Quests, Fierce Bosses & 6 Spirit Allies!';
+      caption = 'Each map tells a brand-new story across 7 boss stages. Unlock elemental Spirit Allies to unleash fullscreen summon attacks in battle.';
+    } else {
+      eyebrow = 'SKILL UP ARENA · ACT 3 / 3 · RANKINGS & REWARDS';
+      sceneTitle = 'Climb Global & Track Leaderboards to Unlock Avatars!';
+      caption = `Every fight on your ${trackLabel || 'career'} track earns Arena points, Daily Bounties, profile XP, and exclusive Warrior Ranks. Pick your first map next!`;
+    }
+  } else if (type === 'intro') {
     if (mapStory) {
       if (progress < 0.42) {
         eyebrow = `${mapStory.tag} · ACT 1 / 3 · ${mapStory.weatherLabel}`;
@@ -2027,13 +2145,16 @@ export default function ArenaVideoCutscene({
       : 22 + Math.sin(chargeT * Math.PI) * 16;
   const summonImpacted = type === 'summon' && progress >= 0.62;
   const isShaking = summonImpacted || (type === 'travel' && progress >= 0.62 && progress <= 0.85) || (type === 'intro' && progress >= 0.16 && progress <= 0.42) || (type === 'unlock' && progress >= 0.4 && progress <= 0.58);
-  const stageCallout = type === 'intro'
-    ? (progress < 0.42 ? (questId === 'eclipse-war' ? '🌑 ECLIPSE INVASION!' : '⚠️ BOSS ASSAULT!') : progress < 0.74 ? '⚡ SPIRIT PACT!' : `⚔️ ${heroName} VS ${guardian?.name?.toUpperCase() || 'BOSS'}`)
-    : type === 'travel'
-      ? (progress > 0.56 ? `⚡ CLASH! ROUND 1` : `STAGE ${stageNum} · ${stageName?.toUpperCase() || guardian?.place || 'BATTLEGROUND'}`)
-      : type === 'rescue'
-        ? (progress < 0.32 ? '💥 FINAL K.O.!' : questId === 'eclipse-war' ? (progress < 0.66 ? '☀️ SUN SEAL RESTORED!' : '👑 SOVEREIGN OF ALL REALMS!') : (progress < 0.66 ? '💐 ROYAL VARMALA!' : '👑 KING MARRIES QUEEN!'))
-        : '';
+  const isRoyalQuest = realmTerrain === 'river';
+  const stageCallout = type === 'overview'
+    ? (progress < 0.34 ? '🗺️ 1. CHOOSE YOUR WORLD MAP' : progress < 0.68 ? '⚔️ 2. UNIQUE STORY & BOSSES' : '🏆 3. CLIMB ARENA RANKINGS')
+    : type === 'intro'
+      ? (progress < 0.42 ? (mapStory?.introCallout || (isRoyalQuest ? '⚠️ BOSS ASSAULT!' : '⚠️ REALM CRISIS!')) : progress < 0.74 ? '⚡ SPIRIT PACT!' : `⚔️ ${heroName} VS ${guardian?.name?.toUpperCase() || 'BOSS'}`)
+      : type === 'travel'
+        ? (progress > 0.56 ? `⚡ CLASH! ROUND 1` : `STAGE ${stageNum} · ${stageName?.toUpperCase() || guardian?.place || 'BATTLEGROUND'}`)
+        : type === 'rescue'
+          ? (progress < 0.32 ? '💥 FINAL K.O.!' : isRoyalQuest ? (progress < 0.66 ? '💐 ROYAL VARMALA!' : '👑 KING MARRIES QUEEN!') : (progress < 0.66 ? (mapStory?.finaleMidCallout || '✨ RELIC AWAKENED!') : (mapStory?.finaleEndCallout || '🏆 REALM RESTORED!')))
+          : '';
 
   return (
     <div className="arena-video-overlay is-fullscreen" role="dialog" aria-modal="true" aria-labelledby="arena-video-title">
@@ -2072,6 +2193,53 @@ export default function ArenaVideoCutscene({
 
           {/* Animated SVG Actors Layer */}
           <div className="arena-video-actors" aria-hidden="true">
+            {type === 'overview' && (
+              <div className="actor-overview-showcase">
+                {progress < 0.34 ? (
+                  <>
+                    <div className="overview-orbit-badge">
+                      <ArenaIconSvg kind="atlas" size={88} />
+                    </div>
+                    <div className="overview-relic-strip">
+                      <RealmRelicSvg kind="sun-prism" size={50} className="cutscene-bounce-1" />
+                      <RealmRelicSvg kind="aurora-beacon" size={50} className="cutscene-bounce-2" />
+                      <RealmRelicSvg kind="forge-anvil" size={50} className="cutscene-bounce-3" />
+                      <RealmRelicSvg kind="city-bell" size={50} className="cutscene-bounce-4" />
+                      <RealmRelicSvg kind="eclipse-sundial" size={50} className="cutscene-bounce-1" />
+                    </div>
+                  </>
+                ) : progress < 0.68 ? (
+                  <>
+                    <div className="actor-king focused" style={{ left: '10%' }}>
+                      <KingHeroSvg size={94} />
+                    </div>
+                    <div className="actor-companions-row" style={{ left: '28%' }}>
+                      <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
+                      <CompanionSvg id="garuda" size={46} className="cutscene-bounce-2" />
+                      <CompanionSvg id="dolphin" size={44} className="cutscene-bounce-3" />
+                      <CompanionSvg id="phoenix" size={46} className="cutscene-bounce-4" />
+                    </div>
+                    <div className="actor-travel-boss clashing" style={{ right: '10%' }}>
+                      <BossMonsterSvg biome="eclipse" questId="eclipse-war" size={112} />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="overview-orbit-badge">
+                      <ArenaIconSvg kind="sun-crown" size={86} />
+                    </div>
+                    <div className="actor-companions-row" style={{ left: '50%', transform: 'translateX(-50%)' }}>
+                      <KingHeroSvg size={72} />
+                      <CompanionSvg id="wolf" size={44} className="cutscene-bounce-1" />
+                      <CompanionSvg id="garuda" size={44} className="cutscene-bounce-2" />
+                      <CompanionSvg id="phoenix" size={44} className="cutscene-bounce-3" />
+                      <CompanionSvg id="vajra" size={44} className="cutscene-bounce-4" />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             {type === 'intro' && (
               <>
                 <div className={`actor-king ${progress > 0.4 ? 'focused' : ''}`} style={{ left: `${6 + Math.min(progress, 0.85) * 20}%` }}>
@@ -2091,11 +2259,11 @@ export default function ArenaVideoCutscene({
                   className="actor-queen-captive"
                   style={{ left: `${queenLeft}%`, bottom: `${queenBottom}%`, top: 'auto', opacity: progress < 0.78 ? 1 : 0.45 }}
                 >
-                  {questId === 'eclipse-war' ? <><ArenaIconSvg kind="sun-crown" size={56} /><QueenSvg size={58} /></> : <QueenSvg size={68} />}
+                  {isRoyalQuest ? <QueenSvg size={68} /> : <RealmRelicSvg kind={relicKind} size={74} />}
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
                 <div className={`actor-boss-swoop ${progress >= 0.14 && progress < 0.44 ? 'roaring' : ''}`} style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
-                  <BossMonsterSvg biome={questId === 'eclipse-war' ? 'eclipse' : 'citadel'} questId={questId} size={104} />
+                  <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} questId={questId} size={108} />
                 </div>
               </>
             )}
@@ -2159,15 +2327,15 @@ export default function ArenaVideoCutscene({
                 </div>
                 {progress > 0.34 && (
                   <div className="wedding-varmala-emblem" aria-hidden="true">
-                    <span>{questId === 'eclipse-war' ? '☀️👑⚔️' : '💐💍❤️'}</span>
+                    <span>{isRoyalQuest ? '💐💍❤️' : (mapStory?.victoryEmblem || '✨🔥🏆')}</span>
                   </div>
                 )}
                 <div className={`actor-rescue-queen ${progress > 0.34 ? 'freed wedding-queen' : ''}`}>
-                  {questId === 'eclipse-war' ? <><ArenaIconSvg kind="sun-crown" size={56} /><QueenSvg size={80} /></> : <QueenSvg size={88} />}
+                  {isRoyalQuest ? <QueenSvg size={88} /> : <RealmRelicSvg kind={relicKind} size={86} />}
                 </div>
                 {progress < 0.45 ? (
                   <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 90}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
-                    <BossMonsterSvg biome={questId === 'eclipse-war' ? 'eclipse' : 'citadel'} questId={questId} size={102} />
+                    <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} questId={questId} size={106} />
                   </div>
                 ) : (
                   <div className="actor-companions-row rescue-cheer">
@@ -2185,7 +2353,7 @@ export default function ArenaVideoCutscene({
 
           {/* Video Timeline Overlay */}
           <div className="arena-video-hud">
-            <span className="video-live-pill">{type === 'unlock' ? '★ NEW SPIRIT CREATURE UNLOCKED' : type === 'summon' ? '⚡ FULLSCREEN SUMMON FINISHER' : '▶ ANIMATED STORY CUTSCENE'}</span>
+            <span className="video-live-pill">{type === 'overview' ? '🗺️ SKILL UP ARENA GUIDE' : type === 'unlock' ? '★ NEW SPIRIT CREATURE UNLOCKED' : type === 'summon' ? '⚡ FULLSCREEN SUMMON FINISHER' : '▶ ANIMATED STORY CUTSCENE'}</span>
             <div className="video-hud-btns">
               {onToggleSound && (
                 <button type="button" onClick={() => { unlockArenaAudio(); onToggleSound(); }} aria-label={soundEnabled ? 'Mute music and SFX' : 'Enable music and SFX'} title={soundEnabled ? 'Mute music & SFX' : 'Enable music & SFX'}>
@@ -2210,6 +2378,16 @@ export default function ArenaVideoCutscene({
           <h2 id="arena-video-title">{sceneTitle}</h2>
           <p>{caption}</p>
           <div className="arena-video-actions">
+            {type === 'overview' && (
+              <>
+                <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>
+                  <Compass size={16} /> Select World Map →
+                </button>
+                <button type="button" className="secondary-button" onClick={onClose}>
+                  Go Straight to Arena
+                </button>
+              </>
+            )}
             {type === 'intro' && (
               <>
                 <button type="button" className="primary-button" onClick={() => { unlockArenaAudio(); onComplete?.(); }}>

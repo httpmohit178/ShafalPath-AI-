@@ -267,574 +267,567 @@ export function BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', cla
   const isPirate = questId === 'pirate-seas';
   const isEclipse = questId === 'eclipse-war';
   const pirateTag = isPirate || isEclipse ? 'pirate-boss' : '';
-  const haloColor = biome === 'eclipse' || biome === 'citadel'
-    ? '#f43f5e'
-    : biome === 'desert' || biome === 'island'
-      ? '#f59e0b'
-      : biome === 'dwarf' || biome === 'city'
-        ? '#fb923c'
-        : biome === 'frost'
-          ? '#67e8f9'
-          : biome === 'cave'
-            ? '#c084fc'
-            : biome === 'falls' || biome === 'ocean' || biome === 'cave-water'
-              ? '#38bdf8'
-              : '#f59e0b';
+  const uid = `b-${biome}`;
 
   if (biome === 'eclipse') {
-    // Emperor Vaitar — Eclipse Overlord with Solar-Eclipse Halo, Void Wings & Crowned Armor
+    // Emperor Vaitar — Winged Astral Eclipse Titan with Jagged Obsidian Crown & Void Wings
     return (
-      <svg className={`arena-svg arena-boss-svg astral-boss ${className}`} width={size} height={size} viewBox="0 0 140 132" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg astral-boss ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="eclipseArmor" cx="45%" cy="32%" r="68%">
-            <stop offset="0%" stopColor="#c084fc" />
-            <stop offset="50%" stopColor="#4c1d95" />
-            <stop offset="92%" stopColor="#1e1b4b" />
-            <stop offset="100%" stopColor="#090717" />
+          <radialGradient id={`${uid}-body`} cx="45%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#d8b4fe" />
+            <stop offset="38%" stopColor="#6d28d9" />
+            <stop offset="78%" stopColor="#1e1b4b" />
+            <stop offset="100%" stopColor="#070514" />
           </radialGradient>
-          <linearGradient id="eclipseBladeWing" x1="10" y1="20" x2="130" y2="95" gradientUnits="userSpaceOnUse">
+          <linearGradient id={`${uid}-wing`} x1="12" y1="20" x2="168" y2="124" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#fbbf24" />
-            <stop offset="45%" stopColor="#db2777" />
-            <stop offset="100%" stopColor="#311042" />
+            <stop offset="42%" stopColor="#be185d" />
+            <stop offset="100%" stopColor="#1e0936" />
           </linearGradient>
+          <radialGradient id={`${uid}-corona`} cx="50%" cy="42%" r="50%">
+            <stop offset="55%" stopColor="#03020a" />
+            <stop offset="85%" stopColor="#fbbf24" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#f43f5e" stopOpacity="0" />
+          </radialGradient>
         </defs>
-        <ellipse cx="70" cy="120" rx="52" ry="8" fill="rgba(168, 85, 247, 0.36)" />
-        <circle cx="70" cy="48" r="34" fill="#090717" stroke="#fbbf24" strokeWidth="2.8" />
-        <circle className="svg-boss-halo" cx="70" cy="54" r="50" stroke="#fbbf24" strokeWidth="2.2" strokeDasharray="8 5" opacity="0.78" />
-        <circle className="svg-chrono-ring-rev" cx="70" cy="54" r="42" stroke="#f43f5e" strokeWidth="1.8" strokeDasharray="5 7" opacity="0.72" />
-        <path className="svg-wing-l" d="M48 54 C14 14, 2 32, 8 68 C22 58, 34 64, 48 70 Z" fill="url(#eclipseBladeWing)" stroke="#fde047" strokeWidth="1.5" />
-        <path className="svg-wing-r" d="M92 54 C126 14, 138 32, 132 68 C118 58, 106 64, 92 70 Z" fill="url(#eclipseBladeWing)" stroke="#fde047" strokeWidth="1.5" />
-        <path d="M46 28 L52 9 L62 20 L70 5 L78 20 L88 9 L94 28 Z" fill="#fbbf24" stroke="#7c2d12" strokeWidth="1.4" />
-        <ellipse cx="70" cy="58" rx="26" ry="30" fill="url(#eclipseArmor)" stroke="#fde047" strokeWidth="2.2" />
-        <circle className="svg-boss-core" cx="70" cy="70" r="6" fill="#f43f5e" stroke="#fde047" strokeWidth="1.5" />
-        <path d="M51 47 L63 51 L53 54 Z" fill="#fef08a" />
-        <path d="M89 47 L77 51 L87 54 Z" fill="#fef08a" />
-        <path className="svg-boss-jaw" d="M56 76 L62 84 L70 77 L78 84 L84 76" stroke="#fde68a" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <ellipse cx="90" cy="152" rx="64" ry="9" fill="rgba(168,85,247,0.38)" />
+        {/* Solar-Eclipse Corona */}
+        <circle cx="90" cy="68" r="52" fill={`url(#${uid}-corona)`} />
+        <circle className="svg-boss-halo" cx="90" cy="68" r="58" stroke="#fbbf24" strokeWidth="2.2" strokeDasharray="10 6" opacity="0.8" />
+        <circle className="svg-chrono-ring-rev" cx="90" cy="68" r="47" stroke="#f43f5e" strokeWidth="1.8" strokeDasharray="6 8" opacity="0.78" />
+        {/* Layered Bone-Strut Void Wings */}
+        <g className="svg-wing-l">
+          <path d="M64 70 L18 22 L10 56 L28 60 L14 86 L40 78 L28 104 L64 88 Z" fill={`url(#${uid}-wing)`} stroke="#fde047" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M64 74 L22 30 M64 80 L20 62 M64 84 L32 96" stroke="#fef08a" strokeWidth="1.4" opacity="0.7" />
+        </g>
+        <g className="svg-wing-r">
+          <path d="M116 70 L162 22 L170 56 L152 60 L166 86 L140 78 L152 104 L116 88 Z" fill={`url(#${uid}-wing)`} stroke="#fde047" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M116 74 L158 30 M116 80 L160 62 M116 84 L148 96" stroke="#fef08a" strokeWidth="1.4" opacity="0.7" />
+        </g>
+        {/* Jagged Obsidian Horns + Tri-Spire Crown */}
+        <path d="M62 42 C46 28, 44 12, 54 6 C54 18, 62 28, 72 34 Z" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="1.6" />
+        <path d="M118 42 C134 28, 136 12, 126 6 C126 18, 118 28, 108 34 Z" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="1.6" />
+        <path d="M70 36 L77 14 L84 27 L90 7 L96 27 L103 14 L110 36 Z" fill="#fbbf24" stroke="#7c2d12" strokeWidth="1.5" strokeLinejoin="round" />
+        {/* Armored Torso & Pauldrons */}
+        <path d="M52 72 L34 86 L46 112 L62 102 Z" fill="#311042" stroke="#c084fc" strokeWidth="1.6" />
+        <path d="M128 72 L146 86 L134 112 L118 102 Z" fill="#311042" stroke="#c084fc" strokeWidth="1.6" />
+        <path d="M58 56 C56 36, 124 36, 122 56 L126 116 L90 138 L54 116 Z" fill={`url(#${uid}-body)`} stroke="#fde047" strokeWidth="2.2" />
+        <path d="M68 82 L90 96 L112 82 M70 98 L90 112 L110 98" stroke="#fbbf24" strokeWidth="1.8" opacity="0.7" fill="none" />
+        {/* Chest Singularity Core */}
+        <polygon className="svg-boss-core" points="90,82 99,94 90,106 81,94" fill="#f43f5e" stroke="#fde047" strokeWidth="1.8" />
+        {/* Fierce Helm Visor & Glowing Slit Eyes */}
+        <path d="M65 50 L84 58 L70 64 Z" fill="#fef08a" />
+        <path d="M115 50 L96 58 L110 64 Z" fill="#fef08a" />
+        <circle cx="74" cy="56" r="2.2" fill="#dc2626" />
+        <circle cx="106" cy="56" r="2.2" fill="#dc2626" />
+        {/* Fanged Maw */}
+        <path d="M72 68 Q90 76 108 68 L104 82 Q90 88 76 82 Z" fill="#090514" stroke="#f43f5e" strokeWidth="1.4" />
+        <path className="svg-boss-jaw" d="M75 69 L79 79 L84 71 L90 81 L96 71 L101 79 L105 69" stroke="#fef9c3" strokeWidth="2.1" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
 
   if (biome === 'desert') {
-    // Scorch-Wurm Vritra — Desert Crossing Armored Sand-Serpent
+    // Vritra-Samrat — Coiled Horned Sandstorm Basilisk-Wyrm with Scythe Claws & Venom Fangs
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="desertScale" cx="42%" cy="34%" r="68%">
-            <stop offset="0%" stopColor="#fde68a" />
-            <stop offset="52%" stopColor="#d97706" />
-            <stop offset="100%" stopColor="#78350f" />
+          <radialGradient id={`${uid}-scale`} cx="45%" cy="30%" r="68%">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="48%" stopColor="#d97706" />
+            <stop offset="85%" stopColor="#7c2d12" />
+            <stop offset="100%" stopColor="#3b1506" />
           </radialGradient>
+          <linearGradient id={`${uid}-hood`} x1="30" y1="25" x2="150" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="55%" stopColor="#b45309" />
+            <stop offset="100%" stopColor="#451a03" />
+          </linearGradient>
         </defs>
-        <ellipse cx="66" cy="110" rx="42" ry="7" fill="rgba(217,119,6,0.36)" />
-        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#f59e0b" strokeWidth="2" strokeDasharray="7 5" opacity="0.65" />
-        <g className="svg-boss-claw-l"><path d="M18 52 L34 40 L28 66 Z" fill="#f59e0b" stroke="#fef3c7" strokeWidth="1.6" /></g>
-        <g className="svg-boss-claw-r"><path d="M114 52 L98 40 L104 66 Z" fill="#f59e0b" stroke="#fef3c7" strokeWidth="1.6" /></g>
-        <path d="M42 26 L52 10 L66 22 L80 10 L90 26 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.5" />
-        <ellipse cx="66" cy="60" rx="30" ry="28" fill="url(#desertScale)" stroke="#fef3c7" strokeWidth="2" />
-        <circle className="svg-boss-core" cx="66" cy="39" r="5" fill="#ef4444" stroke="#fde047" strokeWidth="1.4" />
-        <ellipse cx="53" cy="51" rx="5" ry="3.5" fill="#fef08a" />
-        <ellipse cx="79" cy="51" rx="5" ry="3.5" fill="#fef08a" />
-        <circle cx="53" cy="51" r="1.8" fill="#451a03" />
-        <circle cx="79" cy="51" r="1.8" fill="#451a03" />
-        <path className="svg-boss-jaw" d="M48 69 L55 81 L61 70 L66 82 L71 70 L77 81 L84 69" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" fill="none" />
+        <ellipse cx="90" cy="150" rx="60" ry="8" fill="rgba(217,119,6,0.38)" />
+        <circle className="svg-boss-halo" cx="90" cy="76" r="56" stroke="#f59e0b" strokeWidth="2" strokeDasharray="8 6" opacity="0.65" />
+        {/* Coiled Desert Serpent Tail */}
+        <path d="M36 128 C20 120, 26 96, 52 102 C66 105, 114 105, 134 102 C156 99, 162 126, 138 134 C112 142, 62 142, 36 128 Z" fill={`url(#${uid}-hood)`} stroke="#fde68a" strokeWidth="2" />
+        <path d="M52 124 Q90 134 128 124" stroke="#78350f" strokeWidth="3" strokeDasharray="7 5" fill="none" />
+        {/* Scythe Fore-Claws */}
+        <g className="svg-boss-claw-l">
+          <path d="M48 76 L20 48 L12 72 L30 74 L18 92 L46 88 Z" fill="#f59e0b" stroke="#fef3c7" strokeWidth="1.6" strokeLinejoin="round" />
+        </g>
+        <g className="svg-boss-claw-r">
+          <path d="M132 76 L160 48 L168 72 L150 74 L162 92 L134 88 Z" fill="#f59e0b" stroke="#fef3c7" strokeWidth="1.6" strokeLinejoin="round" />
+        </g>
+        {/* Flared Cobra / Wyrm Hood Crest */}
+        <path d="M46 86 C32 54, 48 24, 90 18 C132 24, 148 54, 134 86 L116 112 L64 112 Z" fill={`url(#${uid}-hood)`} stroke="#fef08a" strokeWidth="2" />
+        <path d="M62 28 L52 8 L74 22 L90 6 L106 22 L128 8 L118 28 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.5" />
+        {/* Armored Skull Plates */}
+        <path d="M58 54 C60 32, 120 32, 122 54 L116 96 L90 112 L64 96 Z" fill={`url(#${uid}-scale)`} stroke="#fef3c7" strokeWidth="2" />
+        <path d="M64 46 L86 58 M116 46 L94 58" stroke="#451a03" strokeWidth="3.2" strokeLinecap="round" />
+        <polygon className="svg-boss-core" points="90,34 97,44 90,54 83,44" fill="#ef4444" stroke="#fde047" strokeWidth="1.6" />
+        {/* Slit Viper Eyes */}
+        <path d="M66 56 L82 61 L70 67 Z" fill="#fef08a" />
+        <path d="M114 56 L98 61 L110 67 Z" fill="#fef08a" />
+        <rect x="73" y="57" width="2.4" height="8" rx="1" fill="#451a03" />
+        <rect x="104.6" y="57" width="2.4" height="8" rx="1" fill="#451a03" />
+        {/* Snarling Jaw & Venom Fangs */}
+        <path d="M69 78 Q90 98 111 78 L104 94 Q90 100 76 94 Z" fill="#380f05" stroke="#fbbf24" strokeWidth="1.5" />
+        <path className="svg-boss-jaw" d="M72 79 L77 93 L82 81 L90 91 L98 81 L103 93 L108 79" stroke="#fffbeb" strokeWidth="2.4" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
 
   if (biome === 'dwarf') {
-    // Loha-Asura — Dwarvish Iron Roads Molten Forge Juggernaut
+    // Loha-Asura — Horned Obsidian Molten-Forge Colossus wielding Great Warhammer
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="forgeSteel" cx="42%" cy="32%" r="68%">
-            <stop offset="0%" stopColor="#cbd5e1" />
-            <stop offset="55%" stopColor="#475569" />
+          <linearGradient id={`${uid}-iron`} x1="35" y1="22" x2="145" y2="142" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#94a3b8" />
+            <stop offset="48%" stopColor="#334155" />
             <stop offset="100%" stopColor="#0f172a" />
+          </linearGradient>
+          <radialGradient id={`${uid}-lava`} cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="55%" stopColor="#f97316" />
+            <stop offset="100%" stopColor="#7c2d12" />
           </radialGradient>
         </defs>
-        <ellipse cx="66" cy="110" rx="42" ry="7" fill="rgba(234,88,12,0.34)" />
-        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#fb923c" strokeWidth="2.2" strokeDasharray="8 4" opacity="0.65" />
-        <g className="svg-boss-claw-l"><rect x="10" y="46" width="22" height="28" rx="6" fill="#64748b" stroke="#fb923c" strokeWidth="1.8" /></g>
-        <g className="svg-boss-claw-r"><rect x="100" y="46" width="22" height="28" rx="6" fill="#64748b" stroke="#fb923c" strokeWidth="1.8" /></g>
-        <path d="M36 32 L24 12 L48 24 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.4" />
-        <path d="M96 32 L108 12 L84 24 Z" fill="#f59e0b" stroke="#78350f" strokeWidth="1.4" />
-        <rect x="34" y="28" width="64" height="62" rx="16" fill="url(#forgeSteel)" stroke="#fdba74" strokeWidth="2.2" />
-        <circle className="svg-boss-core" cx="66" cy="70" r="8" fill="#fb923c" stroke="#fef08a" strokeWidth="2" />
-        <rect x="46" y="44" width="14" height="6" rx="2" fill="#fde047" />
-        <rect x="72" y="44" width="14" height="6" rx="2" fill="#fde047" />
-        <path className="svg-boss-jaw" d="M48 56 H84" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />
+        <ellipse cx="90" cy="152" rx="58" ry="8" fill="rgba(234,88,12,0.36)" />
+        <circle className="svg-boss-halo" cx="90" cy="74" r="56" stroke="#fb923c" strokeWidth="2" strokeDasharray="10 5" opacity="0.65" />
+        {/* Great Forgelord Hammer & Shield Gauntlet */}
+        <g className="svg-boss-claw-l">
+          <rect x="16" y="42" width="12" height="72" rx="4" fill="#475569" stroke="#fdba74" strokeWidth="1.4" />
+          <path d="M6 26 L38 20 L42 52 L8 48 Z" fill={`url(#${uid}-iron)`} stroke="#fb923c" strokeWidth="2" />
+          <line x1="14" y1="34" x2="32" y2="34" stroke="#fde047" strokeWidth="2.5" />
+        </g>
+        <g className="svg-boss-claw-r">
+          <path d="M138 64 L164 52 L170 92 L144 106 L132 88 Z" fill={`url(#${uid}-iron)`} stroke="#fb923c" strokeWidth="1.8" />
+          <path d="M144 96 L150 112 L158 98 L166 112 L169 94" stroke="#fde047" strokeWidth="2" fill="none" />
+        </g>
+        {/* Massive Horned Ironclad Shoulders */}
+        <path d="M36 68 L22 34 L52 48 Z" fill="#f97316" stroke="#fef08a" strokeWidth="1.5" />
+        <path d="M144 68 L158 34 L128 48 Z" fill="#f97316" stroke="#fef08a" strokeWidth="1.5" />
+        <path d="M38 64 C40 48, 140 48, 142 64 L132 128 L90 144 L48 128 Z" fill={`url(#${uid}-iron)`} stroke="#fdba74" strokeWidth="2.2" />
+        {/* Molten Cracks across Chest Armor */}
+        <path d="M56 84 L74 96 L64 114 M124 84 L106 96 L116 114" stroke="#f97316" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+        <circle className="svg-boss-core" cx="90" cy="98" r="11" fill={`url(#${uid}-lava)`} stroke="#fef08a" strokeWidth="2" />
+        {/* Horned Bull-Mask Helm */}
+        <path d="M60 46 C52 24, 34 12, 26 20 C36 28, 44 38, 56 54 Z" fill="#cbd5e1" stroke="#7c2d12" strokeWidth="1.6" />
+        <path d="M120 46 C128 24, 146 12, 154 20 C144 28, 136 38, 124 54 Z" fill="#cbd5e1" stroke="#7c2d12" strokeWidth="1.6" />
+        <path d="M64 36 L90 22 L116 36 L112 74 L90 84 L68 74 Z" fill="#1e293b" stroke="#fb923c" strokeWidth="2.2" />
+        <path d="M72 48 L86 53 L74 58 Z M108 48 L94 53 L106 58 Z" fill="#fde047" />
+        <path className="svg-boss-jaw" d="M72 64 L79 74 L85 66 L90 75 L95 66 L101 74 L108 64" stroke="#fb923c" strokeWidth="2.6" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
 
   if (biome === 'frost') {
-    // Him-Yaksh — Frostwatch North Blizzard Wraith
+    // Him-Yaksh — Sovereign Glacial Crown-Wraith with Jagged Crystal Antlers & Ice Scythes
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="frostBody" cx="42%" cy="32%" r="68%">
-            <stop offset="0%" stopColor="#ecfeff" />
-            <stop offset="55%" stopColor="#06b6d4" />
-            <stop offset="100%" stopColor="#164e63" />
+          <radialGradient id={`${uid}-ice`} cx="45%" cy="30%" r="68%">
+            <stop offset="0%" stopColor="#f0fdfa" />
+            <stop offset="45%" stopColor="#22d3ee" />
+            <stop offset="85%" stopColor="#0369a1" />
+            <stop offset="100%" stopColor="#082f49" />
           </radialGradient>
         </defs>
-        <ellipse cx="66" cy="110" rx="38" ry="7" fill="rgba(34,211,238,0.34)" />
-        <circle className="svg-boss-sonar" cx="66" cy="58" r="40" stroke="#67e8f9" strokeWidth="2" opacity="0.6" />
-        <path d="M44 30 L32 8 L50 22 L54 12 L58 26 Z" fill="#a5f3fc" stroke="#0891b2" strokeWidth="1.4" />
-        <path d="M88 30 L100 8 L82 22 L78 12 L74 26 Z" fill="#a5f3fc" stroke="#0891b2" strokeWidth="1.4" />
-        <path className="svg-wing-l" d="M36 58 L10 38 L22 72 Z" fill="#22d3ee" stroke="#ecfeff" strokeWidth="1.4" />
-        <path className="svg-wing-r" d="M96 58 L122 38 L110 72 Z" fill="#22d3ee" stroke="#ecfeff" strokeWidth="1.4" />
-        <ellipse cx="66" cy="58" rx="26" ry="30" fill="url(#frostBody)" stroke="#cffafe" strokeWidth="2.2" />
-        <circle className="svg-boss-core" cx="66" cy="39" r="5" fill="#fff" stroke="#0ea5e9" strokeWidth="1.8" />
-        <ellipse cx="55" cy="54" rx="5" ry="3.5" fill="#083344" />
-        <ellipse cx="77" cy="54" rx="5" ry="3.5" fill="#083344" />
-        <circle cx="55" cy="54" r="2" fill="#67e8f9" />
-        <circle cx="77" cy="54" r="2" fill="#67e8f9" />
-        <path className="svg-boss-jaw" d="M54 70 L60 79 L66 71 L72 79 L78 70" stroke="#ecfeff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <ellipse cx="90" cy="152" rx="56" ry="8" fill="rgba(34,211,238,0.36)" />
+        <circle className="svg-boss-sonar" cx="90" cy="72" r="54" stroke="#67e8f9" strokeWidth="2" opacity="0.6" />
+        {/* Floating Ice Crystal Wings */}
+        <g className="svg-wing-l">
+          <polygon points="62,68 18,32 10,64 42,74" fill="#38bdf8" stroke="#ecfeff" strokeWidth="1.5" />
+          <polygon points="58,82 14,84 26,112 60,96" fill="#0284c7" stroke="#bae6fd" strokeWidth="1.5" />
+        </g>
+        <g className="svg-wing-r">
+          <polygon points="118,68 162,32 170,64 138,74" fill="#38bdf8" stroke="#ecfeff" strokeWidth="1.5" />
+          <polygon points="122,82 166,84 154,112 120,96" fill="#0284c7" stroke="#bae6fd" strokeWidth="1.5" />
+        </g>
+        {/* Towering Glacial Crown & Antlers */}
+        <path d="M62 42 L44 12 L58 26 L62 6 L72 28 Z" fill="#a5f3fc" stroke="#0284c7" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M118 42 L136 12 L122 26 L118 6 L108 28 Z" fill="#a5f3fc" stroke="#0284c7" strokeWidth="1.5" strokeLinejoin="round" />
+        <polygon points="90,8 99,28 90,38 81,28" fill="#ecfeff" stroke="#0ea5e9" strokeWidth="1.5" />
+        {/* Spectral Cloaked Body */}
+        <path d="M60 44 C64 30, 116 30, 120 44 L132 132 L110 118 L90 144 L70 118 L48 132 Z" fill={`url(#${uid}-ice)`} stroke="#cffafe" strokeWidth="2.2" />
+        <polygon className="svg-boss-core" points="90,82 100,96 90,112 80,96" fill="#ffffff" stroke="#0284c7" strokeWidth="2" />
+        {/* Sharp Frost-Demon Mask */}
+        <path d="M68 48 L86 56 L72 62 Z M112 48 L94 56 L108 62 Z" fill="#082f49" />
+        <circle cx="76" cy="55" r="2.6" fill="#67e8f9" />
+        <circle cx="104" cy="55" r="2.6" fill="#67e8f9" />
+        <path className="svg-boss-jaw" d="M72 72 L78 83 L84 74 L90 85 L96 74 L102 83 L108 72" stroke="#ecfeff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
 
   if (biome === 'city') {
-    // Senapati Kaelen — Kimble Siege Shadow Commander
+    // Admiral / Senapati Kaelen — Armored Warlord with Dual Curved Sabers & Storm-Cloak
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="kaelenCape" x1="20" y1="50" x2="110" y2="112" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#dc2626" />
-            <stop offset="100%" stopColor="#450a0a" />
+          <linearGradient id={`${uid}-cloak`} x1="20" y1="45" x2="160" y2="152" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#b91c1c" />
+            <stop offset="65%" stopColor="#450a0a" />
+            <stop offset="100%" stopColor="#090d16" />
+          </linearGradient>
+          <linearGradient id={`${uid}-armor`} x1="45" y1="30" x2="135" y2="128" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#475569" />
+            <stop offset="50%" stopColor="#1e293b" />
+            <stop offset="100%" stopColor="#090d16" />
           </linearGradient>
         </defs>
-        <ellipse cx="66" cy="110" rx="38" ry="7" fill="rgba(220,38,38,0.34)" />
-        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#f87171" strokeWidth="2" strokeDasharray="8 5" opacity="0.65" />
-        <path className="svg-cape" d="M36 52 L16 104 L116 104 L96 52 Z" fill="url(#kaelenCape)" stroke="#fca5a5" strokeWidth="1.4" />
-        <g className="svg-boss-claw-l"><path d="M18 32 L34 74" stroke="#e2e8f0" strokeWidth="4" strokeLinecap="round" /></g>
-        <g className="svg-boss-claw-r"><path d="M114 32 L98 74" stroke="#e2e8f0" strokeWidth="4" strokeLinecap="round" /></g>
-        <rect x="44" y="54" width="44" height="44" rx="10" fill="#1e293b" stroke="#fbbf24" strokeWidth="2" />
-        <path d="M46 28 L34 10 L56 24 M86 28 L98 10 L76 24" stroke="#fbbf24" strokeWidth="3.5" strokeLinecap="round" />
-        <circle cx="66" cy="39" r="18" fill="#0f172a" stroke="#f87171" strokeWidth="2" />
-        <path d="M52 38 L64 41 L54 44 Z M80 38 L68 41 L78 44 Z" fill="#ef4444" />
-        <circle className="svg-boss-core" cx="66" cy="70" r="5" fill="#fbbf24" />
+        <ellipse cx="90" cy="152" rx="58" ry="8" fill="rgba(220,38,38,0.34)" />
+        <circle className="svg-boss-halo" cx="90" cy="74" r="56" stroke="#f87171" strokeWidth="2" strokeDasharray="9 5" opacity="0.68" />
+        {/* Billowing Warlord Cape */}
+        <path className="svg-cape" d="M50 60 L18 140 L58 128 L90 144 L122 128 L162 140 L130 60 Z" fill={`url(#${uid}-cloak)`} stroke="#fca5a5" strokeWidth="1.4" />
+        {/* Twin Curved Runic Sabers */}
+        <g className="svg-boss-claw-l">
+          <path d="M22 24 C10 56, 26 86, 48 96 L52 88 C34 78, 24 54, 30 28 Z" fill="#e2e8f0" stroke="#38bdf8" strokeWidth="1.5" />
+          <rect x="42" y="84" width="14" height="5" rx="2" fill="#fbbf24" transform="rotate(-24 42 84)" />
+        </g>
+        <g className="svg-boss-claw-r">
+          <path d="M158 24 C170 56, 154 86, 132 96 L128 88 C146 78, 156 54, 150 28 Z" fill="#e2e8f0" stroke="#38bdf8" strokeWidth="1.5" />
+          <rect x="124" y="84" width="14" height="5" rx="2" fill="#fbbf24" transform="rotate(24 138 84)" />
+        </g>
+        {/* Spiked Commander Pauldrons & Cuirass */}
+        <path d="M50 66 L28 54 L40 84 Z" fill="#334155" stroke="#fbbf24" strokeWidth="1.6" />
+        <path d="M130 66 L152 54 L140 84 Z" fill="#334155" stroke="#fbbf24" strokeWidth="1.6" />
+        <path d="M56 60 L124 60 L118 126 L90 138 L62 126 Z" fill={`url(#${uid}-armor)`} stroke="#fbbf24" strokeWidth="2.2" />
+        <path d="M68 72 L90 92 L112 72" stroke="#f87171" strokeWidth="2.5" fill="none" />
+        <circle className="svg-boss-core" cx="90" cy="98" r="7" fill="#fbbf24" stroke="#ef4444" strokeWidth="2" />
+        {/* Winged Horned Helm */}
+        <path d="M64 36 L44 10 L72 28 M116 36 L136 10 L108 28" fill="#fbbf24" stroke="#78350f" strokeWidth="1.4" />
+        <path d="M66 36 C68 22, 112 22, 114 36 L112 66 L90 76 L68 66 Z" fill="#0f172a" stroke="#f87171" strokeWidth="2" />
+        <path d="M72 47 L87 52 L74 56 Z M108 47 L93 52 L106 56 Z" fill="#ef4444" />
+        <path className="svg-boss-jaw" d="M78 63 L90 67 L102 63" stroke="#fca5a5" strokeWidth="2.5" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
 
   if (biome === 'kraken' || (isPirate && biome === 'citadel')) {
-    // Maha-Kraken — Colossal Abyssal Sea Kraken Creature (NOT a dragon)
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 140 132" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="krakenMantle" cx="44%" cy="32%" r="68%">
+          <radialGradient id={`${uid}-body`} cx="45%" cy="30%" r="65%">
             <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="48%" stopColor="#1e3a8a" />
-            <stop offset="92%" stopColor="#311042" />
+            <stop offset="50%" stopColor="#1e3a8a" />
             <stop offset="100%" stopColor="#0f172a" />
           </radialGradient>
-          <linearGradient id="krakenTentacle" x1="12" y1="60" x2="128" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0284c7" />
-            <stop offset="55%" stopColor="#7e22ce" />
-            <stop offset="100%" stopColor="#be123c" />
-          </linearGradient>
         </defs>
-        <ellipse cx="70" cy="120" rx="52" ry="8" fill="rgba(14, 165, 233, 0.36)" />
-        <circle className="svg-boss-halo" cx="70" cy="58" r="50" stroke="#38bdf8" strokeWidth="2.2" strokeDasharray="8 6" opacity="0.68" />
-        <circle className="svg-chrono-ring-rev" cx="70" cy="58" r="41" stroke="#f43f5e" strokeWidth="1.8" strokeDasharray="5 7" opacity="0.72" />
-        {/* Animated Kraken Tentacles */}
+        <ellipse cx="90" cy="152" rx="62" ry="8" fill="rgba(14,165,233,0.36)" />
+        <circle className="svg-boss-halo" cx="90" cy="72" r="56" stroke="#38bdf8" strokeWidth="2.2" strokeDasharray="9 6" opacity="0.7" />
         <g className="svg-kraken-l">
-          <path d="M46 72 C24 68, 8 44, 16 26 C22 40, 26 56, 46 62 Z" fill="url(#krakenTentacle)" stroke="#7dd3fc" strokeWidth="1.4" />
-          <path d="M48 82 C20 88, 6 106, 18 118 C24 106, 30 96, 52 92 Z" fill="url(#krakenTentacle)" stroke="#f472b6" strokeWidth="1.4" />
-          <path d="M54 88 C38 104, 34 116, 44 122 C49 112, 54 102, 62 94 Z" fill="url(#krakenTentacle)" stroke="#7dd3fc" strokeWidth="1.2" />
+          <path d="M62 88 C30 82, 8 46, 20 20 C28 42, 34 62, 62 72 Z" fill="#0284c7" stroke="#7dd3fc" strokeWidth="1.6" />
+          <path d="M62 102 C22 110, 6 134, 24 148 C32 132, 42 120, 68 114 Z" fill="#7e22ce" stroke="#f472b6" strokeWidth="1.5" />
         </g>
         <g className="svg-kraken-r">
-          <path d="M94 72 C116 68, 132 44, 124 26 C118 40, 114 56, 94 62 Z" fill="url(#krakenTentacle)" stroke="#7dd3fc" strokeWidth="1.4" />
-          <path d="M92 82 C120 88, 134 106, 122 118 C116 106, 110 96, 88 92 Z" fill="url(#krakenTentacle)" stroke="#f472b6" strokeWidth="1.4" />
-          <path d="M86 88 C102 104, 106 116, 96 122 C91 112, 86 102, 78 94 Z" fill="url(#krakenTentacle)" stroke="#7dd3fc" strokeWidth="1.2" />
+          <path d="M118 88 C150 82, 172 46, 160 20 C152 42, 146 62, 118 72 Z" fill="#0284c7" stroke="#7dd3fc" strokeWidth="1.6" />
+          <path d="M118 102 C158 110, 174 134, 156 148 C148 132, 138 120, 112 114 Z" fill="#7e22ce" stroke="#f472b6" strokeWidth="1.5" />
         </g>
-        {/* Sunken Treasure Pirate Crown */}
-        <path d="M50 24 L56 9 L64 19 L70 6 L76 19 L84 9 L90 24 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.4" />
-        {/* Domed Abyssal Mantle */}
-        <ellipse cx="70" cy="54" rx="28" ry="32" fill="url(#krakenMantle)" stroke="#7dd3fc" strokeWidth="2.2" />
-        <circle className="svg-boss-core" cx="70" cy="36" r="6" fill="#f43f5e" stroke="#fde047" strokeWidth="1.6" />
-        {/* Glowing Abyss Eyes */}
-        <ellipse cx="56" cy="58" rx="6.5" ry="4.5" fill="#fde047" />
-        <ellipse cx="84" cy="58" rx="6.5" ry="4.5" fill="#fde047" />
-        <ellipse cx="56" cy="58" rx="2.2" ry="3.8" fill="#0f172a" />
-        <ellipse cx="84" cy="58" rx="2.2" ry="3.8" fill="#0f172a" />
-        <path className="svg-boss-jaw" d="M60 72 L65 80 L70 73 L75 80 L80 72" stroke="#e0f2fe" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      </svg>
-    );
-  }
-
-  if (isPirate && biome === 'forest') {
-    // Kala-Jaws — Buccaneer Hammerhead Shark Creature
-    return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="sharkBody" cx="42%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#7dd3fc" />
-            <stop offset="55%" stopColor="#1e40af" />
-            <stop offset="100%" stopColor="#0f172a" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="66" cy="110" rx="38" ry="7" fill="rgba(14,165,233,0.34)" />
-        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#38bdf8" strokeWidth="2" strokeDasharray="7 5" opacity="0.62" />
-        <path d="M58 26 L66 6 L78 28 Z" fill="#1d4ed8" stroke="#bae6fd" strokeWidth="1.8" />
-        <g className="svg-boss-claw-l"><path d="M18 58 L32 48 L28 72 Z" fill="#38bdf8" stroke="#e0f2fe" strokeWidth="1.4" /></g>
-        <g className="svg-boss-claw-r"><path d="M114 58 L100 48 L104 72 Z" fill="#38bdf8" stroke="#e0f2fe" strokeWidth="1.4" /></g>
-        {/* Hammerhead T-Crest + Crimson Pirate Bandana */}
-        <rect x="26" y="34" width="80" height="22" rx="11" fill="url(#sharkBody)" stroke="#93c5fd" strokeWidth="2" />
-        <path d="M38 34 Q66 24 94 34 L90 42 Q66 36 42 42 Z" fill="#dc2626" stroke="#fde047" strokeWidth="1.2" />
-        <ellipse cx="66" cy="64" rx="28" ry="26" fill="url(#sharkBody)" stroke="#93c5fd" strokeWidth="2" />
-        <circle cx="38" cy="45" r="4.2" fill="#fde047" />
-        <circle cx="94" cy="45" r="4.2" fill="#fde047" />
-        <circle cx="38" cy="45" r="1.8" fill="#0f172a" />
-        <circle cx="94" cy="45" r="1.8" fill="#0f172a" />
-        <path className="svg-boss-jaw" d="M44 68 Q66 90 88 68 Z" fill="#09152b" stroke="#bae6fd" strokeWidth="1.6" />
-        <path className="svg-boss-jaw" d="M48 70 L53 79 L58 71 L66 80 L74 71 L79 79 L84 70" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-      </svg>
-    );
-  }
-
-  if (isPirate && biome === 'cave') {
-    // Kankra-Rex — Armored Pirate Cannon-Crab Creature
-    return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="crabShell" cx="45%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#fca5a5" />
-            <stop offset="55%" stopColor="#dc2626" />
-            <stop offset="100%" stopColor="#450a0a" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="66" cy="110" rx="40" ry="7" fill="rgba(220,38,38,0.34)" />
-        <circle className="svg-boss-halo" cx="66" cy="60" r="43" stroke="#fb923c" strokeWidth="2" strokeDasharray="6 6" opacity="0.6" />
-        <g className="svg-boss-claw-l">
-          <path d="M14 54 C6 34, 24 20, 38 36 L26 48 L40 52 C32 66, 18 68, 14 54 Z" fill="#ef4444" stroke="#fde047" strokeWidth="1.8" />
-        </g>
-        <g className="svg-boss-claw-r">
-          <path d="M118 54 C126 34, 108 20, 94 36 L106 48 L92 52 C100 66, 114 68, 118 54 Z" fill="#ef4444" stroke="#fde047" strokeWidth="1.8" />
-        </g>
-        <ellipse cx="66" cy="64" rx="31" ry="25" fill="url(#crabShell)" stroke="#fed7aa" strokeWidth="2.2" />
-        <circle className="svg-boss-core" cx="66" cy="48" r="5" fill="#fde047" stroke="#7c2d12" strokeWidth="1.5" />
-        <circle cx="52" cy="36" r="5.5" fill="#1e293b" stroke="#fde047" strokeWidth="1.4" />
-        <circle cx="80" cy="36" r="5.5" fill="#1e293b" stroke="#fde047" strokeWidth="1.4" />
-        <circle cx="52" cy="36" r="2.2" fill="#38bdf8" />
-        <circle cx="80" cy="36" r="2.2" fill="#38bdf8" />
-        <path className="svg-boss-jaw" d="M52 72 L58 80 L66 74 L74 80 L80 72" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      </svg>
-    );
-  }
-
-  if (isPirate && biome === 'falls') {
-    // Nagin-Tide — Electric Reef Manta-Eel Creature
-    return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="mantaWing" x1="10" y1="20" x2="122" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#fde047" />
-            <stop offset="50%" stopColor="#0ea5e9" />
-            <stop offset="100%" stopColor="#1e1b4b" />
-          </linearGradient>
-        </defs>
-        <ellipse cx="66" cy="110" rx="38" ry="7" fill="rgba(56,189,248,0.36)" />
-        <circle className="svg-boss-sonar" cx="66" cy="58" r="38" stroke="#fde047" strokeWidth="2" opacity="0.65" />
-        <path className="svg-wing-l" d="M54 54 C18 14, 4 36, 12 68 C26 62, 38 66, 52 70 Z" fill="url(#mantaWing)" stroke="#a5f3fc" strokeWidth="1.6" />
-        <path className="svg-wing-r" d="M78 54 C114 14, 128 36, 120 68 C106 62, 94 66, 80 70 Z" fill="url(#mantaWing)" stroke="#a5f3fc" strokeWidth="1.6" />
-        <ellipse cx="66" cy="58" rx="22" ry="27" fill="#0c4a6e" stroke="#7dd3fc" strokeWidth="2" />
-        <circle className="svg-boss-core" cx="66" cy="39" r="5" fill="#fde047" stroke="#fff" strokeWidth="1.4" />
-        <ellipse cx="56" cy="53" rx="4.5" ry="3.4" fill="#fef08a" />
-        <ellipse cx="76" cy="53" rx="4.5" ry="3.4" fill="#fef08a" />
-        <path className="svg-boss-jaw" d="M56 70 Q66 80 76 70" stroke="#7dd3fc" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-      </svg>
-    );
-  }
-
-  if (isPirate && biome === 'ocean') {
-    // Sindhu-Tusk — Armored Sea-Walrus Corsair Creature
-    return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="walrusSkin" cx="42%" cy="32%" r="65%">
-            <stop offset="0%" stopColor="#94a3b8" />
-            <stop offset="55%" stopColor="#334155" />
-            <stop offset="100%" stopColor="#0f172a" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="66" cy="110" rx="40" ry="7" fill="rgba(56,189,248,0.34)" />
-        <circle className="svg-boss-halo" cx="66" cy="56" r="44" stroke="#38bdf8" strokeWidth="2" strokeDasharray="8 5" opacity="0.6" />
-        <ellipse className="svg-wing-l" cx="26" cy="64" rx="16" ry="22" fill="#1e293b" stroke="#7dd3fc" strokeWidth="1.6" />
-        <ellipse className="svg-wing-r" cx="106" cy="64" rx="16" ry="22" fill="#1e293b" stroke="#7dd3fc" strokeWidth="1.6" />
-        <circle cx="66" cy="54" r="29" fill="url(#walrusSkin)" stroke="#cbd5e1" strokeWidth="2" />
-        {/* Tricorne Pirate Crest */}
-        <path d="M36 34 L66 16 L96 34 L82 40 L50 40 Z" fill="#1e293b" stroke="#fbbf24" strokeWidth="1.8" />
-        <circle className="svg-boss-core" cx="66" cy="29" r="4" fill="#ef4444" />
-        <path d="M46 66 L38 96 L52 72 Z" fill="#fffbeb" stroke="#d97706" strokeWidth="1.4" />
-        <path d="M86 66 L94 96 L80 72 Z" fill="#fffbeb" stroke="#d97706" strokeWidth="1.4" />
-        <circle cx="54" cy="49" r="3.6" fill="#fde047" />
-        <circle cx="78" cy="49" r="4.5" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.4" />
-        <path className="svg-boss-jaw" d="M52 64 Q66 74 80 64" stroke="#cbd5e1" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-      </svg>
-    );
-  }
-
-  if (isPirate && biome === 'cave-water') {
-    // Shat-Bahu — Phantom Cuttlefish Ghost Creature
-    return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="octoGhost" cx="45%" cy="32%" r="68%">
-            <stop offset="0%" stopColor="#a5f3fc" />
-            <stop offset="55%" stopColor="#0891b2" />
-            <stop offset="100%" stopColor="#164e63" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="66" cy="110" rx="36" ry="7" fill="rgba(34,211,238,0.34)" />
-        <circle className="svg-boss-halo" cx="66" cy="58" r="43" stroke="#22d3ee" strokeWidth="1.8" strokeDasharray="5 6" opacity="0.65" />
-        <g className="svg-kraken-l"><path d="M46 72 C24 84, 16 104, 30 112 C38 98, 46 88, 56 80 Z" fill="#0e7490" stroke="#a5f3fc" strokeWidth="1.4" /></g>
-        <g className="svg-kraken-r"><path d="M86 72 C108 84, 116 104, 102 112 C94 98, 86 88, 76 80 Z" fill="#0e7490" stroke="#a5f3fc" strokeWidth="1.4" /></g>
-        <circle className="svg-orb-float" cx="24" cy="38" r="4.5" fill="#67e8f9" />
-        <circle className="svg-orb-float" cx="108" cy="38" r="4.5" fill="#67e8f9" />
-        <ellipse cx="66" cy="52" rx="26" ry="30" fill="url(#octoGhost)" stroke="#cffafe" strokeWidth="2" />
-        <circle className="svg-boss-core" cx="66" cy="35" r="5.5" fill="#fde047" stroke="#0891b2" strokeWidth="1.5" />
-        <ellipse cx="55" cy="55" rx="5" ry="3.5" fill="#fef08a" />
-        <ellipse cx="77" cy="55" rx="5" ry="3.5" fill="#fef08a" />
-        <path className="svg-boss-jaw" d="M58 69 Q66 77 74 69" stroke="#e0f2fe" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-      </svg>
-    );
-  }
-
-  if (isPirate && biome === 'island') {
-    // Agni-Makara — Volcanic Sea-Turtle Chimera Creature
-    return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 132 122" fill="none" aria-hidden="true">
-        <defs>
-          <radialGradient id="lavaShell" cx="45%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#fde047" />
-            <stop offset="55%" stopColor="#ea580c" />
-            <stop offset="100%" stopColor="#450a0a" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="66" cy="110" rx="38" ry="7" fill="rgba(249,115,22,0.38)" />
-        <circle className="svg-boss-halo" cx="66" cy="58" r="44" stroke="#fb923c" strokeWidth="2" strokeDasharray="7 5" opacity="0.65" />
-        <path className="svg-dragon-fire" d="M46 32 C54 10, 66 4, 66 20 C72 6, 84 12, 86 32 Z" fill="#fb923c" opacity="0.92" />
-        <path className="svg-wing-l" d="M30 62 C10 56, 8 78, 28 82 Z" fill="#9a3412" stroke="#fdba74" strokeWidth="1.6" />
-        <path className="svg-wing-r" d="M102 62 C122 56, 124 78, 104 82 Z" fill="#9a3412" stroke="#fdba74" strokeWidth="1.6" />
-        <path d="M24 62 C24 24, 108 24, 108 62 Z" fill="url(#lavaShell)" stroke="#fef08a" strokeWidth="2.2" />
-        <circle className="svg-boss-core" cx="66" cy="46" r="6" fill="#fde047" />
-        <circle cx="66" cy="74" r="20" fill="#7c2d12" stroke="#fdba74" strokeWidth="2" />
-        <circle cx="57" cy="70" r="3.4" fill="#fde047" />
-        <circle cx="75" cy="70" r="3.4" fill="#fde047" />
-        <path className="svg-boss-jaw" d="M56 82 L61 88 L66 82 L71 88 L76 82" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <path d="M64 34 L72 14 L82 26 L90 9 L98 26 L108 14 L116 34 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.5" />
+        <path d="M56 64 C56 26, 124 26, 124 64 L118 108 L90 124 L62 108 Z" fill={`url(#${uid}-body)`} stroke="#7dd3fc" strokeWidth="2.2" />
+        <polygon className="svg-boss-core" points="90,38 98,48 90,58 82,48" fill="#f43f5e" stroke="#fde047" strokeWidth="1.6" />
+        <path d="M66 64 L84 71 L68 76 Z M114 64 L96 71 L112 76 Z" fill="#fde047" />
+        <path className="svg-boss-jaw" d="M74 88 L81 100 L90 90 L99 100 L106 88" stroke="#e0f2fe" strokeWidth="2.6" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
 
   if (biome === 'cave') {
+    // Shilak Raksh — Abyssal Gargoyle-Vampire Wyvern with Shredded Leathery Wings & Sonic Crest
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <linearGradient id="batWing" x1="10" y1="20" x2="120" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#9d7fd1" />
-            <stop offset="100%" stopColor="#1e172c" />
+          <linearGradient id={`${uid}-wing`} x1="12" y1="24" x2="168" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#a855f7" />
+            <stop offset="55%" stopColor="#4c1d95" />
+            <stop offset="100%" stopColor="#0f0720" />
           </linearGradient>
-          <radialGradient id="batBody" cx="42%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#65538f" />
-            <stop offset="100%" stopColor="#1c1529" />
+          <radialGradient id={`${uid}-body`} cx="45%" cy="32%" r="65%">
+            <stop offset="0%" stopColor="#7c3aed" />
+            <stop offset="60%" stopColor="#2e1065" />
+            <stop offset="100%" stopColor="#090514" />
           </radialGradient>
         </defs>
-        <ellipse cx="65" cy="108" rx="34" ry="7" fill="rgba(0,0,0,0.45)" />
-        <circle className="svg-boss-sonar" cx="65" cy="56" r="38" stroke="#e879f9" strokeWidth="2" opacity="0.6" />
-        <circle className="svg-boss-halo" cx="65" cy="56" r="42" stroke={haloColor} strokeWidth="1.6" strokeDasharray="6 6" opacity="0.55" />
-        <path className="svg-wing-l" d="M52 54 C20 10, 4 24, 5 60 C17 53, 24 63, 33 56 C40 64, 46 60, 52 66 Z" fill="url(#batWing)" stroke="#c4b5fd" strokeWidth="1.5" />
-        <path className="svg-wing-r" d="M78 54 C110 10, 126 24, 125 60 C113 53, 106 63, 97 56 C90 64, 84 60, 78 66 Z" fill="url(#batWing)" stroke="#c4b5fd" strokeWidth="1.5" />
-        <path d="M48 34 L38 10 L58 26 Z" fill="#4c3b70" stroke="#c4b5fd" strokeWidth="1.4" />
-        <path d="M82 34 L92 10 L72 26 Z" fill="#4c3b70" stroke="#c4b5fd" strokeWidth="1.4" />
-        <ellipse cx="65" cy="56" rx="22" ry="26" fill="url(#batBody)" stroke="#a78bfa" strokeWidth="2" />
-        <circle className="svg-boss-core" cx="65" cy="39" r="3.5" fill="#e879f9" />
-        <ellipse cx="56" cy="50" rx="5.2" ry="3.6" fill="#f0abfc" />
-        <ellipse cx="74" cy="50" rx="5.2" ry="3.6" fill="#f0abfc" />
-        <circle cx="56" cy="50" r="1.7" fill="#fff" />
-        <circle cx="74" cy="50" r="1.7" fill="#fff" />
-        <path className="svg-boss-jaw" d="M54 64 L58 73 L62 65 L68 65 L72 73 L76 64" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        <ellipse cx="90" cy="150" rx="52" ry="8" fill="rgba(88,28,135,0.45)" />
+        <circle className="svg-boss-sonar" cx="90" cy="74" r="52" stroke="#e879f9" strokeWidth="2" opacity="0.6" />
+        {/* Jagged Bat-Wyvern Wings */}
+        <g className="svg-wing-l">
+          <path d="M68 68 L22 18 L10 66 L26 62 L24 88 L46 78 L52 102 L68 90 Z" fill={`url(#${uid}-wing)`} stroke="#d8b4fe" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M66 72 L22 26 M66 78 L18 66 M66 84 L32 88" stroke="#e9d5ff" strokeWidth="1.3" opacity="0.55" />
+        </g>
+        <g className="svg-wing-r">
+          <path d="M112 68 L158 18 L170 66 L154 62 L156 88 L134 78 L128 102 L112 90 Z" fill={`url(#${uid}-wing)`} stroke="#d8b4fe" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M114 72 L158 26 M114 78 L162 66 M114 84 L148 88" stroke="#e9d5ff" strokeWidth="1.3" opacity="0.55" />
+        </g>
+        {/* Jagged Demon Ears & Center Horn */}
+        <path d="M66 44 L44 10 L76 34 Z" fill="#581c87" stroke="#e9d5ff" strokeWidth="1.5" />
+        <path d="M114 44 L136 10 L104 34 Z" fill="#581c87" stroke="#e9d5ff" strokeWidth="1.5" />
+        <polygon points="90,14 96,36 84,36" fill="#e879f9" stroke="#f5d0fe" strokeWidth="1.3" />
+        {/* Gargoyle Torso */}
+        <path d="M60 56 C60 32, 120 32, 120 56 L116 116 L90 134 L64 116 Z" fill={`url(#${uid}-body)`} stroke="#c084fc" strokeWidth="2" />
+        <path d="M72 86 L90 98 L108 86" stroke="#a855f7" strokeWidth="2.2" fill="none" />
+        <polygon className="svg-boss-core" points="90,38 96,47 90,56 84,47" fill="#f0abfc" />
+        <path d="M67 56 L84 62 L71 67 Z M113 56 L96 62 L109 67 Z" fill="#f0abfc" />
+        <path className="svg-boss-jaw" d="M70 76 L76 90 L82 78 L90 88 L98 78 L104 90 L110 76" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
+
   if (biome === 'falls') {
+    // Megh-Kapi — War-Armored Waterfall Mammoth Titan with Golden Crown & Tidal Jets
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 130 124" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="eleSkin" cx="40%" cy="32%" r="65%">
-            <stop offset="0%" stopColor="#94eef7" />
-            <stop offset="55%" stopColor="#3c96ad" />
-            <stop offset="100%" stopColor="#164659" />
+          <radialGradient id={`${uid}-skin`} cx="42%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#a5f3fc" />
+            <stop offset="52%" stopColor="#0e7490" />
+            <stop offset="100%" stopColor="#082f49" />
           </radialGradient>
         </defs>
-        <ellipse cx="65" cy="112" rx="38" ry="7.5" fill="rgba(0,0,0,0.42)" />
-        <circle className="svg-boss-halo" cx="65" cy="52" r="44" stroke={haloColor} strokeWidth="2" strokeDasharray="8 5" opacity="0.58" />
-        <ellipse className="svg-wing-l" cx="25" cy="55" rx="19" ry="26" fill="#328299" stroke="#a6edf2" strokeWidth="2" />
-        <ellipse className="svg-wing-r" cx="105" cy="55" rx="19" ry="26" fill="#328299" stroke="#a6edf2" strokeWidth="2" />
-        <circle cx="65" cy="52" r="28" fill="url(#eleSkin)" stroke="#c7f8ff" strokeWidth="2" />
-        <path d="M44 34 L65 20 L86 34 L79 44 L51 44 Z" fill="#f5c346" stroke="#8a5e18" strokeWidth="1.5" />
-        <circle className="svg-boss-core" cx="65" cy="32" r="4" fill="#38bdf8" stroke="#fff" strokeWidth="1" />
-        <path d="M44 62 C30 72, 26 86, 36 93 C41 85, 45 76, 51 67 Z" fill="#fffbe8" stroke="#c9b47b" strokeWidth="1.5" />
-        <path d="M86 62 C100 72, 104 86, 94 93 C89 85, 85 76, 79 67 Z" fill="#fffbe8" stroke="#c9b47b" strokeWidth="1.5" />
-        <path className="svg-boss-jaw" d="M58 60 C58 84, 66 98, 79 92 C83 89, 82 81, 75 82 C70 83, 69 72, 72 60 Z" fill="#39859c" stroke="#b6f3fa" strokeWidth="1.6" />
+        <ellipse cx="90" cy="152" rx="60" ry="8" fill="rgba(14,165,233,0.38)" />
+        <circle className="svg-boss-halo" cx="90" cy="70" r="56" stroke="#38bdf8" strokeWidth="2" strokeDasharray="8 5" opacity="0.62" />
+        {/* Massive Flared Fin-Ears */}
+        <path className="svg-wing-l" d="M54 54 C14 30, 8 78, 32 98 C44 96, 54 88, 58 76 Z" fill="#0e7490" stroke="#a5f3fc" strokeWidth="2" />
+        <path className="svg-wing-r" d="M126 54 C166 30, 172 78, 148 98 C136 96, 126 88, 122 76 Z" fill="#0e7490" stroke="#a5f3fc" strokeWidth="2" />
+        {/* Armored Body & Skull */}
+        <path d="M52 54 C54 24, 126 24, 128 54 L124 122 L90 136 L56 122 Z" fill={`url(#${uid}-skin)`} stroke="#bae6fd" strokeWidth="2.2" />
+        {/* Battle Helm Plate */}
+        <path d="M62 38 L90 18 L118 38 L108 54 L72 54 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.8" />
+        <circle className="svg-boss-core" cx="90" cy="36" r="5.5" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
+        {/* Curved War Tusks */}
+        <path d="M62 84 C36 92, 24 118, 42 130 C50 116, 56 102, 68 92 Z" fill="#fefce8" stroke="#ca8a04" strokeWidth="1.6" />
+        <path d="M118 84 C144 92, 156 118, 138 130 C130 116, 124 102, 112 92 Z" fill="#fefce8" stroke="#ca8a04" strokeWidth="1.6" />
+        {/* Muscular Trunk + Tidal Cannon Blast */}
+        <path className="svg-boss-jaw" d="M80 74 C78 106, 90 132, 112 124 C120 120, 118 106, 106 108 C98 110, 96 92, 100 74 Z" fill="#0284c7" stroke="#bae6fd" strokeWidth="1.8" />
         <g className="svg-water-jet">
-          <path d="M81 86 Q95 76 105 90" stroke="#7dd3fc" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="107" cy="94" r="3" fill="#e0f2fe" />
-          <circle cx="98" cy="96" r="2.2" fill="#38bdf8" />
+          <path d="M116 114 Q140 96 156 118" stroke="#7dd3fc" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="158" cy="124" r="4" fill="#e0f2fe" />
+          <circle cx="144" cy="126" r="2.8" fill="#38bdf8" />
         </g>
-        <circle cx="52" cy="50" r="3.5" fill="#fff176" />
-        <circle cx="78" cy="50" r="3.5" fill="#fff176" />
-        <circle cx="52" cy="50" r="1.6" fill="#182b33" />
-        <circle cx="78" cy="50" r="1.6" fill="#182b33" />
+        <path d="M66 58 L82 63 L70 67 Z M114 58 L98 63 L110 67 Z" fill="#fde047" />
       </svg>
     );
   }
+
   if (biome === 'ocean') {
+    // Makara — Armored Sea-Serpent Leviathan with Fin-Wings & Razor Jaws
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="makaraScale" cx="40%" cy="32%" r="65%">
-            <stop offset="0%" stopColor="#6cf5d5" />
-            <stop offset="55%" stopColor="#269e8e" />
-            <stop offset="100%" stopColor="#0f4252" />
+          <radialGradient id={`${uid}-scale`} cx="42%" cy="30%" r="68%">
+            <stop offset="0%" stopColor="#6ee7b7" />
+            <stop offset="52%" stopColor="#0f766e" />
+            <stop offset="100%" stopColor="#042f2e" />
           </radialGradient>
         </defs>
-        <ellipse cx="65" cy="108" rx="38" ry="7" fill="rgba(14,165,233,0.38)" />
-        <circle className="svg-boss-halo" cx="65" cy="60" r="44" stroke={haloColor} strokeWidth="2.2" strokeDasharray="8 5" opacity="0.65" />
-        <path className="svg-wing-l" d="M32 58 C12 42, 8 64, 24 72 Z" fill="#1d7a8c" stroke="#99f6e4" strokeWidth="1.5" />
-        <path className="svg-wing-r" d="M98 58 C118 42, 122 64, 106 72 Z" fill="#1d7a8c" stroke="#99f6e4" strokeWidth="1.5" />
-        <path d="M36 30 L45 14 L54 27 L65 10 L76 27 L85 14 L94 30 Z" fill="#2aa3a0" stroke="#9ffae8" strokeWidth="1.4" />
-        <ellipse cx="65" cy="60" rx="34" ry="27" fill="url(#makaraScale)" stroke="#98f5ea" strokeWidth="2" />
-        <circle className="svg-boss-core" cx="65" cy="36" r="4" fill="#38bdf8" stroke="#fff" strokeWidth="1" />
-        <path className="svg-boss-jaw" d="M34 65 Q65 90 96 65" fill="#103d4d" stroke="#7de8db" strokeWidth="2" />
-        <path className="svg-boss-jaw" d="M42 68 L46 77 L52 70 L58 79 L65 71 L72 79 L78 70 L84 77 L88 68" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <ellipse cx="49" cy="47" rx="5" ry="3.5" fill="#ffe66d" />
-        <ellipse cx="81" cy="47" rx="5" ry="3.5" fill="#ffe66d" />
-        <rect x="48" y="44" width="2" height="6" fill="#0d2630" />
-        <rect x="80" y="44" width="2" height="6" fill="#0d2630" />
+        <ellipse cx="90" cy="150" rx="60" ry="8" fill="rgba(16,185,129,0.36)" />
+        <circle className="svg-boss-halo" cx="90" cy="74" r="56" stroke="#2dd4bf" strokeWidth="2.2" strokeDasharray="8 6" opacity="0.65" />
+        {/* Dorsal Fin-Crests & Webbed Sea-Wings */}
+        <path className="svg-wing-l" d="M52 72 L12 42 L20 76 L10 92 L50 96 Z" fill="#0d9488" stroke="#99f6e4" strokeWidth="1.6" />
+        <path className="svg-wing-r" d="M128 72 L168 42 L160 76 L170 92 L130 96 Z" fill="#0d9488" stroke="#99f6e4" strokeWidth="1.6" />
+        <path d="M52 44 L44 16 L66 34 L76 12 L90 32 L104 12 L114 34 L136 16 L128 44 Z" fill="#14b8a6" stroke="#ccfbf1" strokeWidth="1.6" />
+        {/* Crocodilian Armored Snout & Jaw */}
+        <path d="M44 68 C46 32, 134 32, 136 68 L128 118 L90 134 L52 118 Z" fill={`url(#${uid}-scale)`} stroke="#99f6e4" strokeWidth="2.2" />
+        <polygon className="svg-boss-core" points="90,34 97,44 90,54 83,44" fill="#38bdf8" stroke="#fff" strokeWidth="1.4" />
+        <path d="M56 54 L82 62 L62 68 Z M124 54 L98 62 L118 68 Z" fill="#fde047" />
+        <rect x="67" y="56" width="2.4" height="8" fill="#042f2e" />
+        <rect x="110.6" y="56" width="2.4" height="8" fill="#042f2e" />
+        <path d="M46 82 Q90 122 134 82 L122 108 Q90 128 58 108 Z" fill="#052e2b" stroke="#5eead4" strokeWidth="1.8" />
+        <path className="svg-boss-jaw" d="M52 84 L58 98 L65 86 L73 102 L82 88 L90 103 L98 88 L107 102 L115 86 L122 98 L128 84" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
+
   if (biome === 'cave-water') {
+    // Jal-Sarp / Subterranean Crystal-Shell Ancient Guardian
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="shellGrad" cx="40%" cy="30%" r="65%">
-            <stop offset="0%" stopColor="#8ff5e8" />
-            <stop offset="55%" stopColor="#359da1" />
-            <stop offset="100%" stopColor="#134559" />
+          <radialGradient id={`${uid}-shell`} cx="45%" cy="30%" r="68%">
+            <stop offset="0%" stopColor="#99f6e4" />
+            <stop offset="50%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#0c4a6e" />
           </radialGradient>
         </defs>
-        <ellipse cx="65" cy="108" rx="36" ry="7" fill="rgba(20,184,166,0.38)" />
-        <circle className="svg-boss-halo" cx="65" cy="62" r="43" stroke={haloColor} strokeWidth="2" strokeDasharray="5 6" opacity="0.62" />
-        <circle className="svg-chrono-ring-rev" cx="65" cy="62" r="35" stroke="#a7f3d0" strokeWidth="1.5" strokeDasharray="3 8" opacity="0.7" />
-        <path d="M20 65 C20 26, 110 26, 110 65 Z" fill="url(#shellGrad)" stroke="#c7fff8" strokeWidth="2.2" />
-        <path className="svg-boss-core" d="M44 45 L65 34 L86 45 L80 62 L50 62 Z" stroke="#fff099" strokeWidth="2.2" fill="#21728a" />
-        <circle className="svg-orb-float" cx="22" cy="36" r="4.5" fill="#67e8f9" stroke="#fff" strokeWidth="1" />
-        <circle className="svg-orb-float" cx="108" cy="36" r="4.5" fill="#67e8f9" stroke="#fff" strokeWidth="1" />
-        <circle cx="65" cy="76" r="19" fill="#329aa3" stroke="#b6f7f2" strokeWidth="2" />
-        <circle cx="57" cy="73" r="3.4" fill="#fff078" />
-        <circle cx="73" cy="73" r="3.4" fill="#fff078" />
-        <circle cx="57" cy="73" r="1.5" fill="#102c36" />
-        <circle cx="73" cy="73" r="1.5" fill="#102c36" />
-        <path className="svg-boss-jaw" d="M56 84 Q65 91 74 84" stroke="#d5fffb" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        <ellipse cx="90" cy="150" rx="58" ry="8" fill="rgba(20,184,166,0.38)" />
+        <circle className="svg-boss-halo" cx="90" cy="76" r="56" stroke="#2dd4bf" strokeWidth="2" strokeDasharray="6 6" opacity="0.62" />
+        <circle className="svg-chrono-ring-rev" cx="90" cy="76" r="46" stroke="#a7f3d0" strokeWidth="1.5" strokeDasharray="4 9" opacity="0.7" />
+        {/* Crystal Spire Shell */}
+        <path d="M24 88 L42 36 L68 54 L90 18 L112 54 L138 36 L156 88 Z" fill={`url(#${uid}-shell)`} stroke="#cffafe" strokeWidth="2.2" strokeLinejoin="round" />
+        <polygon className="svg-boss-core" points="90,46 108,64 98,84 82,84 72,64" fill="#0e7490" stroke="#fef08a" strokeWidth="2" />
+        <circle className="svg-orb-float" cx="26" cy="48" r="6" fill="#67e8f9" stroke="#fff" strokeWidth="1.2" />
+        <circle className="svg-orb-float" cx="154" cy="48" r="6" fill="#67e8f9" stroke="#fff" strokeWidth="1.2" />
+        {/* Armored Snapper Head */}
+        <path d="M58 84 L122 84 L116 128 L90 140 L64 128 Z" fill="#0f766e" stroke="#99f6e4" strokeWidth="2" />
+        <path d="M68 96 L85 101 L72 106 Z M112 96 L95 101 L108 106 Z" fill="#fde047" />
+        <path className="svg-boss-jaw" d="M70 116 L78 128 L90 118 L102 128 L110 116" stroke="#ecfeff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
+
   if (biome === 'island') {
+    // Agninaag — Radiant Solar Phoenix-Seraph with Layered Flame Plumes
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="sunPlume" cx="50%" cy="55%" r="55%">
-            <stop offset="0%" stopColor="#fff7a8" />
-            <stop offset="60%" stopColor="#f29132" />
-            <stop offset="100%" stopColor="#99281f" />
+          <radialGradient id={`${uid}-plume`} cx="50%" cy="55%" r="58%">
+            <stop offset="0%" stopColor="#fef9c3" />
+            <stop offset="48%" stopColor="#f97316" />
+            <stop offset="100%" stopColor="#991b1b" />
           </radialGradient>
         </defs>
-        <ellipse cx="65" cy="108" rx="36" ry="7" fill="rgba(249,115,22,0.38)" />
-        <circle className="svg-boss-halo" cx="65" cy="56" r="45" stroke={haloColor} strokeWidth="2" strokeDasharray="7 5" opacity="0.65" />
+        <ellipse cx="90" cy="150" rx="56" ry="8" fill="rgba(249,115,22,0.38)" />
+        <circle className="svg-boss-halo" cx="90" cy="74" r="56" stroke="#f59e0b" strokeWidth="2" strokeDasharray="8 5" opacity="0.68" />
+        {/* Blazing Feathered Tail Fan */}
         <g className="svg-plume-fan">
-          <path d="M12 74 C10 20, 120 20, 118 74 C96 66, 34 66, 12 74 Z" fill="url(#sunPlume)" stroke="#ffe58c" strokeWidth="2" />
-          <circle cx="32" cy="48" r="5.5" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
-          <circle cx="65" cy="30" r="6" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
-          <circle cx="98" cy="48" r="5.5" fill="#2ad4c9" stroke="#fff3a8" strokeWidth="1.5" />
+          <path d="M16 96 C12 24, 168 24, 164 96 L128 84 L90 92 L52 84 Z" fill={`url(#${uid}-plume)`} stroke="#fef08a" strokeWidth="2" />
+          <polygon points="46,66 53,54 60,66 53,74" fill="#2dd4bf" stroke="#fef08a" strokeWidth="1.4" />
+          <polygon points="90,34 98,48 90,62 82,48" fill="#2dd4bf" stroke="#fef08a" strokeWidth="1.4" />
+          <polygon points="134,66 127,54 120,66 127,74" fill="#2dd4bf" stroke="#fef08a" strokeWidth="1.4" />
         </g>
-        <path className="svg-dragon-fire" d="M55 34 L65 18 L75 34 Z" fill="#fde047" />
-        <ellipse cx="65" cy="74" rx="18" ry="23" fill="#266d7a" stroke="#ffdf7d" strokeWidth="2" />
-        <circle cx="65" cy="54" r="13" fill="#2e8b96" stroke="#ffdf7d" strokeWidth="1.8" />
-        <path className="svg-boss-jaw" d="M61 57 L65 67 L69 57 Z" fill="#ffd059" />
-        <circle cx="60" cy="52" r="2.4" fill="#fff6b8" />
-        <circle cx="70" cy="52" r="2.4" fill="#fff6b8" />
+        <path className="svg-dragon-fire" d="M74 42 L90 12 L106 42 Z" fill="#fde047" />
+        {/* Regal Armored Sun-Bird Body */}
+        <path d="M64 68 C64 46, 116 46, 116 68 L110 126 L90 138 L70 126 Z" fill="#115e59" stroke="#fde047" strokeWidth="2.2" />
+        <circle className="svg-boss-core" cx="90" cy="96" r="8" fill="#fb923c" stroke="#fef08a" strokeWidth="1.6" />
+        <path d="M70 64 L85 70 L73 74 Z M110 64 L95 70 L107 74 Z" fill="#fef08a" />
+        <path className="svg-boss-jaw" d="M82 74 L90 94 L98 74 Z" fill="#fbbf24" stroke="#92400e" strokeWidth="1.3" />
       </svg>
     );
   }
+
   if (biome === 'citadel') {
+    // Mahashesh — Seven-Crowned Crimson Sky Dragon with Layered Wings & Blazing Inferno Breath
     return (
-      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 136 128" fill="none" aria-hidden="true">
+      <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
-          <radialGradient id="dragonBody" cx="40%" cy="32%" r="65%">
-            <stop offset="0%" stopColor="#ff6b42" />
-            <stop offset="50%" stopColor="#a82229" />
-            <stop offset="100%" stopColor="#3d0b1a" />
+          <radialGradient id={`${uid}-body`} cx="42%" cy="30%" r="65%">
+            <stop offset="0%" stopColor="#fb7185" />
+            <stop offset="48%" stopColor="#b91c1c" />
+            <stop offset="100%" stopColor="#450a0a" />
           </radialGradient>
-          <linearGradient id="dragonWing" x1="10" y1="20" x2="125" y2="85" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffb354" />
-            <stop offset="100%" stopColor="#69121b" />
+          <linearGradient id={`${uid}-wing`} x1="12" y1="18" x2="168" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fbbf24" />
+            <stop offset="50%" stopColor="#dc2626" />
+            <stop offset="100%" stopColor="#450a0a" />
           </linearGradient>
         </defs>
-        <ellipse cx="68" cy="114" rx="44" ry="8" fill="rgba(220,38,38,0.42)" />
-        <circle className="svg-boss-halo" cx="68" cy="58" r="46" stroke="#fb7185" strokeWidth="2.2" strokeDasharray="9 5" opacity="0.68" />
-        <path className="svg-wing-l" d="M52 54 C14 10, 2 24, 6 64 C22 54, 34 62, 50 66 Z" fill="url(#dragonWing)" stroke="#ffd275" strokeWidth="1.6" />
-        <path className="svg-wing-r" d="M84 54 C122 10, 134 24, 130 64 C114 54, 102 62, 86 66 Z" fill="url(#dragonWing)" stroke="#ffd275" strokeWidth="1.6" />
-        <path d="M46 33 L32 10 L56 26 Z" fill="#ffd166" stroke="#854512" strokeWidth="1.4" />
-        <path d="M90 33 L104 10 L80 26 Z" fill="#ffd166" stroke="#854512" strokeWidth="1.4" />
-        <path d="M54 27 L61 11 L68 23 L75 11 L82 27 Z" fill="#ffe17d" />
-        <ellipse cx="68" cy="58" rx="25" ry="27" fill="url(#dragonBody)" stroke="#ffc966" strokeWidth="2" />
-        <ellipse cx="68" cy="70" rx="16" ry="11" fill="#ffc46b" opacity="0.22" />
-        <path d="M51 47 L62 51 L53 54 Z" fill="#fff266" />
-        <path d="M85 47 L74 51 L83 54 Z" fill="#fff266" />
-        <path className="svg-dragon-fire" d="M58 78 C54 96, 62 106, 68 112 C74 106, 82 96, 78 78 Q68 88 58 78 Z" fill="#fb923c" opacity="0.9" />
-        <path className="svg-dragon-fire" d="M62 79 C61 90, 65 98, 68 103 C71 98, 75 90, 74 79 Z" fill="#fef08a" />
-        <path className="svg-boss-jaw" d="M54 71 L58 80 L63 72 L73 72 L78 80 L82 71" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-        <circle className="svg-boss-core" cx="68" cy="60" r="5" fill="#fde047" stroke="#f97316" strokeWidth="1.4" />
+        <ellipse cx="90" cy="152" rx="64" ry="8" fill="rgba(220,38,38,0.42)" />
+        <circle className="svg-boss-halo" cx="90" cy="72" r="58" stroke="#fb7185" strokeWidth="2.2" strokeDasharray="9 5" opacity="0.7" />
+        {/* Massive Dragon Wings */}
+        <g className="svg-wing-l">
+          <path d="M64 68 L14 16 L8 58 L28 56 L18 86 L46 76 L38 102 L64 88 Z" fill={`url(#${uid}-wing)`} stroke="#fde047" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M64 72 L16 24 M64 78 L12 58 M64 84 L26 86" stroke="#fef08a" strokeWidth="1.4" opacity="0.6" />
+        </g>
+        <g className="svg-wing-r">
+          <path d="M116 68 L166 16 L172 58 L152 56 L162 86 L134 76 L142 102 L116 88 Z" fill={`url(#${uid}-wing)`} stroke="#fde047" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M116 72 L164 24 M116 78 L168 58 M116 84 L154 86" stroke="#fef08a" strokeWidth="1.4" opacity="0.6" />
+        </g>
+        {/* Twin Horns + Seven-Point Crown */}
+        <path d="M62 42 L42 8 L72 30 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.5" />
+        <path d="M118 42 L138 8 L108 30 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.5" />
+        <path d="M70 36 L78 16 L84 28 L90 10 L96 28 L102 16 L110 36 Z" fill="#fde047" stroke="#92400e" strokeWidth="1.4" />
+        {/* Scaled Dragon Chest & Armored Head */}
+        <path d="M58 54 C58 30, 122 30, 122 54 L118 118 L90 134 L62 118 Z" fill={`url(#${uid}-body)`} stroke="#fde047" strokeWidth="2.2" />
+        <path d="M72 88 H108 M76 102 H104 M82 116 H98" stroke="#fcd34d" strokeWidth="2" opacity="0.55" />
+        <path d="M66 54 L84 61 L69 66 Z M114 54 L96 61 L111 66 Z" fill="#fef08a" />
+        <path className="svg-dragon-fire" d="M76 92 C70 116, 80 134, 90 144 C100 134, 110 116, 104 92 Q90 104 76 92 Z" fill="#f97316" opacity="0.92" />
+        <path className="svg-dragon-fire" d="M82 94 C80 112, 86 124, 90 131 C94 124, 100 112, 98 94 Z" fill="#fef08a" />
+        <path className="svg-boss-jaw" d="M72 78 L78 90 L84 80 L96 80 L102 90 L108 78" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+        <circle className="svg-boss-core" cx="90" cy="70" r="6" fill="#fde047" stroke="#f97316" strokeWidth="1.5" />
       </svg>
     );
   }
-  // Default 'forest': Banraksh — Animated Bengal Tiger Guardian
+
+  // Default 'forest': Banraksh — Primal Sabre-Fanged Spirit Tiger Beast with Glowing Forest Runes
   return (
-    <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 130 120" fill="none" aria-hidden="true">
+    <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
       <defs>
-        <radialGradient id="tigerFur" cx="40%" cy="32%" r="65%">
-          <stop offset="0%" stopColor="#ffc96b" />
-          <stop offset="55%" stopColor="#eb7d2d" />
-          <stop offset="100%" stopColor="#943910" />
+        <radialGradient id={`${uid}-fur`} cx="45%" cy="30%" r="68%">
+          <stop offset="0%" stopColor="#fde047" />
+          <stop offset="48%" stopColor="#ea580c" />
+          <stop offset="100%" stopColor="#7c2d12" />
         </radialGradient>
       </defs>
-      <ellipse cx="65" cy="108" rx="38" ry="7" fill="rgba(0,0,0,0.42)" />
-      <circle className="svg-boss-halo" cx="65" cy="58" r="43" stroke={haloColor} strokeWidth="2" strokeDasharray="6 5" opacity="0.58" />
+      <ellipse cx="90" cy="150" rx="58" ry="8" fill="rgba(0,0,0,0.44)" />
+      <circle className="svg-boss-halo" cx="90" cy="76" r="56" stroke="#f59e0b" strokeWidth="2" strokeDasharray="7 5" opacity="0.62" />
+      {/* Razor Slash Claws */}
       <g className="svg-boss-claw-l">
-        <path d="M16 58 L28 48 M12 66 L26 57 M14 74 L28 67" stroke="#fef08a" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M18 68 L44 54 L26 84 M14 82 L42 68 L22 98 M18 98 L44 82" stroke="#fef08a" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <g className="svg-boss-claw-r">
-        <path d="M114 58 L102 48 M118 66 L104 57 M116 74 L102 67" stroke="#fef08a" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M162 68 L136 54 L154 84 M166 82 L138 68 L158 98 M162 98 L136 82" stroke="#fef08a" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      <circle cx="36" cy="30" r="11" fill="#e07428" stroke="#45210d" strokeWidth="2" />
-      <circle cx="94" cy="30" r="11" fill="#e07428" stroke="#45210d" strokeWidth="2" />
-      <circle cx="65" cy="58" r="32" fill="url(#tigerFur)" stroke="#4f250c" strokeWidth="2.2" />
-      <path d="M65 26 L61 39 L65 37 L69 39 Z" fill="#2d1709" />
-      <circle className="svg-boss-core" cx="65" cy="44" r="3.2" fill="#4ade80" />
-      <path d="M36 52 L48 56 L38 61 Z" fill="#2d1709" />
-      <path d="M94 52 L82 56 L92 61 Z" fill="#2d1709" />
-      <ellipse cx="65" cy="70" rx="16" ry="12" fill="#fff2de" />
-      <path d="M59 64 L71 64 L65 71 Z" fill="#b84237" />
-      <path d="M40 68 L28 65 M40 72 L29 74 M90 68 L102 65 M90 72 L101 74" stroke="#3b1d0c" strokeWidth="1.2" strokeLinecap="round" opacity="0.65" />
-      <ellipse cx="52" cy="51" rx="4.5" ry="3.5" fill="#ffe66d" />
-      <ellipse cx="78" cy="51" rx="4.5" ry="3.5" fill="#ffe66d" />
-      <circle cx="52" cy="51" r="1.8" fill="#1a110a" />
-      <circle cx="78" cy="51" r="1.8" fill="#1a110a" />
-      <path className="svg-boss-jaw" d="M57 74 L60 83 L63 75 M67 75 L70 83 L73 74" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      {/* Spiked Mane & Wolf-Tiger Ears */}
+      <path d="M44 48 L36 18 L66 36 Z" fill="#ea580c" stroke="#451a03" strokeWidth="2" />
+      <path d="M136 48 L144 18 L114 36 Z" fill="#ea580c" stroke="#451a03" strokeWidth="2" />
+      <path d="M46 72 L28 60 L40 88 L30 104 L52 108 Z" fill="#9a3412" stroke="#fbbf24" strokeWidth="1.4" />
+      <path d="M134 72 L152 60 L140 88 L150 104 L128 108 Z" fill="#9a3412" stroke="#fbbf24" strokeWidth="1.4" />
+      {/* Sculpted Tiger Head & Stripes */}
+      <path d="M48 64 C48 28, 132 28, 132 64 L126 118 L90 134 L54 118 Z" fill={`url(#${uid}-fur)`} stroke="#451a03" strokeWidth="2.2" />
+      <path d="M90 30 L83 48 L90 44 L97 48 Z M52 54 L68 60 L54 66 Z M128 54 L112 60 L126 66 Z" fill="#291206" />
+      <polygon className="svg-boss-core" points="90,46 95,54 90,62 85,54" fill="#4ade80" stroke="#ecfdf5" strokeWidth="1.2" />
+      {/* Fierce Slanted Eyes */}
+      <path d="M62 58 L82 64 L66 70 Z M118 58 L98 64 L114 70 Z" fill="#fef08a" />
+      <rect x="70" y="60" width="2.5" height="8" fill="#1c0d04" />
+      <rect x="107.5" y="60" width="2.5" height="8" fill="#1c0d04" />
+      {/* Snout & Sabre Fangs */}
+      <path d="M66 86 Q90 120 114 86 L106 112 Q90 120 74 112 Z" fill="#451006" stroke="#fde68a" strokeWidth="1.5" />
+      <path d="M82 78 L98 78 L90 88 Z" fill="#dc2626" />
+      <path className="svg-boss-jaw" d="M71 86 L76 105 L82 88 M98 88 L104 105 L109 86" stroke="#ffffff" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
+export function RealmRelicSvg({ kind = 'sun-prism', size = 68, className = '' }) {
+  if (kind === 'aurora-beacon') {
+    return (
+      <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <circle cx="48" cy="48" r="38" fill="rgba(34,211,238,0.16)" stroke="#67e8f9" strokeWidth="1.8" strokeDasharray="6 5" />
+        <path d="M48 14 C60 32, 66 44, 58 60 C54 68, 42 68, 38 60 C30 44, 36 32, 48 14 Z" fill="#22d3ee" stroke="#ecfeff" strokeWidth="2" />
+        <path d="M48 26 C55 38, 56 48, 48 56 C40 48, 41 38, 48 26 Z" fill="#fde047" />
+        <path d="M28 66 L68 66 L62 80 L34 80 Z" fill="#0e7490" stroke="#a5f3fc" strokeWidth="2" />
+      </svg>
+    );
+  }
+  if (kind === 'forge-anvil') {
+    return (
+      <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <circle cx="48" cy="48" r="38" fill="rgba(249,115,22,0.18)" stroke="#fdba74" strokeWidth="1.8" strokeDasharray="7 5" />
+        <path d="M18 42 H78 L68 58 H32 Z" fill="#475569" stroke="#fb923c" strokeWidth="2" />
+        <rect x="34" y="58" width="28" height="12" fill="#334155" stroke="#fdba74" strokeWidth="1.6" />
+        <path d="M26 70 H70 L74 80 H22 Z" fill="#1e293b" stroke="#fbbf24" strokeWidth="2" />
+        <polygon points="48,14 57,28 48,40 39,28" fill="#fb923c" stroke="#fef08a" strokeWidth="2" />
+      </svg>
+    );
+  }
+  if (kind === 'city-bell') {
+    return (
+      <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <circle cx="48" cy="48" r="38" fill="rgba(129,140,248,0.18)" stroke="#a5b4fc" strokeWidth="1.8" strokeDasharray="6 5" />
+        <path d="M34 38 C34 20, 62 20, 62 38 L70 66 H26 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="2.2" />
+        <rect x="22" y="64" width="52" height="7" rx="3.5" fill="#d97706" stroke="#fef08a" strokeWidth="1.4" />
+        <circle cx="48" cy="76" r="5.5" fill="#fde047" stroke="#92400e" strokeWidth="1.6" />
+      </svg>
+    );
+  }
+  if (kind === 'eclipse-sundial') {
+    return (
+      <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <circle cx="48" cy="48" r="36" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="2.6" />
+        <circle cx="48" cy="48" r="24" stroke="#c084fc" strokeWidth="2" strokeDasharray="5 4" />
+        <circle cx="48" cy="48" r="12" fill="#090717" stroke="#f43f5e" strokeWidth="2" />
+        <path d="M48 12 V26 M48 70 V84 M12 48 H26 M70 48 H84" stroke="#fde047" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  // Default: Desert Sun-Prism
+  return (
+    <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <circle cx="48" cy="48" r="38" fill="rgba(245,158,11,0.18)" stroke="#fcd34d" strokeWidth="1.8" strokeDasharray="8 5" />
+      <polygon points="48,12 72,48 48,84 24,48" fill="#fbbf24" stroke="#fffbeb" strokeWidth="2.2" />
+      <polygon points="48,22 62,48 48,74 34,48" fill="#0ea5e9" stroke="#e0f2fe" strokeWidth="1.5" />
+      <circle cx="48" cy="48" r="5" fill="#ffffff" />
     </svg>
   );
 }

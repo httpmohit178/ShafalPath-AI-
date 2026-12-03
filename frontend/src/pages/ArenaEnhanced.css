@@ -4655,29 +4655,47 @@
   border: 1.5px solid #fecaca;
 }
 
-/* Synchronized Hero + Spirit Companion Tag-Team Pounce */
+/* Realistic Combat Wind-Up, Synchronized Strike & Physical Impact Recoil */
 .arena-battle.fx-hit .duel-hero-stage,
 .arena-battle.fx-crit .duel-hero-stage {
-  animation: arcadeHeroRush 0.54s cubic-bezier(0.16, 1.45, 0.35, 1) !important;
+  animation: arcadeHeroRush 0.56s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
+}
+
+.arena-battle.fx-hit .arena-enemy-stage,
+.arena-battle.fx-crit .arena-enemy-stage {
+  animation: arcadeBossHitRecoil 0.48s 0.13s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.arena-battle.fx-crit .arena-duel-stage,
+.arena-battle.ko-monster-ko .arena-duel-stage {
+  animation: duelCameraJolt 0.36s 0.12s ease-out both;
 }
 
 .arena-battle.fx-hit .duel-companion-ally,
 .arena-battle.fx-crit .duel-companion-ally {
-  animation: arcadeCompanionPounce 0.58s cubic-bezier(0.16, 1.5, 0.35, 1) !important;
+  animation: arcadeCompanionPounce 0.6s cubic-bezier(0.16, 1.45, 0.35, 1) !important;
   box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
 }
 
 .arena-battle.fx-lunge .arena-enemy-stage {
-  animation: arcadeBossLunge 0.56s cubic-bezier(0.16, 1.4, 0.35, 1) !important;
+  animation: arcadeBossLunge 0.6s cubic-bezier(0.22, 1.35, 0.36, 1) !important;
 }
 
 .arena-battle.fx-lunge .duel-hero-stage {
-  animation: arcadeHeroHitRecoil 0.48s ease-out !important;
+  animation: arcadeHeroHitRecoil 0.5s 0.14s ease-out !important;
+}
+
+.arena-battle.fx-lunge .arena-duel-stage {
+  animation: duelCameraJolt 0.32s 0.14s ease-out both;
 }
 
 .arena-battle.fx-blocked .duel-hero-stage {
-  box-shadow: 0 0 32px rgba(56, 189, 248, 0.9), inset 0 0 18px rgba(186, 230, 253, 0.65);
-  transform: scale(1.08);
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.92), inset 0 0 18px rgba(186, 230, 253, 0.65);
+  animation: arcadeHeroBlockBrace 0.42s ease-out both !important;
+}
+
+.arena-battle.fx-blocked .arena-enemy-stage {
+  animation: arcadeBossParryBounce 0.48s cubic-bezier(0.2, 1.25, 0.35, 1) !important;
 }
 
 .arena-battle.ko-monster-ko .arena-enemy-stage {
@@ -4690,28 +4708,58 @@
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+@keyframes duelCameraJolt {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 3px, 0); }
+  45% { transform: translate3d(5px, -3px, 0); }
+  70% { transform: translate3d(-3px, -2px, 0); }
+}
+
 @keyframes arcadeHeroRush {
   0% { transform: translateX(0) scale(1); }
-  30% { transform: translateX(84px) scale(1.22) rotate(8deg); box-shadow: 0 0 34px rgba(250, 204, 21, 0.85); }
+  14% { transform: translateX(-14px) translateY(4px) scale(0.94, 0.9) rotate(-5deg); }
+  38% { transform: translateX(104px) translateY(-12px) scale(1.2) rotate(11deg); box-shadow: 0 0 34px rgba(250, 204, 21, 0.85); }
+  62% { transform: translateX(62px) translateY(-4px) scale(1.06) rotate(4deg); }
   100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes arcadeBossHitRecoil {
+  0% { transform: translateX(0) scale(1); }
+  28% { transform: translateX(28px) translateY(-6px) scale(0.9, 1.06) rotate(13deg); filter: brightness(2.2) contrast(1.25); }
+  58% { transform: translateX(-10px) rotate(-5deg); }
+  100% { transform: translateX(0) scale(1); filter: none; }
 }
 
 @keyframes arcadeCompanionPounce {
   0% { transform: translateX(0) translateY(0) scale(1); }
-  35% { transform: translateX(112px) translateY(-18px) scale(1.26) rotate(9deg); }
+  18% { transform: translateX(-8px) translateY(4px) scale(0.92); }
+  42% { transform: translateX(118px) translateY(-20px) scale(1.25) rotate(9deg); }
   100% { transform: translateX(0) translateY(0) scale(1); }
 }
 
 @keyframes arcadeBossLunge {
   0% { transform: translateX(0) scale(1); }
-  32% { transform: translateX(-86px) scale(1.24) rotate(-9deg); filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.9)); }
+  16% { transform: translateX(16px) translateY(5px) scale(0.93) rotate(5deg); }
+  38% { transform: translateX(-104px) translateY(-10px) scale(1.22) rotate(-11deg); filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.9)); }
   100% { transform: translateX(0) scale(1); }
 }
 
 @keyframes arcadeHeroHitRecoil {
-  0%, 100% { transform: translateX(0); }
-  28% { transform: translateX(-16px) rotate(-6deg); filter: brightness(1.4) drop-shadow(0 0 18px rgba(239, 68, 68, 0.8)); }
-  65% { transform: translateX(6px); }
+  0%, 100% { transform: translateX(0) scale(1); }
+  25% { transform: translateX(-22px) translateY(-4px) scale(0.92, 1.05) rotate(-9deg); filter: brightness(1.5) drop-shadow(0 0 18px rgba(239, 68, 68, 0.85)); }
+  62% { transform: translateX(8px) rotate(3deg); }
+}
+
+@keyframes arcadeHeroBlockBrace {
+  0%, 100% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(-6px) scale(1.08, 0.95); }
+}
+
+@keyframes arcadeBossParryBounce {
+  0% { transform: translateX(0); }
+  28% { transform: translateX(-56px) rotate(-6deg); }
+  55% { transform: translateX(20px) rotate(11deg); }
+  100% { transform: translateX(0); }
 }
 
 @keyframes arcadeBossKoCollapse {
@@ -5980,5 +6028,106 @@
   .safar-opening-card {
     max-height: calc(100dvh - 14px);
     overflow-y: auto;
+  }
+}
+
+/* Mobile GPU & Smooth 60fps Scroll Performance (Zero Compositor Blur Lag) */
+@media (max-width: 980px), (hover: none) and (pointer: coarse) {
+  .arena-battle-fullscreen-overlay,
+  .arena-video-overlay,
+  .fantasy-atlas-overlay,
+  .dragon-victory-overlay,
+  .safar-opening-overlay,
+  .vs-fighter-banner,
+  .video-live-pill,
+  .map-march-banner {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .arena-battle-fullscreen-overlay,
+  .arena-video-overlay {
+    background: rgba(6, 11, 20, 0.96) !important;
+  }
+  .fantasy-atlas-overlay {
+    background: rgba(12, 18, 22, 0.92) !important;
+  }
+  .parchment-world-map,
+  .jungle-route-scroll,
+  .arena-duel-stage {
+    contain: layout style;
+  }
+  .jungle-stop:not(.current):not(.arriving) .arena-svg *,
+  .jungle-stop:not(.current) .jungle-vine-link {
+    animation: none !important;
+  }
+  .jungle-stop-marker,
+  .arena-svg {
+    filter: none;
+  }
+}
+
+@media (max-width: 680px) {
+  @keyframes arcadeHeroRush {
+    0% { transform: translateX(0) scale(1); }
+    15% { transform: translateX(-8px) translateY(3px) scale(0.94, 0.92); }
+    38% { transform: translateX(48px) translateY(-8px) scale(1.14) rotate(8deg); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  @keyframes arcadeCompanionPounce {
+    0% { transform: translateX(0) scale(1); }
+    42% { transform: translateX(52px) translateY(-12px) scale(1.16); }
+    100% { transform: translateX(0) scale(1); }
+  }
+  @keyframes arcadeBossLunge {
+    0% { transform: translateX(0) scale(1); }
+    16% { transform: translateX(10px) translateY(3px) scale(0.94); }
+    38% { transform: translateX(-48px) translateY(-8px) scale(1.16) rotate(-8deg); }
+    100% { transform: translateX(0) scale(1); }
+  }
+}
+
+/* Arena First-Time Overview Showcase Actors (Responsive PC + Mobile Portrait/Landscape) */
+.actor-overview-showcase {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+.overview-orbit-badge {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.24), rgba(15, 23, 42, 0.55));
+  border: 2px solid rgba(253, 224, 71, 0.65);
+  box-shadow: 0 0 32px rgba(250, 204, 21, 0.45);
+}
+
+.overview-relic-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .actor-overview-showcase {
+    gap: 8px;
+    padding: 8px;
+  }
+  .overview-orbit-badge {
+    transform: scale(0.78);
+    padding: 8px;
+  }
+  .overview-relic-strip {
+    gap: 6px;
+    transform: scale(0.82);
   }
 }
