@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { Compass, FastForward, Pause, Play, RotateCcw, Sparkles, Swords, Trophy, Volume2, VolumeX } from 'lucide-react';
-import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg } from './ArenaArt';
+import { ArenaIconSvg, BossMonsterSvg, CompanionSvg, DaughterRescueSvg, PlayableHeroSvg, QueenSvg, RealmRelicSvg, RoyalMarriageSvg } from './ArenaArt';
 import { playArenaSound, speakArenaAnnounce, startArenaMusic, stopArenaMusic, unlockArenaAudio } from '../lib/arenaAudio';
 
 const isCompactDevice = () => typeof window !== 'undefined' && (window.innerWidth <= 980 || window.matchMedia?.('(pointer: coarse)')?.matches);
@@ -9,7 +9,7 @@ const easeOutCubic = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 const easeInOutSine = (x) => -(Math.cos(Math.PI * Math.max(0, Math.min(1, x))) - 1) / 2;
 
 const DURATION_MS = {
-  overview: 11500,
+  overview: 13500,
   intro: 8500,
   travel: 4200,
   rescue: 8500,
@@ -340,6 +340,7 @@ function drawVersusClashVfx(ctx, w, h, t, progress) {
 
 const BIOME_PALETTES = {
   forest: { skyTop: '#0f261c', skyMid: '#1f4a36', skyBot: '#396b48', hill1: '#183827', hill2: '#0c1f16', particle: '#d8f576', ray: 'rgba(255, 232, 160, 0.08)' },
+  monsoon: { skyTop: '#062022', skyMid: '#0f4c49', skyBot: '#1b6f6a', hill1: '#0a3634', hill2: '#051f1e', particle: '#5eead4', ray: 'rgba(94, 234, 212, 0.11)' },
   cave: { skyTop: '#100e1d', skyMid: '#231c3d', skyBot: '#352954', hill1: '#1d1730', hill2: '#0d0a17', particle: '#c48aff', ray: 'rgba(182, 130, 255, 0.08)' },
   falls: { skyTop: '#123342', skyMid: '#256075', skyBot: '#4697a8', hill1: '#1a4c5c', hill2: '#0f2d38', particle: '#d2fbff', ray: 'rgba(215, 250, 255, 0.11)' },
   ocean: { skyTop: '#0e283d', skyMid: '#1d5678', skyBot: '#3388a8', hill1: '#144966', hill2: '#0a2b40', particle: '#9cf2ff', ray: 'rgba(255, 240, 195, 0.09)' },
@@ -1560,6 +1561,8 @@ function _RealmMiniMap({ terrain = 'river', weather = 'spring' }) {
     // Base terrain parchment fill matching Fantasy Worlds Atlas cards
     const palettes = {
       river: ['#8da468', '#6b8749', '#538aa6'],
+      monsoon: ['#427b76', '#215450', '#38bdf8'],
+      ocean: ['#336c96', '#164568', '#2dd4bf'],
       eclipse: ['#a88c66', '#694f47', '#7b3f66'],
       desert: ['#dfc278', '#c79f4f', '#6b8e78'],
       frost: ['#dbe5ec', '#9cb4c4', '#4d738a'],
@@ -1586,6 +1589,33 @@ function _RealmMiniMap({ terrain = 'river', weather = 'spring' }) {
       ctx.bezierCurveTo(95, 16, 40, 56, 156, 52);
       ctx.bezierCurveTo(100, 74, 48, 86, 162, 92);
       ctx.stroke();
+    } else if (terrain === 'monsoon') {
+      for (let i = 0; i < 14; i += 1) {
+        ctx.beginPath();
+        ctx.arc((i * 41 + 10) % w, (i * 27 + 18) % h, 7 + (i % 3) * 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      for (let r = 0; r < 14; r += 1) {
+        const rx = 14 + r * 12;
+        const ry = 10 + (r % 3) * 22;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 12); ctx.stroke();
+      }
+    } else if (terrain === 'ocean') {
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.8;
+      for (let r = 10; r <= 34; r += 8) {
+        ctx.beginPath();
+        ctx.arc(w * 0.65, h * 0.54, r, 0, Math.PI * 1.6);
+        ctx.stroke();
+      }
+      ctx.fillStyle = hill;
+      for (let m = 0; m < 4; m += 1) {
+        ctx.beginPath();
+        ctx.arc(22 + m * 24, 24 + (m % 2) * 32, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (terrain === 'desert') {
       for (let d = 0; d < 5; d += 1) {
         ctx.beginPath();
@@ -1768,7 +1798,7 @@ function _ArenaMapCanvas({ progress = 0, activeStage = 0, totalStops = 7, questI
         }
         ctx.restore();
 
-        if (isEclipse || realmTerrain === 'eclipse' || realmTerrain === 'desert' || realmTerrain === 'dwarf' || realmTerrain === 'frost') {
+        if (isEclipse || realmTerrain === 'eclipse' || realmTerrain === 'desert' || realmTerrain === 'dwarf' || realmTerrain === 'frost' || realmTerrain === 'monsoon' || realmTerrain === 'ocean') {
           // Topographic mountain chains, desert dunes, & winding river cartography
           ctx.save();
           // River ribbon
@@ -1966,8 +1996,8 @@ export default function ArenaVideoCutscene({
   const travelSlashRef = useRef(false);
 
   const biome = type === 'overview'
-    ? (progress < 0.34 ? 'island' : progress < 0.68 ? 'eclipse' : 'citadel')
-    : type === 'intro' ? (realmTerrain === 'river' ? 'citadel' : finalBossBiome) : type === 'rescue' ? 'island' : (guardian?.biome || 'forest');
+    ? (progress < 0.34 ? 'island' : progress < 0.68 ? 'eclipse' : 'forest')
+    : type === 'intro' ? finalBossBiome : type === 'rescue' ? (finalBossBiome || 'island') : (guardian?.biome || 'forest');
   const musicTheme = type === 'intro' || type === 'overview' ? 'intro' : type === 'rescue' ? 'rescue' : biome;
   const companionId = companion?.id || 'wolf';
 
@@ -1981,8 +2011,10 @@ export default function ArenaVideoCutscene({
     setProgress(0);
     setPlaying(true);
     unlockArenaAudio();
-    if (type === 'rescue') playArenaSound('victory', soundEnabled);
-    else if (type === 'unlock') playArenaSound('summon', soundEnabled);
+    if (type === 'rescue') {
+      playArenaSound('victory', soundEnabled);
+      speakArenaAnnounce(relicKind === 'royal-queen' ? 'Victory! King marries Queen Seraphina!' : relicKind === 'princess-rescue' ? 'Victory! Princess Ananya is saved!' : 'Realm restored! Victory!', soundEnabled);
+    } else if (type === 'unlock') playArenaSound('summon', soundEnabled);
     else if (type === 'travel') {
       playArenaSound('vs', soundEnabled);
       speakArenaAnnounce(`${heroName} versus ${guardian?.name || 'Asur'}!`, soundEnabled);
@@ -1990,6 +2022,12 @@ export default function ArenaVideoCutscene({
       playArenaSound('summon', soundEnabled);
       playArenaSound(`summon-${companionId}`, soundEnabled);
       speakArenaAnnounce(`${companion?.name || 'Spirit Ally'}, unleash spirit strike!`, soundEnabled);
+    } else if (type === 'overview') {
+      playArenaSound('powerup', soundEnabled);
+      speakArenaAnnounce('Welcome to Skill Up Arena! Choose any unlocked hero and conquer all seven weather arenas!', soundEnabled);
+    } else if (type === 'intro') {
+      playArenaSound('powerup', soundEnabled);
+      speakArenaAnnounce(mapStory?.tag ? `${mapStory.tag}. Prepare for battle!` : 'Prepare for battle!', soundEnabled);
     } else playArenaSound('powerup', soundEnabled);
     return () => {
       try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch { /* ignore */ }
@@ -2137,17 +2175,17 @@ export default function ArenaVideoCutscene({
 
   if (type === 'overview') {
     if (progress < 0.34) {
-      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 1 / 3 · ALL 7 HEROES UNLOCKED';
-      sceneTitle = 'Seven Unlocked Warriors Rise Against the Asurs!';
-      caption = 'Choose King Arav, Queen Seraphina, Loyal Shield Kavach, Forest Warden Vanraj, Princess Ananya, Shadow Tracker Rudra, or Sage Aria—each unlocked from start with a dedicated story arc across 7 Maps.';
+      eyebrow = 'SKILL UP ARENA GUIDE · PART 1 / 3 · HOW TO PLAY & 7 HEROES';
+      sceneTitle = 'Pick Any Unlocked Hero, Solve Degree MCQs & Break Asurs!';
+      caption = `Each correct ${trackLabel || 'degree'} strike breaks Asur armor. All 7 Warriors (Arav, Seraphina, Kavach, Vanraj, Ananya, Rudra & Aria) unlock immediately with unique Special Arts!`;
     } else if (progress < 0.68) {
-      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 2 / 3 · BETRAYAL, RESCUES & MONSTERS';
-      sceneTitle = 'Rescue the Queen, Crush the Traitor Senapati & Slay Vanrakshasur!';
-      caption = 'Free Queen Seraphina (Map 1), defeat betrayer Senapati Kalidhwaj (Map 2), save villagers from Forest Monster Vanrakshasur (Map 3), rescue kidnapped Princess Ananya (Map 4) & face Rival Friend Kaalveer (Map 5)!';
+      eyebrow = 'SKILL UP ARENA GUIDE · PART 2 / 3 · ALL 7 WEATHER ARENAS';
+      sceneTitle = 'Battle Through 7 Weather Realms · Every Path Fits Its Climate!';
+      caption = '1. Spring Blossom Queen Marriage · 2. Summer Desert Senapati Coup · 3. Monsoon Vanrakshasur · 4. Blizzard Daughter Rescue · 5. Volcanic Rival Friend · 6. Ocean Cyclone · 7. Void Eclipse!';
     } else {
-      eyebrow = 'WARRIOR CHRONICLE · CHAPTER 3 / 3 · HERO ARTS & SPIRIT SUMMONS';
-      sceneTitle = 'Break Asur Shields Across 7 Stages & Claim Your Ending!';
-      caption = `Unleash Hero Special Arts and 6 Spirit Summons (Vanya, Garuda, Nila, Agni, Vajra & Sagara) on your ${trackLabel || 'profile'} path against Shunyasur in Map 7.`;
+      eyebrow = 'SKILL UP ARENA GUIDE · PART 3 / 3 · SUMMONS & MAP REWARDS';
+      sceneTitle = 'Unleash 6 Evolved Spirit Summons & Claim Unique Arena Treasures!';
+      caption = 'Call Vanya, Garuda, Nila, Agni, Vajra & Sagara in combat cutscenes, rescue Queen Seraphina & Princess Ananya, earn distinct Relics, and unlock Three Final Endings!';
     }
   } else if (type === 'intro') {
     if (mapStory) {
@@ -2279,15 +2317,17 @@ export default function ArenaVideoCutscene({
       : 22 + Math.sin(chargeT * Math.PI) * 16;
   const summonImpacted = type === 'summon' && progress >= 0.62;
   const isShaking = summonImpacted || (type === 'travel' && progress >= 0.62 && progress <= 0.85) || (type === 'intro' && progress >= 0.16 && progress <= 0.42) || (type === 'unlock' && progress >= 0.4 && progress <= 0.58);
-  const isRoyalQuest = realmTerrain === 'river';
+  const isMarriageQuest = relicKind === 'royal-queen';
+  const isDaughterQuest = relicKind === 'princess-rescue';
+  const isRoyalQuest = isMarriageQuest;
   const stageCallout = type === 'overview'
-    ? (progress < 0.34 ? '💎 1. BLACK CRYSTAL · 7 REALMS' : progress < 0.68 ? '⚔️ 2. HERO SKILLS, SUMMONS & ASURS' : '👑 3. ROYAL RESCUE, 3 ENDINGS & RANKS')
+    ? (progress < 0.34 ? '⚔️ 1. ANSWER MCQs · 7 UNLOCKED HEROES' : progress < 0.68 ? '🌦️ 2. TOUR ALL 7 WEATHER ARENAS' : '🏆 3. 6 SPIRIT SUMMONS · REAL REWARDS')
     : type === 'intro'
-      ? (progress < 0.42 ? (mapStory?.introCallout || (isRoyalQuest ? '⚠️ BOSS ASSAULT!' : '⚠️ REALM CRISIS!')) : progress < 0.74 ? '⚡ SPIRIT PACT!' : `⚔️ ${heroName} VS ${guardian?.name?.toUpperCase() || 'BOSS'}`)
+      ? (progress < 0.42 ? (mapStory?.introCallout || (isMarriageQuest ? '👑 RESCUE QUEEN SERAPHINA!' : '⚠️ REALM CRISIS!')) : progress < 0.74 ? '⚡ SPIRIT PACT!' : `⚔️ ${heroName} VS ${guardian?.name?.toUpperCase() || 'BOSS'}`)
       : type === 'travel'
         ? (progress > 0.56 ? `⚡ CLASH! ROUND 1` : `STAGE ${stageNum} · ${stageName?.toUpperCase() || guardian?.place || 'BATTLEGROUND'}`)
         : type === 'rescue'
-          ? (progress < 0.32 ? '💥 FINAL K.O.!' : isRoyalQuest ? (progress < 0.66 ? '💐 ROYAL VARMALA!' : '👑 KING MARRIES QUEEN!') : (progress < 0.66 ? (mapStory?.finaleMidCallout || '✨ RELIC AWAKENED!') : (mapStory?.finaleEndCallout || '🏆 REALM RESTORED!')))
+          ? (progress < 0.32 ? '💥 FINAL K.O.!' : isMarriageQuest ? (progress < 0.66 ? '💐 SHAHI VARMALA!' : '💍 KING MARRIES QUEEN!') : isDaughterQuest ? (progress < 0.66 ? '❄️ CAGE SHATTERS!' : '👨‍👩‍👧 DAUGHTER SAVED!') : (progress < 0.66 ? (mapStory?.finaleMidCallout || '✨ RELIC AWAKENED!') : (mapStory?.finaleEndCallout || '🏆 REALM RESTORED!')))
           : '';
 
   return (
@@ -2330,45 +2370,49 @@ export default function ArenaVideoCutscene({
             {type === 'overview' && (
               <div className="actor-overview-showcase">
                 {progress < 0.34 ? (
-                  <>
-                    <div className="overview-relic-strip">
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="king" size={54} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="queen" size={54} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="guardian" size={54} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="ranger" size={54} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="princess" size={54} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="assassin" size={54} /></div>
-                      <div className="overview-orbit-badge"><PlayableHeroSvg heroId="mage" size={54} /></div>
-                    </div>
-                  </>
+                  <div className="overview-relic-strip">
+                    <div className="overview-orbit-badge"><PlayableHeroSvg heroId="king" size={54} /></div>
+                    <div className="overview-orbit-badge"><PlayableHeroSvg heroId="queen" size={54} /></div>
+                    <div className="overview-orbit-badge"><PlayableHeroSvg heroId="guardian" size={54} /></div>
+                    <div className="overview-orbit-badge"><PlayableHeroSvg heroId="ranger" size={54} /></div>
+                    <div className="overview-orbit-badge"><PlayableHeroSvg heroId="princess" size={54} /></div>
+                    <div className="overview-orbit-badge"><PlayableHeroSvg heroId="assassin" size={54} /></div>
+                    <div className="overview-orbit-badge"><PlayableHeroSvg heroId="mage" size={54} /></div>
+                  </div>
                 ) : progress < 0.68 ? (
                   <>
-                    <div className="actor-king focused" style={{ left: '10%' }}>
-                      <PlayableHeroSvg heroId={heroId} size={96} />
+                    <div className="overview-7-arenas-strip">
+                      <div className="overview-7-arena-pill"><b>1 · 🌸 Spring</b><span>Queen Marriage</span></div>
+                      <div className="overview-7-arena-pill"><b>2 · ☀️ Summer</b><span>Senapati Coup</span></div>
+                      <div className="overview-7-arena-pill"><b>3 · 🌧️ Monsoon</b><span>Vanrakshasur</span></div>
+                      <div className="overview-7-arena-pill"><b>4 · ❄️ Winter</b><span>Save Daughter</span></div>
+                      <div className="overview-7-arena-pill"><b>5 · 🌋 Volcano</b><span>Rival Friend</span></div>
+                      <div className="overview-7-arena-pill"><b>6 · 🌊 Cyclone</b><span>Samudrasur</span></div>
+                      <div className="overview-7-arena-pill"><b>7 · 🌑 Eclipse</b><span>Shunyasur War</span></div>
                     </div>
-                    <div className="actor-companions-row" style={{ left: '30%' }}>
-                      <CompanionSvg id="dolphin" size={42} className="cutscene-bounce-1" />
-                      <CompanionSvg id="vajra" size={44} className="cutscene-bounce-2" />
-                      <CompanionSvg id="garuda" size={42} className="cutscene-bounce-3" />
-                      <CompanionSvg id="phoenix" size={44} className="cutscene-bounce-4" />
-                    </div>
-                    <div className="actor-travel-boss clashing" style={{ right: '10%' }}>
-                      <BossMonsterSvg biome={finalBossBiome || 'eclipse'} stageIndex={6} bossName="Shunyasur" questId="eclipse-war" size={112} />
+                    <div className="actor-companions-row" style={{ left: '50%', transform: 'translateX(-50%)', bottom: '18%' }}>
+                      <BossMonsterSvg biome="forest" bossName="Bandhanasur" size={48} />
+                      <BossMonsterSvg biome="desert" bossName="Senapati Kalidhwaj" size={48} />
+                      <BossMonsterSvg biome="monsoon" bossName="Vanrakshasur" size={50} />
+                      <BossMonsterSvg biome="frost" bossName="Himasur" size={48} />
+                      <BossMonsterSvg biome="dwarf" bossName="Kaalveer" size={48} />
+                      <BossMonsterSvg biome="ocean" bossName="Samudrasur" size={48} />
+                      <BossMonsterSvg biome="eclipse" bossName="Shunyasur" questId="eclipse-war" size={54} />
                     </div>
                   </>
                 ) : (
-                  <>
-                    <div className="overview-orbit-badge">
-                      <ArenaIconSvg kind="sun-crown" size={82} />
-                    </div>
-                    <div className="actor-companions-row" style={{ left: '50%', transform: 'translateX(-50%)' }}>
-                      <PlayableHeroSvg heroId={heroId} size={68} />
-                      <QueenSvg size={64} />
-                      <CompanionSvg id="wolf" size={40} className="cutscene-bounce-1" />
-                      <CompanionSvg id="phoenix" size={42} className="cutscene-bounce-3" />
-                      <CompanionSvg id="leviathan" size={42} className="cutscene-bounce-4" />
-                    </div>
-                  </>
+                  <div className="actor-companions-row" style={{ left: '50%', transform: 'translateX(-50%)', gap: '8px' }}>
+                    <RoyalMarriageSvg size={64} />
+                    <DaughterRescueSvg size={64} />
+                    <RealmRelicSvg kind="emerald-bow" size={54} />
+                    <RealmRelicSvg kind="valoria-heart" size={54} />
+                    <CompanionSvg id="wolf" size={42} className="cutscene-bounce-1" />
+                    <CompanionSvg id="garuda" size={42} className="cutscene-bounce-2" />
+                    <CompanionSvg id="dolphin" size={42} className="cutscene-bounce-3" />
+                    <CompanionSvg id="phoenix" size={42} className="cutscene-bounce-4" />
+                    <CompanionSvg id="vajra" size={42} className="cutscene-bounce-1" />
+                    <CompanionSvg id="leviathan" size={42} className="cutscene-bounce-2" />
+                  </div>
                 )}
               </div>
             )}
@@ -2395,11 +2439,11 @@ export default function ArenaVideoCutscene({
                   className="actor-queen-captive"
                   style={{ left: `${queenLeft}%`, bottom: `${queenBottom}%`, top: 'auto', opacity: progress < 0.78 ? 1 : 0.45 }}
                 >
-                  {isRoyalQuest ? <QueenSvg size={68} /> : <RealmRelicSvg kind={relicKind} size={74} />}
+                  {isMarriageQuest ? <QueenSvg size={72} /> : isDaughterQuest ? <DaughterRescueSvg size={76} /> : <RealmRelicSvg kind={relicKind} size={74} />}
                   {progress >= 0.16 && <span className="captive-rings" />}
                 </div>
                 <div className={`actor-boss-swoop ${progress >= 0.14 && progress < 0.44 ? 'roaring' : ''}`} style={{ left: `${dragonLeft}%`, top: `${dragonTop}%`, right: 'auto' }}>
-                  <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} stageIndex={6} bossName={guardian?.name || ''} questId={questId} size={108} />
+                  <BossMonsterSvg biome={finalBossBiome} stageIndex={6} bossName={guardian?.name || ''} questId={questId} size={108} />
                 </div>
                 </>
               );
@@ -2481,15 +2525,15 @@ export default function ArenaVideoCutscene({
                 </div>
                 {progress > 0.34 && (
                   <div className="wedding-varmala-emblem" aria-hidden="true">
-                    <span>{isRoyalQuest ? '💐💍❤️' : (mapStory?.victoryEmblem || '✨🔥🏆')}</span>
+                    <span>{isMarriageQuest ? '💐💍❤️' : isDaughterQuest ? '🌸❄️👨‍👩‍👧' : (mapStory?.victoryEmblem || '✨🔥🏆')}</span>
                   </div>
                 )}
                 <div className={`actor-rescue-queen ${progress > 0.34 ? 'freed wedding-queen' : ''}`}>
-                  {isRoyalQuest ? <QueenSvg size={88} /> : <RealmRelicSvg kind={relicKind} size={86} />}
+                  {isMarriageQuest ? <RoyalMarriageSvg size={116} /> : isDaughterQuest ? <DaughterRescueSvg size={120} /> : <RealmRelicSvg kind={relicKind} size={96} />}
                 </div>
                 {progress < 0.45 ? (
                   <div className="actor-dragon-falling" style={{ opacity: Math.max(0, 1 - progress * 2.3), transform: `translateY(${progress * 90}px) rotate(${progress * 55}deg) scale(${1 - progress * 0.4})` }}>
-                    <BossMonsterSvg biome={isRoyalQuest ? 'citadel' : finalBossBiome} stageIndex={6} bossName={guardian?.name || ''} questId={questId} size={106} />
+                    <BossMonsterSvg biome={finalBossBiome} stageIndex={6} bossName={guardian?.name || ''} questId={questId} size={106} />
                   </div>
                 ) : (
                   <div className="actor-companions-row rescue-cheer">

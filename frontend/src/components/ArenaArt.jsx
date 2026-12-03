@@ -1,18 +1,36 @@
 import React, { memo } from 'react';
 
 const BIOME_MONSTER_PALETTES = {
-  forest: { light: '#86efac', mid: '#15803d', dark: '#052e16', accent: '#facc15', glow: 'rgba(34,197,94,0.36)', eye: '#fef08a' },
+  forest: { light: '#86efac', mid: '#15803d', dark: '#052e16', accent: '#f472b6', glow: 'rgba(34,197,94,0.36)', eye: '#fef08a' },
+  monsoon: { light: '#99f6e4', mid: '#0d9488', dark: '#042f2e', accent: '#38bdf8', glow: 'rgba(13,148,136,0.40)', eye: '#fde047' },
   desert: { light: '#fde68a', mid: '#d97706', dark: '#451a03', accent: '#f97316', glow: 'rgba(245,158,11,0.38)', eye: '#fef08a' },
   frost: { light: '#cffafe', mid: '#0284c7', dark: '#082f49', accent: '#67e8f9', glow: 'rgba(34,211,238,0.38)', eye: '#e0f2fe' },
   dwarf: { light: '#fdba74', mid: '#c2410c', dark: '#270b04', accent: '#fde047', glow: 'rgba(249,115,22,0.40)', eye: '#fef08a' },
   citadel: { light: '#fda4af', mid: '#b91c1c', dark: '#3b0712', accent: '#fbbf24', glow: 'rgba(244,63,94,0.38)', eye: '#fef08a' },
-  ocean: { light: '#99f6e4', mid: '#0f766e', dark: '#042f2e', accent: '#38bdf8', glow: 'rgba(20,184,166,0.38)', eye: '#fde047' },
+  ocean: { light: '#7dd3fc', mid: '#0369a1', dark: '#082f49', accent: '#2dd4bf', glow: 'rgba(2,132,199,0.40)', eye: '#fde047' },
   'cave-water': { light: '#a5f3fc', mid: '#0e7490', dark: '#0c4a6e', accent: '#2dd4bf', glow: 'rgba(14,165,233,0.38)', eye: '#fde047' },
   cave: { light: '#d8b4fe', mid: '#6d28d9', dark: '#1e0a3c', accent: '#f0abfc', glow: 'rgba(168,85,247,0.40)', eye: '#f5d0fe' },
   falls: { light: '#bae6fd', mid: '#0369a1', dark: '#082f49', accent: '#7dd3fc', glow: 'rgba(56,189,248,0.38)', eye: '#fde047' },
   island: { light: '#fef08a', mid: '#dc2626', dark: '#450a0a', accent: '#2dd4bf', glow: 'rgba(249,115,22,0.40)', eye: '#fef9c3' },
   eclipse: { light: '#e9d5ff', mid: '#7e22ce', dark: '#090418', accent: '#fbbf24', glow: 'rgba(192,132,252,0.42)', eye: '#f43f5e' },
 };
+
+const CANONICAL_FINAL_ASURS = ['bandhanasur', 'kalidhwaj', 'vanrakshasur', 'himasur', 'kaalveer', 'samudrasur', 'shunyasur', 'vrikshasur', 'pretasur', 'bhasmasur', 'narakasur'];
+
+function resolveArchetypeFromBossName(lowerName, stageIndex) {
+  if (/pishach/.test(lowerName)) return 0;
+  if (/makdi|bichhoo|karkat/.test(lowerName)) return 1;
+  if (/tantrik/.test(lowerName)) return 2;
+  if (/garuda|matsya/.test(lowerName)) return 3;
+  if (/daitya|rakshas/.test(lowerName)) return 4;
+  if (/dwarpal|senapati/.test(lowerName)) return 5;
+  if (typeof stageIndex === 'number' && !Number.isNaN(stageIndex)) return ((stageIndex % 6) + 6) % 6;
+  return null;
+}
+
+function stableSlug(text = '') {
+  return String(text || 'boss').toLowerCase().replace(/[^a-z0-9]/g, '') || 'boss';
+}
 
 function _KingHeroSvg({ className = '', size = 76 }) {
   // Arav · Sovereign Blade — Sun-Gold Crowned Sovereign, Flowing Crimson Mantle & Radiant Greatsword
@@ -585,12 +603,13 @@ function _BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', stageInde
   const pal = BIOME_MONSTER_PALETTES[biome] || BIOME_MONSTER_PALETTES.forest;
   const parsedStage = typeof stageIndex === 'number' && !Number.isNaN(stageIndex) ? stageIndex : null;
   const lowerName = String(bossName || '').toLowerCase();
-  const isFinalAsur = parsedStage === 6 || /vrikshasur|vanrakshasur|bandhanasur|kalidhwaj|pretasur|himasur|kaalveer|bhasmasur|samudrasur|narakasur|shunyasur/.test(lowerName);
-  const uid = `b-${biome}-${parsedStage ?? 'x'}`;
+  const matchedFinal = CANONICAL_FINAL_ASURS.find((key) => lowerName.includes(key));
+  const isFinalAsur = Boolean(matchedFinal) || parsedStage === 6;
+  const archetype = isFinalAsur ? null : resolveArchetypeFromBossName(lowerName, parsedStage);
+  const uid = `b-${biome}-${matchedFinal || stableSlug(bossName) || (archetype ?? 'f')}`;
 
-  // Mid-stage bosses (Stages 1-6) use 6 distinct creature silhouettes tinted by active biome palette
-  if (parsedStage !== null && !isFinalAsur) {
-    const archetype = ((parsedStage % 6) + 6) % 6;
+  // Mid-stage bosses (Stages 1-6) use deterministic name-locked archetype + biome-weather palette
+  if (!isFinalAsur && archetype !== null) {
 
     if (archetype === 0) {
       // Stage 1 Archetype: Clawed Pishach Stalker
@@ -896,8 +915,8 @@ function _BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', stageInde
     );
   }
 
-  if (biome === 'ocean' || biome === 'cave-water' || biome === 'kraken') {
-    // Map 5: Samudrasur (समुद्रासुर) — Abyssal Leviathan Asur
+  // Map 6 & Ocean: Samudrasur (समुद्रासुर) — Abyssal Leviathan Asur
+  if (matchedFinal === 'samudrasur' || biome === 'ocean' || biome === 'cave-water' || biome === 'kraken') {
     return (
       <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
         <defs>
@@ -945,9 +964,35 @@ function _BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', stageInde
     );
   }
 
-  // Map 1 Final & Fallback Forest Boss: Vrikshasur (वृक्षासुर) — Ancient Ent-Horned Timber & Bramble Asur
+  // Map 3 Monsoon Forest Monster: Vanrakshasur (वनराक्षसासुर) — Mud-Root & Rain-Storm Titan destroying villages
+  if (matchedFinal === 'vanrakshasur' || biome === 'monsoon') {
+    return (
+      <svg className={`arena-svg arena-boss-svg arch-final-vanrakshasur ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
+        <defs>
+          <radialGradient id={`${uid}-mud`} cx="45%" cy="32%" r="68%">
+            <stop offset="0%" stopColor="#99f6e4" />
+            <stop offset="45%" stopColor="#0f766e" />
+            <stop offset="100%" stopColor="#042f2e" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="90" cy="150" rx="64" ry="8" fill="rgba(13,148,136,0.44)" />
+        <circle className="svg-boss-halo" cx="90" cy="74" r="58" stroke="#38bdf8" strokeWidth="2.2" strokeDasharray="8 5" opacity="0.72" />
+        {/* Storm-Timber Horns & Root Club Claws */}
+        <path d="M56 42 L22 10 L42 28 L34 6 L66 36 Z M124 42 L158 10 L138 28 L146 6 L114 36 Z" fill="#134e4a" stroke="#5eead4" strokeWidth="1.6" strokeLinejoin="round" />
+        <g className="svg-boss-claw-l"><path d="M16 66 L44 54 L22 86 M12 82 L40 68 L20 100" stroke="#38bdf8" strokeWidth="3.8" strokeLinecap="round" /></g>
+        <g className="svg-boss-claw-r"><path d="M164 66 L136 54 L158 86 M168 82 L140 68 L160 100" stroke="#38bdf8" strokeWidth="3.8" strokeLinecap="round" /></g>
+        <path d="M44 62 C46 28, 134 28, 136 62 L130 120 L90 138 L50 120 Z" fill={`url(#${uid}-mud)`} stroke="#5eead4" strokeWidth="2.2" />
+        {/* Lightning & Monsoon Sap Core */}
+        <polygon className="svg-boss-core" points="90,42 98,54 90,66 82,54" fill="#fde047" stroke="#0f766e" strokeWidth="1.5" />
+        <path d="M62 58 L82 64 L66 70 Z M118 58 L98 64 L114 70 Z" fill="#fef08a" />
+        <path className="svg-boss-jaw" d="M68 86 L76 106 L84 88 L90 102 L96 88 L104 106 L112 86" stroke="#ccfbf1" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+      </svg>
+    );
+  }
+
+  // Map 1 Final & Fallback Spring Forest Asur: Bandhanasur (बंधनासुर) — Blossom-Chain Keeper
   return (
-    <svg className={`arena-svg arena-boss-svg ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
+    <svg className={`arena-svg arena-boss-svg arch-final-bandhanasur ${pirateTag} ${className}`} width={size} height={size} viewBox="0 0 180 164" fill="none" aria-hidden="true">
       <defs>
         <radialGradient id={`${uid}-bark`} cx="45%" cy="30%" r="68%">
           <stop offset="0%" stopColor="#86efac" />
@@ -956,54 +1001,145 @@ function _BossMonsterSvg({ biome = 'forest', questId = 'queen-rescue', stageInde
         </radialGradient>
       </defs>
       <ellipse cx="90" cy="150" rx="60" ry="8" fill="rgba(22,101,52,0.42)" />
-      <circle className="svg-boss-halo" cx="90" cy="76" r="56" stroke="#4ade80" strokeWidth="2" strokeDasharray="7 5" opacity="0.68" />
-      {/* Towering Branch Antlers */}
+      <circle className="svg-boss-halo" cx="90" cy="76" r="56" stroke="#f472b6" strokeWidth="2" strokeDasharray="7 5" opacity="0.68" />
       <path d="M56 44 L24 12 L42 26 L34 6 L66 36 Z M124 44 L156 12 L138 26 L146 6 L114 36 Z" fill="#451a03" stroke="#4ade80" strokeWidth="1.6" strokeLinejoin="round" />
-      {/* Thorn Bramble Claws */}
-      <g className="svg-boss-claw-l"><path d="M16 68 L44 54 L26 84 M14 82 L42 68 L22 98" stroke="#86efac" strokeWidth="3.6" strokeLinecap="round" /></g>
-      <g className="svg-boss-claw-r"><path d="M164 68 L136 54 L154 84 M166 82 L138 68 L158 98" stroke="#86efac" strokeWidth="3.6" strokeLinecap="round" /></g>
+      <g className="svg-boss-claw-l"><path d="M16 68 L44 54 L26 84 M14 82 L42 68 L22 98" stroke="#f472b6" strokeWidth="3.6" strokeLinecap="round" /></g>
+      <g className="svg-boss-claw-r"><path d="M164 68 L136 54 L154 84 M166 82 L138 68 L158 98" stroke="#f472b6" strokeWidth="3.6" strokeLinecap="round" /></g>
       <path d="M48 64 C48 28, 132 28, 132 64 L126 118 L90 134 L54 118 Z" fill={`url(#${uid}-bark)`} stroke="#4ade80" strokeWidth="2.2" />
-      <polygon className="svg-boss-core" points="90,44 97,54 90,64 83,54" fill="#fde047" stroke="#14532d" strokeWidth="1.4" />
+      <polygon className="svg-boss-core" points="90,44 97,54 90,64 83,54" fill="#f472b6" stroke="#fef08a" strokeWidth="1.4" />
       <path d="M62 58 L82 64 L66 70 Z M118 58 L98 64 L114 70 Z" fill="#fef08a" />
-      <path d="M66 86 Q90 120 114 86 L106 112 Q90 120 74 112 Z" fill="#142d1a" stroke="#4ade80" strokeWidth="1.5" />
+      <path d="M66 86 Q90 120 114 86 L106 112 Q90 120 74 112 Z" fill="#142d1a" stroke="#f472b6" strokeWidth="1.5" />
       <path className="svg-boss-jaw" d="M71 86 L76 105 L82 88 M98 88 L104 105 L109 86" stroke="#fde047" strokeWidth="2.8" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
 
+function _DaughterRescueSvg({ size = 86, className = '' }) {
+  // Kidnapped Daughter Princess Ananya Freed by King Arav & Queen Seraphina — Shattered Glacial Chains & Embracing Trio
+  return (
+    <svg className={`arena-svg arena-daughter-rescue-svg ${className}`} width={size} height={size} viewBox="0 0 140 120" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="daughterAura" cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stopColor="#fde047" stopOpacity="0.48" />
+          <stop offset="55%" stopColor="#f472b6" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="70" cy="58" r="54" fill="url(#daughterAura)" />
+      {/* Shattered Glacial Prison Chains */}
+      <path d="M16 42 L34 52 M22 68 L36 64 M124 42 L106 52 M118 68 L104 64" stroke="#38bdf8" strokeWidth="3" strokeDasharray="5 4" strokeLinecap="round" />
+      <polygon points="18,22 25,30 18,38 11,30" fill="#bae6fd" stroke="#0284c7" strokeWidth="1.2" />
+      <polygon points="122,22 129,30 122,38 115,30" fill="#bae6fd" stroke="#0284c7" strokeWidth="1.2" />
+      {/* Father Arav (Left) */}
+      <path d="M24 58 C24 50, 50 50, 50 58 L52 102 L22 102 Z" fill="#059669" stroke="#fbbf24" strokeWidth="1.6" />
+      <circle cx="37" cy="40" r="12" fill="#f3bd8d" stroke="#92400e" strokeWidth="1.1" />
+      <path d="M26 30 L31 20 L37 26 L43 20 L48 30 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1" />
+      {/* Mother Seraphina (Right) */}
+      <path d="M90 58 C90 50, 116 50, 116 58 L118 102 L88 102 Z" fill="#be185d" stroke="#fde047" strokeWidth="1.6" />
+      <circle cx="103" cy="40" r="12" fill="#ffe1c4" stroke="#b45309" strokeWidth="1.1" />
+      <path d="M93 30 L98 19 L103 26 L108 19 L113 30 Z" fill="#fde047" stroke="#92400e" strokeWidth="1" />
+      {/* Rescued Daughter Ananya (Center Foreground w/ Shining Heart & Moon-Blades) */}
+      <path d="M52 62 C54 54, 86 54, 88 62 L94 106 C78 111, 62 111, 46 106 Z" fill="#9333ea" stroke="#f9a8d4" strokeWidth="2" />
+      <circle cx="70" cy="44" r="13.5" fill="#ffe6d1" stroke="#ec4899" strokeWidth="1.4" />
+      <path d="M59 32 Q70 21 81 32 L76 34 Q70 27 64 34 Z" fill="#fde047" stroke="#be185d" strokeWidth="1" />
+      <circle cx="65" cy="44" r="2" fill="#6d28d9" />
+      <circle cx="75" cy="44" r="2" fill="#6d28d9" />
+      <path d="M66 49 Q70 53 74 49" stroke="#db2777" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      {/* Embracing Arms & Floating Pink Heart Crest */}
+      <path d="M48 70 Q58 76 62 72 M92 70 Q82 76 78 72" stroke="#fde68a" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+      <path d="M70 12 C66 5, 56 8, 59 16 C61 21, 70 26, 70 26 C70 26, 79 21, 81 16 C84 8, 74 5, 70 12 Z" fill="#f43f5e" stroke="#fef08a" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+function _RoyalMarriageSvg({ size = 86, className = '' }) {
+  // King Arav Marries Queen Seraphina — Golden Floral Mandap Arch, Shahi Varmala Garlands & Petals
+  return (
+    <svg className={`arena-svg arena-royal-marriage-svg ${className}`} width={size} height={size} viewBox="0 0 140 120" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="weddingGlow" cx="50%" cy="48%" r="55%">
+          <stop offset="0%" stopColor="#fef08a" stopOpacity="0.55" />
+          <stop offset="58%" stopColor="#f43f5e" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="70" cy="60" r="56" fill="url(#weddingGlow)" />
+      {/* Golden Temple Wedding Mandap Arch */}
+      <path d="M18 106 V42 C18 14, 122 14, 122 42 V106" stroke="#f59e0b" strokeWidth="4" fill="none" />
+      <path d="M24 38 Q70 14 116 38" stroke="#fb7185" strokeWidth="4.5" strokeDasharray="5 4" strokeLinecap="round" fill="none" />
+      <circle cx="70" cy="18" r="5" fill="#fde047" stroke="#b45309" strokeWidth="1.2" />
+      {/* Groom King Arav (Left) */}
+      <path d="M28 56 C28 48, 56 48, 56 56 L58 104 L26 104 Z" fill="#047857" stroke="#fbbf24" strokeWidth="1.8" />
+      <circle cx="42" cy="40" r="12" fill="#f0b27a" stroke="#78350f" strokeWidth="1.2" />
+      <path d="M31 29 L36 18 L42 25 L48 18 L53 29 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1" />
+      {/* Bride Queen Seraphina (Right) */}
+      <path d="M84 56 C84 48, 112 48, 112 56 L116 104 L80 104 Z" fill="#be185d" stroke="#fde047" strokeWidth="1.8" />
+      <circle cx="98" cy="40" r="12" fill="#ffe4cc" stroke="#92400e" strokeWidth="1.2" />
+      <path d="M88 29 L93 17 L98 25 L103 17 L108 29 Z" fill="#fde047" stroke="#92400e" strokeWidth="1" />
+      {/* Shahi Varmala Rose-Marigold Garlands & Heart Join */}
+      <path d="M54 64 Q70 84 86 64" stroke="#f97316" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+      <path d="M54 64 Q70 76 86 64" stroke="#fef08a" strokeWidth="2.4" strokeDasharray="3 3" strokeLinecap="round" fill="none" />
+      <circle cx="70" cy="52" r="6" fill="#f43f5e" stroke="#fef08a" strokeWidth="1.3" />
+      {/* Falling Petals */}
+      <ellipse cx="36" cy="24" rx="3" ry="1.6" fill="#fb7185" transform="rotate(-25 36 24)" />
+      <ellipse cx="106" cy="26" rx="3" ry="1.6" fill="#fde047" transform="rotate(20 106 26)" />
+      <ellipse cx="70" cy="96" rx="3.4" ry="1.8" fill="#fb7185" />
+    </svg>
+  );
+}
+
 function _RealmRelicSvg({ kind = 'sun-prism', size = 68, className = '' }) {
-  if (kind === 'aurora-beacon') {
+  if (kind === 'royal-queen') {
+    // Map 1 Reward: Golden Lotus Crown & Queen's Varmala Seal
     return (
       <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
-        <circle cx="48" cy="48" r="38" fill="rgba(34,211,238,0.16)" stroke="#67e8f9" strokeWidth="1.8" strokeDasharray="6 5" />
-        <path d="M48 14 C60 32, 66 44, 58 60 C54 68, 42 68, 38 60 C30 44, 36 32, 48 14 Z" fill="#22d3ee" stroke="#ecfeff" strokeWidth="2" />
-        <path d="M48 26 C55 38, 56 48, 48 56 C40 48, 41 38, 48 26 Z" fill="#fde047" />
-        <path d="M28 66 L68 66 L62 80 L34 80 Z" fill="#0e7490" stroke="#a5f3fc" strokeWidth="2" />
+        <circle cx="48" cy="48" r="38" fill="rgba(244,63,94,0.16)" stroke="#fb7185" strokeWidth="1.8" strokeDasharray="6 5" />
+        <path d="M20 58 L26 26 L38 40 L48 18 L58 40 L70 26 L76 58 Z" fill="#fbbf24" stroke="#92400e" strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="20" y="58" width="56" height="10" rx="4" fill="#be185d" stroke="#fef08a" strokeWidth="1.8" />
+        <polygon points="48,30 55,41 48,52 41,41" fill="#34d399" stroke="#ffffff" strokeWidth="1.4" />
+        <path d="M28 76 Q48 86 68 76" stroke="#f97316" strokeWidth="4" strokeLinecap="round" fill="none" />
       </svg>
     );
   }
-  if (kind === 'forge-anvil') {
+  if (kind === 'emerald-bow') {
+    // Map 3 Reward: Aranya Emerald Bow & Sanctuary Orb (Saving Van-Gram Villagers)
     return (
       <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
-        <circle cx="48" cy="48" r="38" fill="rgba(249,115,22,0.18)" stroke="#fdba74" strokeWidth="1.8" strokeDasharray="7 5" />
-        <path d="M18 42 H78 L68 58 H32 Z" fill="#475569" stroke="#fb923c" strokeWidth="2" />
-        <rect x="34" y="58" width="28" height="12" fill="#334155" stroke="#fdba74" strokeWidth="1.6" />
-        <path d="M26 70 H70 L74 80 H22 Z" fill="#1e293b" stroke="#fbbf24" strokeWidth="2" />
-        <polygon points="48,14 57,28 48,40 39,28" fill="#fb923c" stroke="#fef08a" strokeWidth="2" />
+        <circle cx="48" cy="48" r="38" fill="rgba(34,197,94,0.16)" stroke="#4ade80" strokeWidth="1.8" strokeDasharray="6 5" />
+        <path d="M36 16 C68 32, 68 64, 36 80" stroke="#fde047" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+        <line x1="36" y1="18" x2="36" y2="78" stroke="#bbf7d0" strokeWidth="1.8" />
+        <line x1="20" y1="48" x2="78" y2="48" stroke="#22c55e" strokeWidth="3.2" strokeLinecap="round" />
+        <polygon points="82,48 70,42 70,54" fill="#fde047" />
+        <circle cx="48" cy="48" r="7" fill="#10b981" stroke="#ffffff" strokeWidth="1.6" />
       </svg>
     );
   }
-  if (kind === 'city-bell') {
+  if (kind === 'princess-rescue') {
+    return <_DaughterRescueSvg size={size} className={className} />;
+  }
+  if (kind === 'rival-crown') {
+    // Map 5 Reward: Twin Crowns Oath-Breaker Medallion (Friend Turned Rival)
     return (
       <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
-        <circle cx="48" cy="48" r="38" fill="rgba(129,140,248,0.18)" stroke="#a5b4fc" strokeWidth="1.8" strokeDasharray="6 5" />
-        <path d="M34 38 C34 20, 62 20, 62 38 L70 66 H26 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="2.2" />
-        <rect x="22" y="64" width="52" height="7" rx="3.5" fill="#d97706" stroke="#fef08a" strokeWidth="1.4" />
-        <circle cx="48" cy="76" r="5.5" fill="#fde047" stroke="#92400e" strokeWidth="1.6" />
+        <circle cx="48" cy="48" r="38" fill="rgba(249,115,22,0.18)" stroke="#f97316" strokeWidth="1.8" strokeDasharray="7 5" />
+        <path d="M18 58 L24 30 L36 44 L44 26 L44 62 H18 Z" fill="#fbbf24" stroke="#78350f" strokeWidth="1.8" />
+        <path d="M78 58 L72 30 L60 44 L52 26 L52 62 H78 Z" fill="#7e22ce" stroke="#f0abfc" strokeWidth="1.8" />
+        <polygon points="50,18 44,44 51,44 45,74 58,40 50,40" fill="#fde047" stroke="#ffffff" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+  if (kind === 'valoria-heart') {
+    // Map 6 Reward: Heart of Valoria Crimson Gem & Ocean Trident
+    return (
+      <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
+        <circle cx="48" cy="48" r="38" fill="rgba(14,165,233,0.18)" stroke="#38bdf8" strokeWidth="1.8" strokeDasharray="6 5" />
+        <path d="M48 76 C48 76, 20 58, 20 38 C20 26, 32 20, 42 26 C45 28, 48 33, 48 33 C48 33, 51 28, 54 26 C64 20, 76 26, 76 38 C76 58, 48 76, 48 76 Z" fill="#e11d48" stroke="#fef08a" strokeWidth="2.4" />
+        <polygon points="48,36 55,47 48,58 41,47" fill="#38bdf8" stroke="#ffffff" strokeWidth="1.4" />
       </svg>
     );
   }
   if (kind === 'eclipse-sundial') {
+    // Map 7 Reward: Restored Seven-Star Solar Dawn Sundial
     return (
       <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
         <circle cx="48" cy="48" r="36" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="2.6" />
@@ -1013,12 +1149,14 @@ function _RealmRelicSvg({ kind = 'sun-prism', size = 68, className = '' }) {
       </svg>
     );
   }
+  // Map 2 Default: Qasira Blazing Sunblade & Sunstone
   return (
     <svg className={`arena-svg arena-relic-svg ${className}`} width={size} height={size} viewBox="0 0 96 96" fill="none" aria-hidden="true">
       <circle cx="48" cy="48" r="38" fill="rgba(245,158,11,0.18)" stroke="#fcd34d" strokeWidth="1.8" strokeDasharray="8 5" />
-      <polygon points="48,12 72,48 48,84 24,48" fill="#fbbf24" stroke="#fffbeb" strokeWidth="2.2" />
-      <polygon points="48,22 62,48 48,74 34,48" fill="#0ea5e9" stroke="#e0f2fe" strokeWidth="1.5" />
-      <circle cx="48" cy="48" r="5" fill="#ffffff" />
+      <path d="M48 10 L56 24 L53 64 H43 L40 24 Z" fill="#fef08a" stroke="#d97706" strokeWidth="2" />
+      <rect x="30" y="62" width="36" height="7" rx="3" fill="#b45309" stroke="#fef3c7" strokeWidth="1.4" />
+      <rect x="45" y="69" width="6" height="14" rx="2" fill="#78350f" />
+      <circle cx="48" cy="44" r="6" fill="#0ea5e9" stroke="#ffffff" strokeWidth="1.5" />
     </svg>
   );
 }
@@ -1099,6 +1237,8 @@ function _ArenaIconSvg({ kind = 'sword', size = 32, className = '' }) {
 export const KingHeroSvg = memo(_KingHeroSvg);
 export const PlayableHeroSvg = memo(_PlayableHeroSvg);
 export const QueenSvg = memo(_QueenSvg);
+export const DaughterRescueSvg = memo(_DaughterRescueSvg);
+export const RoyalMarriageSvg = memo(_RoyalMarriageSvg);
 export const CompanionSvg = memo(_CompanionSvg);
 export const BossMonsterSvg = memo(_BossMonsterSvg);
 export const RealmRelicSvg = memo(_RealmRelicSvg);
