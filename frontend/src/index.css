@@ -929,12 +929,34 @@ html.dark .leader-row.is-you {
 
 /* Enhanced Auth UI (Login / Register / Reset) & Role Track Cards */
 .auth-card {
-  width: min(100%, 490px);
+  width: min(100%, 510px);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.auth-form,
+.auth-form > *,
+.auth-form label,
+.auth-field-grid > label,
+.auth-password-wrap,
+.auth-track-preview {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.auth-form input,
+.auth-form select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
 }
 
 .auth-mode-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px;
   margin-bottom: 18px;
   padding: 4px;
@@ -961,8 +983,10 @@ html.dark .leader-row.is-you {
 
 .auth-field-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
+  width: 100%;
+  min-width: 0;
 }
 
 .auth-label-row {
